@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 412" width="372" height="412" role="img" font-family="sans-serif">
+<title>05-bakbo 그림 1</title>
+<rect width="372" height="412" rx="5" fill="#e3bd6f"/>
+<line x1="26" y1="26" x2="26" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="66" y1="26" x2="66" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="106" y1="26" x2="106" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="146" y1="26" x2="146" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="186" y1="26" x2="186" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="226" y1="26" x2="226" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="266" y1="26" x2="266" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="306" y1="26" x2="306" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="346" y1="26" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="26" x2="346" y2="26" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="66" x2="346" y2="66" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="106" x2="346" y2="106" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="146" x2="346" y2="146" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="186" x2="346" y2="186" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="226" x2="346" y2="226" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="266" x2="346" y2="266" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="306" x2="346" y2="306" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="346" x2="346" y2="346" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="386" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="146" y1="26" x2="226" y2="106" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="26" x2="146" y2="106" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="146" y1="306" x2="226" y2="386" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="306" x2="146" y2="386" stroke="#3a2a12" stroke-width=".8"/>
+<rect x="4" y="210" width="364" height="152" fill="#f4e4bf" opacity=".82"/><text x="186" y="291" text-anchor="middle" font-size="14" fill="#6b5326">… 가운데 줄은 줄였어요 …</text>
+<polygon points="19.6,10.5 32.4,10.5 41.5,19.6 41.5,32.4 32.4,41.5 19.6,41.5 10.5,32.4 10.5,19.6" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="26" y="32.2" text-anchor="middle" font-size="17.4" fill="#1f5f4a" font-family="serif">車</text>
+<polygon points="140.6,13.0 151.4,13.0 159.0,20.6 159.0,31.4 151.4,39.0 140.6,39.0 133.0,31.4 133.0,20.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="146" y="31.2" text-anchor="middle" font-size="14.6" fill="#b3261e" font-family="serif">士</text>
+<polygon points="299.6,10.5 312.4,10.5 321.5,19.6 321.5,32.4 312.4,41.5 299.6,41.5 290.5,32.4 290.5,19.6" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="306" y="32.2" text-anchor="middle" font-size="17.4" fill="#1f5f4a" font-family="serif">象</text>
+<polygon points="138.5,88.0 153.5,88.0 164.0,98.5 164.0,113.5 153.5,124.0 138.5,124.0 128.0,113.5 128.0,98.5" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="146" y="113.2" text-anchor="middle" font-size="20.2" fill="#b3261e" font-family="serif">漢</text>
+<polygon points="220.6,93.0 231.4,93.0 239.0,100.6 239.0,111.4 231.4,119.0 220.6,119.0 213.0,111.4 213.0,100.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="226" y="111.2" text-anchor="middle" font-size="14.6" fill="#b3261e" font-family="serif">士</text>
+<polygon points="339.6,170.5 352.4,170.5 361.5,179.6 361.5,192.4 352.4,201.5 339.6,201.5 330.5,192.4 330.5,179.6" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="346" y="192.2" text-anchor="middle" font-size="17.4" fill="#1f5f4a" font-family="serif">馬</text>
+<polygon points="138.5,368.0 153.5,368.0 164.0,378.5 164.0,393.5 153.5,404.0 138.5,404.0 128.0,393.5 128.0,378.5" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="146" y="393.2" text-anchor="middle" font-size="20.2" fill="#1f5f4a" font-family="serif">楚</text>
+</svg>

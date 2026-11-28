@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 412" width="657" height="412" role="img" font-family="sans-serif">
+<title>01-pieces 그림 3 — 졸을 넘어가 車를 잡을 수 있어요</title>
+<rect width="372" height="412" rx="5" fill="#e3bd6f"/>
+<line x1="26" y1="26" x2="26" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="66" y1="26" x2="66" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="106" y1="26" x2="106" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="146" y1="26" x2="146" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="186" y1="26" x2="186" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="226" y1="26" x2="226" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="266" y1="26" x2="266" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="306" y1="26" x2="306" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="346" y1="26" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="26" x2="346" y2="26" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="66" x2="346" y2="66" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="106" x2="346" y2="106" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="146" x2="346" y2="146" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="186" x2="346" y2="186" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="226" x2="346" y2="226" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="266" x2="346" y2="266" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="306" x2="346" y2="306" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="346" x2="346" y2="346" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="386" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="146" y1="26" x2="226" y2="106" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="26" x2="146" y2="106" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="146" y1="306" x2="226" y2="386" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="306" x2="146" y2="386" stroke="#3a2a12" stroke-width=".8"/>
+<polygon points="179.6,50.5 192.4,50.5 201.5,59.6 201.5,72.4 192.4,81.5 179.6,81.5 170.5,72.4 170.5,59.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="186" y="72.2" text-anchor="middle" font-size="17.4" fill="#b3261e" font-family="serif">車</text>
+<circle cx="186" cy="106" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="186" cy="146" r="9" fill="#1f5f4a" opacity=".55"/>
+<polygon points="180.6,173.0 191.4,173.0 199.0,180.6 199.0,191.4 191.4,199.0 180.6,199.0 173.0,191.4 173.0,180.6" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="186" y="191.2" text-anchor="middle" font-size="14.6" fill="#1f5f4a" font-family="serif">卒</text>
+<circle cx="26" cy="266" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="66" cy="266" r="9" fill="#1f5f4a" opacity=".55"/>
+<polygon points="100.6,253.0 111.4,253.0 119.0,260.6 119.0,271.4 111.4,279.0 100.6,279.0 93.0,271.4 93.0,260.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="106" y="271.2" text-anchor="middle" font-size="14.6" fill="#b3261e" font-family="serif">兵</text>
+<polygon points="179.6,250.5 192.4,250.5 201.5,259.6 201.5,272.4 192.4,281.5 179.6,281.5 170.5,272.4 170.5,259.6" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="186" y="272.2" text-anchor="middle" font-size="17.4" fill="#1f5f4a" font-family="serif">包</text>
+<text x="380" y="71" font-size="14" fill="#7a2a1e">◀ 졸을 넘어가 車를 잡을 수 있어요</text>
+<text x="380" y="191" font-size="14" fill="#7a2a1e">◀ 다리(내 졸)</text>
+<text x="380" y="271" font-size="14" fill="#7a2a1e">◀ 兵을 다리 삼아 왼쪽으로</text>
+</svg>

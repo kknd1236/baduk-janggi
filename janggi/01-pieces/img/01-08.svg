@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 613.5 412" width="613.5" height="412" role="img" font-family="sans-serif">
+<title>01-pieces 그림 8 — 궁성 가운데에서는 8곳 모두</title>
+<rect width="372" height="412" rx="5" fill="#e3bd6f"/>
+<line x1="26" y1="26" x2="26" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="66" y1="26" x2="66" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="106" y1="26" x2="106" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="146" y1="26" x2="146" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="186" y1="26" x2="186" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="226" y1="26" x2="226" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="266" y1="26" x2="266" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="306" y1="26" x2="306" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="346" y1="26" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="26" x2="346" y2="26" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="66" x2="346" y2="66" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="106" x2="346" y2="106" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="146" x2="346" y2="146" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="186" x2="346" y2="186" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="226" x2="346" y2="226" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="266" x2="346" y2="266" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="306" x2="346" y2="306" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="346" x2="346" y2="346" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="386" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="146" y1="26" x2="226" y2="106" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="26" x2="146" y2="106" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="146" y1="306" x2="226" y2="386" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="306" x2="146" y2="386" stroke="#3a2a12" stroke-width=".8"/>
+<rect x="4" y="50" width="364" height="232" fill="#f4e4bf" opacity=".82"/><text x="186" y="171" text-anchor="middle" font-size="14" fill="#6b5326">… 가운데 줄은 줄였어요 …</text>
+<circle cx="146" cy="306" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="186" cy="306" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="226" cy="306" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="146" cy="346" r="9" fill="#1f5f4a" opacity=".55"/>
+<polygon points="178.5,328.0 193.5,328.0 204.0,338.5 204.0,353.5 193.5,364.0 178.5,364.0 168.0,353.5 168.0,338.5" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="186" y="353.2" text-anchor="middle" font-size="20.2" fill="#1f5f4a" font-family="serif">楚</text>
+<circle cx="226" cy="346" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="146" cy="386" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="186" cy="386" r="9" fill="#1f5f4a" opacity=".55"/>
+<circle cx="226" cy="386" r="9" fill="#1f5f4a" opacity=".55"/>
+<text x="380" y="351" font-size="14" fill="#7a2a1e">◀ 궁성 가운데에서는 8곳 모두</text>
+</svg>

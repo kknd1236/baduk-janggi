@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 729.5 412" width="729.5" height="412" role="img" font-family="sans-serif">
+<title>02-rules 그림 1 — 초의 차가 위로 곧게 漢을 노려요: 장군!</title>
+<rect width="372" height="412" rx="5" fill="#e3bd6f"/>
+<line x1="26" y1="26" x2="26" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="66" y1="26" x2="66" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="106" y1="26" x2="106" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="146" y1="26" x2="146" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="186" y1="26" x2="186" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="226" y1="26" x2="226" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="266" y1="26" x2="266" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="306" y1="26" x2="306" y2="386" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="346" y1="26" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="26" x2="346" y2="26" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="26" y1="66" x2="346" y2="66" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="106" x2="346" y2="106" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="146" x2="346" y2="146" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="186" x2="346" y2="186" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="226" x2="346" y2="226" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="266" x2="346" y2="266" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="306" x2="346" y2="306" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="346" x2="346" y2="346" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="26" y1="386" x2="346" y2="386" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="146" y1="26" x2="226" y2="106" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="26" x2="146" y2="106" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="146" y1="306" x2="226" y2="386" stroke="#3a2a12" stroke-width=".8"/><line x1="226" y1="306" x2="146" y2="386" stroke="#3a2a12" stroke-width=".8"/>
+<polygon points="140.6,13.0 151.4,13.0 159.0,20.6 159.0,31.4 151.4,39.0 140.6,39.0 133.0,31.4 133.0,20.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="146" y="31.2" text-anchor="middle" font-size="14.6" fill="#b3261e" font-family="serif">士</text>
+<polygon points="220.6,13.0 231.4,13.0 239.0,20.6 239.0,31.4 231.4,39.0 220.6,39.0 213.0,31.4 213.0,20.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="226" y="31.2" text-anchor="middle" font-size="14.6" fill="#b3261e" font-family="serif">士</text>
+<polygon points="178.5,48.0 193.5,48.0 204.0,58.5 204.0,73.5 193.5,84.0 178.5,84.0 168.0,73.5 168.0,58.5" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="186" y="73.2" text-anchor="middle" font-size="20.2" fill="#b3261e" font-family="serif">漢</text>
+<polygon points="259.6,90.5 272.4,90.5 281.5,99.6 281.5,112.4 272.4,121.5 259.6,121.5 250.5,112.4 250.5,99.6" fill="#f7efdc" stroke="#b3261e" stroke-width="1.6"/><text x="266" y="112.2" text-anchor="middle" font-size="17.4" fill="#b3261e" font-family="serif">馬</text>
+<polygon points="179.6,250.5 192.4,250.5 201.5,259.6 201.5,272.4 192.4,281.5 179.6,281.5 170.5,272.4 170.5,259.6" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="186" y="272.2" text-anchor="middle" font-size="17.4" fill="#1f5f4a" font-family="serif">車</text>
+<polygon points="178.5,328.0 193.5,328.0 204.0,338.5 204.0,353.5 193.5,364.0 178.5,364.0 168.0,353.5 168.0,338.5" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="186" y="353.2" text-anchor="middle" font-size="20.2" fill="#1f5f4a" font-family="serif">楚</text>
+<text x="380" y="271" font-size="14" fill="#7a2a1e">◀ 초의 차가 위로 곧게 漢을 노려요: 장군!</text>
+</svg>

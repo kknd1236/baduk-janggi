@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko" data-bgm="hall">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바둑왕 · 장기왕</title>
+<meta name="description" content="옛 기원 대청 — 바둑왕과 장기왕으로 들어가는 입구, 급별 사활과 연습 달력, 그 시절 이야기">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="stage.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+
+<!-- 입구: 기원 앞마당. 미닫이를 누르면 열리고 안으로 들어간다. 한 번 들어오면 이 창에서는 다시 안 나옴 -->
+<div class="entry" id="entry">
+  <div class="scene outside" id="outside"></div>
+  <p class="knock-hint">가운데 미닫이를 누르면 들어갑니다 · Enter</p>
+</div>
+
+<!-- 장면이 화면을 채운다(2026-11-28). 아래 칸들은 win.js 가 장면 위 창으로 옮긴다 — 장면 속 물건이나 아래 메뉴로 연다 -->
+<div class="stage"><div class="scene" id="scene"></div></div>
+<p class="stage-hint swipe">← 옆으로 밀어 둘러보세요 · 물건을 누르면 창이 열려요 →</p>
+
+<div class="win-src" hidden>
+  <section class="panel" id="roomsPanel">
+    <h3>대청에 이어진 방<span class="nakgwan" aria-hidden="true">廳</span></h3>
+    <p class="sub">왼쪽 문은 <b>바둑왕</b>, 오른쪽 문은 <b>장기왕</b>. 서가는 <b>기보 서고</b>, 명인 액자는 <b>기사 전당</b>으로 이어집니다. 바둑판 · 일력 · 족자도 눌러 보세요. (B · J 단축키)</p>
+    <nav class="rooms hall-rooms" aria-label="대청에 이어진 방">
+      <a class="room" href="baduk.html"><span class="tag">왼쪽 문</span><b>바둑왕</b><small>대국실 · 사활 · 서재 · 기보 서고 — 5급에서 초단으로</small></a>
+      <a class="room" href="janggi.html"><span class="tag">오른쪽 문</span><b>장기왕</b><small>말 맛보기 · 박보 · 할아버지와 한 판</small></a>
+      <a class="room" href="masters.html"><span class="tag">액자</span><b>기사 전당</b><small>조훈현부터 신진서, 오청원부터 커제 · 장기 고수 · 그 시절 신문</small></a>
+      <a class="room" href="history.html"><span class="tag">족자</span><b>그 시절</b><small>옛 신문 지면 — 응씨배 · 귀가 붉어진 수 · 78수 · 장기 명국</small></a>
+      <a class="room" href="library.html"><span class="tag">서가</span><b>기보 서고</b><small>귀가 붉어진 수 · 신포석 · 명인의 은퇴기 · 78수를 한 수씩</small></a>
+      <a class="room" href="videos.html"><span class="tag">텔레비전</span><b>영상실</b><small>EBS 바둑교실 · KBS 바둑왕전 · 바둑 · 장기 채널 — 그 자리에서 봅니다</small></a>
+    </nav>
+  </section>
+    <div class="panel" id="tsumego">
+      <h3>오늘의 사활<span class="nakgwan" aria-hidden="true">活</span></h3>
+      <div class="levels" role="group" aria-label="급 고르기"></div>
+      <p class="sub ptitle"></p>
+      <div class="board-wrap"></div>
+      <p class="msg" aria-live="polite"></p>
+      <div class="row" style="justify-content:center">
+        <button class="btn" data-act="retry">다시</button>
+        <button class="btn" data-act="hint">힌트</button>
+        <button class="btn" data-act="answer">정답 보기</button>
+        <button class="btn" data-act="next">다음 문제</button>
+      </div>
+    </div>
+
+    <!-- 오늘의 끝내기: 작은 판 마무리 국면, 정답은 build_yose.js 가 집 계산까지 끝까지 읽어 정함 -->
+    <div class="panel" id="yose">
+      <h3>오늘의 끝내기<span class="nakgwan" aria-hidden="true">終</span></h3>
+      <div class="levels" role="group" aria-label="끝내기 급 고르기"></div>
+      <p class="sub ptitle"></p>
+      <div class="board-wrap"></div>
+      <p class="msg" aria-live="polite"></p>
+      <p class="sub yose-key"><i class="yk b"></i> 흑 · <i class="yk w"></i> 백의 정해진 집(아무도 두지 않음). 따낸 돌까지 세어 끝까지 읽은 값으로 정답을 정했습니다.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn" data-act="retry">다시</button>
+        <button class="btn" data-act="hint">힌트</button>
+        <button class="btn" data-act="answer">정답 보기</button>
+        <button class="btn" data-act="next">다음 문제</button>
+      </div>
+    </div>
+
+      <div class="panel" id="calendar">
+        <h3>연습 달력<span class="nakgwan" aria-hidden="true">習</span></h3>
+        <p class="sub"><span id="calTitle"></span> · 오늘 칸을 누르거나 사활 · 끝내기를 풀면 도장이 찍힙니다</p>
+        <div class="cal" id="calGrid"></div>
+        <p class="streak" id="streak"></p>
+      </div>
+
+      <div class="panel" id="stats">
+        <h3>공부 기록<span class="nakgwan" aria-hidden="true">錄</span></h3>
+        <p class="sub">급마다 푼 문제와 첫 시도 정답률, 최근 7일(막대 높이 = 시도, 진한 부분 = 맞힘). 이 브라우저에만 기억합니다.</p>
+        <h4 class="stats-sub">사활</h4>
+        <div id="statsBody"></div>
+        <h4 class="stats-sub">끝내기</h4>
+        <div id="yoseStatsBody"></div>
+      </div>
+
+      <div class="panel story" id="story">
+        <h3>그 시절 이야기<span class="nakgwan" aria-hidden="true">史</span></h3>
+        <div id="storyBody" aria-live="polite"></div>
+        <div class="row"><button class="btn" id="storyPrev">‹ 앞</button><button class="btn" id="storyNext">뒤 ›</button><small id="storyNo" style="color:var(--ink-soft)"></small></div>
+      </div>
+
+    <div class="panel" id="video">
+      <h3>영상 선반<span class="nakgwan" aria-hidden="true">映</span></h3>
+      <p class="sub">바둑 강의(김성룡 · 바둑연우)와 바둑 방송 — 고르면 이 텔레비전에서 바로 나옵니다. 장기 영상은 장기방 선반, 더 큰 화면은 <a href="videos.html#lec_basic">영상실</a>에서.</p>
+      <div id="tvBox"></div>
+    </div>
+</div>
+
+
+<script src="lifedeath.js"></script>
+<script src="tsumego_data.js"></script>
+<script src="tsumego.js"></script>
+<script src="yose_data.js"></script>
+<script src="yose.js"></script>
+<script src="scene.js"></script>
+<script src="fx.js"></script>
+<script src="videos_data.js"></script>
+<script src="tv.js"></script>
+<script src="win.js"></script>
+<script>
+(function () {
+  "use strict";
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ── 입구 앞마당
+  const entry = document.getElementById("entry");
+  let entered = false; try { entered = sessionStorage.getItem("bj.entered") === "1"; } catch (e) {}
+  // 교재 · 다른 방에서 index.html#tsumego · #yose · #calendar 처럼 창 주소로 오면 앞마당을 건너뛰고 그 창을 바로 연다
+  if (/^#(tsumego|yose|calendar|stats|story|video|rooms)$/.test(location.hash)) entered = true;
+  function enterHall() {
+    try { sessionStorage.setItem("bj.entered", "1"); } catch (e) {}
+    entry.classList.add("open");
+    document.documentElement.classList.add("arrive");
+    setTimeout(() => { entry.remove(); document.documentElement.classList.remove("arrive"); }, 900);
+  }
+  const openEntry = () => { const d = entry.querySelector('.hot[data-go="enter"]'); if (d && !d.classList.contains("opening")) d.dispatchEvent(new MouseEvent("click", { bubbles: true })); };
+  if (entered) entry.remove();
+  else {
+    Scene.mount(document.getElementById("outside"), "outside", { enter: enterHall });
+    const d = entry.querySelector('.hot[data-go="enter"]'); if (d) d.focus({ preventScroll: true });
+  }
+
+  // ── 사활
+  Tsumego.mount(document.getElementById("tsumego"), { level: "중급" });
+  const renderStats = () => Tsumego.renderStats(document.getElementById("statsBody"));
+  window.addEventListener("tsumego:record", renderStats);
+  renderStats();
+
+  // ── 끝내기
+  Yose.mount(document.getElementById("yose"), { level: "초급" });
+  const renderYoseStats = () => Yose.renderStats(document.getElementById("yoseStatsBody"));
+  window.addEventListener("yose:record", renderYoseStats);
+  renderYoseStats();
+
+  // ── 연습 달력
+  const KEY = "bj.practice.v1";
+  let marks = new Set(store.get(KEY, []));
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = new Date(), T = ymd(today);
+  function toggle() { marks.has(T) ? marks.delete(T) : marks.add(T); store.set(KEY, [...marks]); renderCal(); }
+  function renderCal() {
+    const y = today.getFullYear(), m = today.getMonth(), g = document.getElementById("calGrid");
+    document.getElementById("calTitle").textContent = `${y}년 ${m + 1}월`;
+    g.textContent = "";
+    "일월화수목금토".split("").forEach(w => { const s = document.createElement("div"); s.className = "dow"; s.textContent = w; g.appendChild(s); });
+    for (let i = 0, f = new Date(y, m, 1).getDay(); i < f; i++) g.appendChild(document.createElement("div"));
+    for (let d = 1, last = new Date(y, m + 1, 0).getDate(); d <= last; d++) {
+      const c = document.createElement("div"), k = ymd(new Date(y, m, d));
+      c.className = "d" + (k === T ? " today" : "") + (marks.has(k) ? " done" : "");
+      c.textContent = d;
+      if (k === T) {
+        c.tabIndex = 0; c.setAttribute("role", "button");
+        c.setAttribute("aria-label", "오늘 연습 도장 " + (marks.has(k) ? "지우기" : "찍기"));
+        c.addEventListener("click", toggle);
+        c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      }
+      g.appendChild(c);
+    }
+    let n = 0; const d = new Date(today);
+    if (!marks.has(ymd(d))) d.setDate(d.getDate() - 1);
+    while (marks.has(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+    document.getElementById("streak").textContent = n ? `${n}일째 이어서 연습 중` : "오늘 첫 도장을 찍어 보세요";
+  }
+  const stampToday = () => { if (!marks.has(T)) { marks.add(T); store.set(KEY, [...marks]); renderCal(); } };
+  window.addEventListener("tsumego:solved", stampToday);
+  window.addEventListener("yose:solved", stampToday);
+  renderCal();
+
+  // ── 그 시절 이야기 (한국 · 외국을 같은 틀로)
+  const STORIES = [
+    ["1846", "귀가 붉어진 한 수", "젊은 혼인보 슈사쿠가 겐난 인세키와 둔 대국의 127수. 곁에서 보던 의사가 「인세키의 귀가 붉어졌다」며 흐름이 바뀐 것을 알아챘다는 이야기로 남았습니다."],
+    ["1933", "신포석의 바람", "오청원과 기타니 미노루가 3·3, 화점, 천원처럼 귀를 빨리 차지하고 중앙을 보는 포석을 들고나와 일본 바둑계가 떠들썩했습니다."],
+    ["1945", "한성기원 문을 열다", "해방 뒤 조남철이 한성기원을 세웠습니다. 오늘의 한국기원으로 이어지는, 한국 현대 바둑의 출발입니다."],
+    ["1986", "휠체어 위의 도전기", "교통사고로 크게 다친 조치훈이 휠체어를 탄 채 기성전 도전기에 나섰습니다. 그의 투혼으로 오래 기억되는 장면입니다."],
+    ["1989", "응씨배와 카퍼레이드", "조훈현이 제1회 응씨배 결승에서 중국의 녜웨이핑을 꺾고 우승했습니다. 귀국길 카퍼레이드와 함께 한국에 바둑 바람이 불었습니다."],
+    ["1992", "열여섯 살 세계 챔피언", "조훈현의 제자 이창호가 동양증권배에서 우승해 세계대회 최연소 우승 기록을 세웠습니다. 「돌부처」 시대의 시작입니다."],
+    ["2016", "신의 한 수, 78수", "3월 13일, 이세돌이 알파고와의 제4국에서 78수 끼움수로 이겼습니다. 다섯 판 가운데 사람이 거둔 단 한 번의 승리였습니다."],
+    ["2017", "커제와 알파고", "세계 1위로 꼽히던 중국의 커제가 알파고와 세 판을 두어 모두 졌습니다. 이후 바둑 공부는 AI 와 함께하는 시대로 넘어갑니다."]
+  ];
+  let si = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 864e5) % STORIES.length;
+  function renderStory() {
+    const [y, h, p] = STORIES[si];
+    document.getElementById("storyBody").innerHTML = `<div class="year">${y}</div><h4>${h}</h4><p>${p}</p>`;
+    document.getElementById("storyNo").textContent = `${si + 1} / ${STORIES.length}`;
+  }
+  document.getElementById("storyPrev").addEventListener("click", () => { si = (si + STORIES.length - 1) % STORIES.length; renderStory(); });
+  document.getElementById("storyNext").addEventListener("click", () => { si = (si + 1) % STORIES.length; renderStory(); });
+  renderStory();
+
+  // ── 대청 장면
+  // ── 영상 선반(창 안의 작은 텔레비전)
+  TV.mount(document.getElementById("tvBox"), { group: "lec_basic", compact: true, sides: ["lecture", "baduk"] });   // 대청 선반은 바둑 영상만(장기는 장기방 선반)   // 바둑 강의(김성룡 · 바둑연우)부터
+
+  // 옛 주소: #stats(공부 기록)는 달력 · 기록 창의 「기록」 쪽, #story 는 「그 시절」 지면으로
+  const wantStats = location.hash === "#stats";
+  if (wantStats) try { history.replaceState(null, "", "#calendar"); } catch (e) {}
+  if (location.hash === "#story") { location.replace("history.html"); return; }
+
+  // ── 창: 장면 속 물건이나 아래 메뉴로 연다(win.js)
+  Win.setup({
+    title: "大廳",
+    wins: {
+      tsumego: { title: "오늘의 사활", els: ["tsumego"] },
+      yose: { title: "오늘의 끝내기", els: ["yose"] },
+      calendar: { title: "연습 달력 · 공부 기록", els: ["calendar", "stats"], wide: true, cls: "two", tabs: ["달력", "기록"] },
+      video: { title: "영상 선반", els: ["video"], wide: true },
+      rooms: { title: "대청에 이어진 방", els: ["roomsPanel"] }
+    },
+    menu: [
+      { win: "tsumego", label: "사활" }, { win: "yose", label: "끝내기" }, { win: "calendar", label: "달력 · 기록" },
+      { href: "history.html", label: "그 시절" }, { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }
+    ]
+  });
+  const statsTab = () => { const b = document.querySelectorAll("#win-calendar .win-tabs button")[1]; if (b) b.click(); };
+  if (wantStats) statsTab();
+  window.addEventListener("hashchange", () => {   // 같은 쪽에서 #stats · #story 로 바뀔 때
+    if (location.hash === "#stats") { try { history.replaceState(null, "", "#calendar"); } catch (e) {} Win.open("calendar", true); statsTab(); }
+    else if (location.hash === "#story") location.href = "history.html";
+  });
+  Scene.mount(document.getElementById("scene"), { tsumego: Win.opener("tsumego"), calendar: Win.opener("calendar"), story: () => { location.href = "history.html"; }, video: Win.opener("video") });
+
+  // ── 단축키: B 바둑왕, J 장기왕, Enter 문 열기
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || Win.current || /INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
+    if (entry.isConnected && !entry.classList.contains("open")) { if (e.key === "Enter" && e.target === document.body) openEntry(); return; }
+    if (e.key === "b" || e.key === "B") location.href = "baduk.html";
+    if (e.key === "j" || e.key === "J") location.href = "janggi.html";
+  });
+})();
+</script>
+</body>
+</html>

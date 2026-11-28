@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko" data-bgm="janggi">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장기왕</title>
+<meta name="description" content="장기왕 — 처음 배우는 사람을 위한 사랑방 장기, 말 하나로 별 모으기 맛보기">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="stage.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<!-- 장면이 화면을 채운다(2026-11-28) — 맛보기 · 박보는 장면 위 창으로(win.js) -->
+<div class="stage"><div class="scene" id="scene"></div></div>
+<p class="stage-hint swipe">← 옆으로 밀어 둘러보세요 · 바닥의 장기판은 맛보기, 방석은 할아버지와 한 판 →</p>
+
+<div class="win-src" hidden>
+  <section class="panel" id="video">
+    <h3>영상 선반<span class="nakgwan" aria-hidden="true">映</span></h3>
+    <p class="sub">장기 영상만(장기왕 세션이 고른 목록 · 장기 채널) — 고르면 이 텔레비전에서 바로 나옵니다. 더 큰 화면은 <a href="videos.html#janggi">영상실</a>에서.</p>
+    <div id="tvBox"></div>
+  </section>
+
+  <section class="panel" id="taste">
+    <h3>장기 맛보기 — 말 하나로 별 모으기<span class="nakgwan" aria-hidden="true">象</span></h3>
+    <p class="sub">「얘야, 이 빨간 쪽이 한나라, 초록 쪽이 초나라란다. 오늘은 초나라 말을 하나씩 움직여 보자.」</p>
+    <div class="levels" role="group" aria-label="말 고르기"></div>
+    <div class="jgrid">
+      <div class="jboard"></div>
+      <div>
+        <p class="jsay"></p>
+        <p class="jcount"></p>
+        <p class="msg" aria-live="polite"></p>
+        <div class="row">
+          <button class="btn" data-act="retry">처음부터</button>
+          <button class="btn" data-act="next">다음 말</button>
+          <button class="btn" data-act="setup">첫 상차림 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="panel" id="bakbo">
+    <h3>박보 방 — 외통 문제<span class="nakgwan" aria-hidden="true">譜</span></h3>
+    <p class="sub">「박보는 옛날 장기 문제란다. 초나라가 먼저 두어 한나라 궁을 꼼짝 못 하게(외통) 만들어 보렴.」 — 말을 눌러 고르고, 초록 점(잡을 수 있는 곳은 동그라미)으로 움직여요.</p>
+    <div class="levels" role="group" aria-label="박보 고르기"></div>
+    <div class="jgrid">
+      <div class="jboard"></div>
+      <div>
+        <p class="jcount binfo"></p>
+        <p class="msg" aria-live="polite"></p>
+        <div class="row">
+          <button class="btn" data-act="retry">다시</button>
+          <button class="btn" data-act="hint">힌트</button>
+          <button class="btn" data-act="next">다음 문제</button>
+        </div>
+        <p class="sub" style="margin-top:12px">장군: 상대 궁을 잡겠다고 부르는 수. 멍군: 그 장군을 막거나 피하는 수. 외통: 장군을 피할 길이 하나도 없는 것 — 이기는 거예요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="janggiRooms">
+  <h3>장기왕의 방</h3>
+  <p class="sub">할아버지 사랑방이에요. 바닥의 <b>장기판</b>은 맛보기, 족자는 <b>박보</b>, 방석은 <b>할아버지와 한 판</b>, 라디오는 <b>영상실</b>, 책 더미는 <b>서재</b>. 왼쪽 문은 대청.</p>
+  <nav class="rooms" aria-label="장기왕의 방">
+    <a class="room" href="#taste"><span class="tag">맛보기</span><b>말 배우기</b><small>궁 · 차 · 포 · 마 · 상 · 사 · 졸 — 말 하나씩 놀이</small></a>
+    <a class="room" href="../janggi/02-rules/README.md"><span class="tag">교재</span><b>규칙 마당</b><small>궁성 · 장군 멍군 · 외통 · 빅장</small></a>
+    <a class="room" href="#bakbo"><span class="tag">14문제</span><b>박보 방</b><small>옛 장기 문제 — 1수 외통부터 직접 두기</small></a>
+    <a class="room" href="janggi_play.html"><span class="tag">대국실</span><b>할아버지와 한 판</b><small>AI 네 단계 · 사람끼리 · 무르기 · 기보</small></a>
+    <a class="room" href="../janggi/README.md"><span class="tag">교재</span><b>서재</b><small>상차림 · 전술 · 끝내기 교재 00~08</small></a>
+    <a class="room" href="videos.html#janggi"><span class="tag">텔레비전</span><b>영상실</b><small>장기 초급 강좌 · 최정곤장기 · 김경중 명인 — 그 자리에서 봅니다</small></a>
+  </nav>
+  </section>
+</div>
+<script src="scene.js"></script>
+<script src="janggi_moves.js"></script>
+<script src="janggi_board.js"></script>
+<script src="janggi_taste.js"></script>
+<script src="bakbo_data.js"></script>
+<script src="bakbo.js"></script>
+<script src="fx.js"></script>
+<script src="videos_data.js"></script>
+<script src="janggi_videos.js"></script>
+<script src="tv.js"></script>
+<script src="win.js"></script>
+<script>
+(function () {
+  JanggiTaste.mount(document.getElementById("taste"));
+  Bakbo.mount(document.getElementById("bakbo"));
+  TV.mount(document.getElementById("tvBox"), { compact: true, sides: ["janggi"] });   // 장기방 선반은 장기 영상만
+  Win.setup({
+    title: "舍廊",
+    wins: {
+      taste: { title: "장기 맛보기 — 말 하나로 별 모으기", els: ["taste"], wide: true },
+      bakbo: { title: "박보 방 — 외통 문제", els: ["bakbo"], wide: true },
+      video: { title: "영상 선반 — 장기", els: ["video"], wide: true },
+      rooms: { title: "장기왕의 방", els: ["janggiRooms"] }
+    },
+    menu: [
+      { win: "taste", label: "말 맛보기" }, { win: "bakbo", label: "박보" }, { href: "janggi_play.html", label: "할아버지와 한 판" },
+      { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }, { href: "index.html", label: "← 대청" }
+    ]
+  });
+  // 장기왕 세션이 만드는 새 페이지(장기 기보 서고 · 장기 「그 시절」) — 파일이 생기면 방 목록과 아래 메뉴에 문이 저절로 생긴다
+  [["janggi_library.html", "장기 기보 서고", "서가", "옛 명국과 대회 기보를 한 수씩"], ["janggi_history.html", "장기 그 시절", "신문", "장기 명인 · 명국 — 옛 신문 지면"]].forEach(([href, name, tag, note]) => {
+    fetch(href, { method: "HEAD", cache: "no-cache" }).then(r => {
+      if (!r.ok) return;
+      const nav = document.querySelector("#janggiRooms .rooms");
+      if (nav) nav.insertAdjacentHTML("beforeend", `<a class="room" href="${href}"><span class="tag">${tag}</span><b>${name}</b><small>${note}</small></a>`);
+      const menu = document.querySelector(".stage-menu"), last = menu && menu.lastElementChild;
+      if (menu) { const a = document.createElement("a"); a.className = "mi go"; a.href = href; a.textContent = name.replace("장기 ", ""); menu.insertBefore(a, last); }
+    }).catch(() => {});
+  });
+  Scene.mount(document.getElementById("scene"), "janggi", {
+    taste: Win.opener("taste"),
+    grandpa: () => { location.href = "janggi_play.html"; },
+    bakbo: Win.opener("bakbo"),
+    video: Win.opener("video"),
+    study: () => { location.href = "../janggi/README.md"; }
+  });
+})();
+</script>
+</body>
+</html>

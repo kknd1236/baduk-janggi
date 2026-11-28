@@ -1,0 +1,208 @@
+/* ── 화면 개편 · 음악 · 영상 (2026-11-28) ─────────────────────────
+   장면이 화면을 채우고(html.stage, win.js), 할 일은 장면 위 창으로 — 아래로 내릴 일이 없다.
+   단추 막대(낮밤 · 빗소리 · 음악, ambient.js) · 곡 목록 · 텔레비전(tv.js) · 영상실(videos.html) 모양도 여기. hall.css 다음에 읽는다. */
+html.stage, html.stage body { height: 100%; overflow: hidden; }
+html.stage body { padding: 0; }
+html.stage { --menu-h: calc(50px + env(safe-area-inset-bottom)); }
+.stage { position: fixed; left: 0; right: 0; top: 0; bottom: var(--menu-h); overflow-x: auto; overflow-y: hidden; background: #3e2a1a;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.stage::-webkit-scrollbar { display: none; }
+.stage > .scene { position: relative; height: 100%; margin: 0; width: max-content; min-width: 100%; }
+.stage > .scene > svg { display: block; height: 100%; width: auto; aspect-ratio: 5 / 3; min-width: 100vw; max-width: none; }
+.stage-hint { position: fixed; left: 50%; bottom: calc(var(--menu-h) + 10px); transform: translateX(-50%); z-index: 30; margin: 0; pointer-events: none;
+  font-size: 12px; color: #f3e6c8; background: rgba(42,29,18,.78); padding: 3px 12px; border-radius: 12px; white-space: nowrap; animation: hintOut 7s forwards; }
+@media (min-aspect-ratio: 4/3) { .stage-hint.swipe { display: none; } }
+@keyframes hintOut { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 아래쪽 작은 메뉴 */
+.stage-menu { position: fixed; left: 0; right: 0; bottom: 0; height: var(--menu-h); z-index: 45; box-sizing: border-box;
+  display: flex; gap: 6px; align-items: center; padding: 0 10px env(safe-area-inset-bottom); overflow-x: auto; scrollbar-width: none;
+  background: linear-gradient(180deg, #3e2a1a, #2a1d12); border-top: 2px solid var(--gold); }
+.stage-menu::-webkit-scrollbar { display: none; }
+.stage-title { flex: none; font-family: var(--brush); color: var(--gold); font-size: 18px; letter-spacing: .12em; margin-right: 4px; }
+.stage-menu .mi { flex: none; font: inherit; font-size: 14px; line-height: 1; color: #f3dc9a; background: rgba(255,240,210,.06); border: 1px solid rgba(201,162,74,.65);
+  border-radius: 16px; padding: 8px 12px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.stage-menu .mi:hover, .stage-menu .mi:focus-visible { background: rgba(201,162,74,.25); outline: none; }
+.stage-menu .mi.on { background: var(--gold); color: #2a1d12; }
+.stage-menu .mi.go { border-style: dashed; }
+@media (max-width: 640px) { .stage-title { display: none; } .stage-menu { gap: 5px; padding-left: 8px; padding-right: 8px; } .stage-menu .mi { font-size: 13px; padding: 8px 9px; } }
+
+/* 창 */
+.win { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.win[hidden] { display: none; }
+.win-back { position: absolute; inset: 0; background: rgba(18,12,7,.55); backdrop-filter: blur(2px); }
+.win-box { position: relative; display: flex; flex-direction: column; width: min(720px, 100%); max-height: calc(100dvh - 32px); box-sizing: border-box;
+  background-color: var(--paper); background-image: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--ink);
+  border: 2px solid var(--post); border-top: 6px solid var(--post); border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  transform: translateY(14px); opacity: 0; transition: transform .22s ease-out, opacity .22s; }
+.win.wide .win-box { width: min(1040px, 100%); }
+.win.show .win-box { transform: none; opacity: 1; }
+.win-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); }
+.win-head b { font-family: var(--brush); font-weight: 400; font-size: 20px; letter-spacing: .08em; }
+.win-x { flex: none; font: inherit; font-size: 18px; width: 40px; height: 40px; cursor: pointer; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 50%; }
+.win-x:hover, .win-x:focus-visible { background: var(--seal); color: #fff; border-color: var(--seal); outline: none; }
+.win-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: grid; gap: 14px; align-content: start; }
+.win-body > .panel { margin: 0 !important; border: 0; border-top: 0; box-shadow: none; background: transparent; padding: 0; }
+.win-body > .panel:first-child > h3:first-child { display: none; }       /* 창 머리에 이름이 있다 */
+.win-body > .panel + .panel { border-top: 1px dashed var(--line); padding-top: 14px; }
+.win-body .panel .sub { margin-bottom: 8px; }
+.win .board-wrap { max-width: min(100%, calc(100dvh - 300px)); margin: 0 auto; }
+.win .jboard { max-width: min(100%, calc((100dvh - 230px) * .9)); }
+.win .jgrid { grid-template-columns: minmax(0, 1fr) minmax(200px, .75fr); }
+.win .rooms { margin: 0; }
+.win.two .win-body { grid-template-columns: 1fr 1fr; }
+.win.two .win-body > .panel + .panel { border-top: 0; padding-top: 0; border-left: 1px dashed var(--line); padding-left: 14px; }
+.win.two .win-body > .panel > h3:first-child { display: block; }
+@media (max-width: 640px) {
+  .win { padding: 0; align-items: flex-end; }
+  .win-box { width: 100%; max-height: calc(100dvh - 6px); border-radius: 12px 12px 0 0; border-left: 0; border-right: 0; border-bottom: 0; transform: translateY(40px); }
+  .win-body { padding: 8px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .win .board-wrap { max-width: min(100%, calc(100dvh - 330px)); }
+  .win .jgrid { grid-template-columns: 1fr; gap: 6px; }
+  .win .jboard { max-width: min(100%, calc((100dvh - 360px) * .9)); margin: 0 auto; }
+  .win.two .win-body { grid-template-columns: 1fr; }
+  .win.two .win-body > .panel + .panel { border-left: 0; padding-left: 0; border-top: 1px dashed var(--line); padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .win-box { transition: none; } }
+
+/* 단추 막대(낮밤 · 빗소리 · 음악) — 장면 방에서는 오른쪽 위 */
+html.stage .ambient-bar, html.vd-room .ambient-bar { top: calc(10px + env(safe-area-inset-top)); bottom: auto; right: 10px; }
+.ambient-bar { align-items: center; max-width: calc(100vw - 20px); }
+.ambient-bar button { white-space: nowrap; }
+.amb-music { display: flex; align-items: center; border: 1px solid var(--gold); border-radius: 16px; background: rgba(42,29,18,.88); min-width: 0; }
+.ambient-bar .amb-music button { border: 0; background: transparent; padding: 4px 9px; }
+.ambient-bar .amb-music button:hover { background: rgba(201,162,74,.25); }
+.amb-music .amb-lbl { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.amb-music .amb-lbl i { font-style: normal; display: inline-block; }
+.amb-music.on { border-color: #f2c14e; box-shadow: 0 0 0 1px rgba(242,193,78,.35); }
+.amb-music.on .amb-lbl i { animation: ambBob 1.6s ease-in-out infinite alternate; }
+.amb-music.wait { animation: ambWait 1s ease-in-out infinite; }
+.amb-now { max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
+@keyframes ambBob { to { transform: translateY(-2px) rotate(-8deg); } }
+@keyframes ambWait { 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.5); } }
+@media (max-width: 640px) { .amb-long { display: none; } .amb-now { max-width: 7em; } .ambient-bar { gap: 4px; } }
+.amb-toast { position: fixed; right: 12px; bottom: 56px; z-index: 80; max-width: min(420px, calc(100vw - 24px)); padding: 6px 12px; border-radius: 8px;
+  background: rgba(20,14,8,.9); color: #f3e6c8; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+html.stage .amb-toast, html.vd-room .amb-toast { top: calc(50px + env(safe-area-inset-top)); bottom: auto; }
+.amb-toast.show { opacity: 1; }
+.bgm-list { position: fixed; right: 10px; bottom: 54px; z-index: 81; width: min(440px, calc(100vw - 20px)); max-height: min(70dvh, 560px); overflow: auto; display: none;
+  padding: 14px 16px; box-sizing: border-box; border-radius: 10px; background: rgba(28,20,12,.97); border: 2px solid var(--gold); color: #f3e6c8; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+html.stage .bgm-list, html.vd-room .bgm-list { top: calc(50px + env(safe-area-inset-top)); bottom: auto; max-height: calc(100dvh - 120px); }
+.bgm-list.show { display: block; }
+.bgm-list h3 { margin: 0 0 8px; font-family: var(--brush); font-weight: 400; font-size: 22px; color: #f2c14e; letter-spacing: .06em; }
+.bgm-list h3 small { display: block; font-family: var(--serif); font-size: 12px; color: #cbb89a; letter-spacing: 0; margin-top: 3px; }
+.bgm-tapes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.bgm-list button { font: inherit; font-size: 13px; cursor: pointer; color: #f3e6c8; background: #3a2816; border: 1px solid #7a5a30; border-radius: 14px; padding: 5px 10px; }
+.bgm-list button.cur { background: #f2c14e; color: #2a1d12; }
+.bgm-follow { margin: 4px 0 8px; font-size: 12px; color: #cbb89a; }
+.bgm-follow button { font-size: 12px; padding: 2px 8px; }
+.bgm-list ol { list-style: none; margin: 0; padding: 0; }
+.bgm-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.bgm-list li:hover { background: rgba(255,255,255,.07); }
+.bgm-list li.cur { background: rgba(242,193,78,.2); }
+.bgm-list li .no { width: 18px; text-align: right; color: #f2c14e; font-weight: 700; }
+.bgm-list li .tt { flex: 1; min-width: 0; }
+.bgm-list li .tt b { display: block; }
+.bgm-list li .tt span { font-size: 12px; color: #cbb89a; }
+.bgm-list li a { font-size: 12px; color: #9ecbff; white-space: nowrap; }
+.bgm-foot { display: flex; gap: 6px; margin-top: 10px; }
+.bgm-src { font-size: 11px; color: #a8977c; margin: 8px 0 0; }
+
+/* 텔레비전(tv.js) — 영상실 · 대청 영상 선반 */
+.tvroom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 16px; min-height: 0; }
+.tv-set { position: relative; align-self: start; padding: 14px 14px 12px; border-radius: 14px; background: linear-gradient(180deg, #6b4a2b, #4a3220);
+  border: 2px solid #2d1e12; box-shadow: 0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15); }
+.tv-screen { position: relative; aspect-ratio: 16 / 9; background: #1b1916; border: 8px solid #2b2722; border-radius: 18px / 14px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 30px rgba(0,0,0,.7); }
+.tv-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(.25) saturate(.85) brightness(.85); }
+.tv-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tv-card { font-family: var(--brush); color: #c9c3b6; font-size: 56px; }
+.tv-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: inherit; font-size: 16px; cursor: pointer; color: #fff7ea; text-decoration: none;
+  background: rgba(90,31,20,.92); border: 1px solid var(--gold); border-radius: 20px; padding: 8px 18px; white-space: nowrap; }
+.tv-play:hover, .tv-play:focus-visible { background: var(--seal); }
+.tv-now { margin-top: 8px; color: #f3e6c8; min-height: 2.6em; padding-right: 50px; }
+.tv-now b { display: block; font-size: 15px; line-height: 1.4; }
+.tv-now small { font-size: 12px; color: #d9c7a3; }
+.tv-now a { color: #ffd98a; }
+.tv-knobs { position: absolute; right: 18px; bottom: 16px; display: flex; gap: 8px; }
+.tv-knobs i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8c79f, #6b5a3a); }
+.tv-guide { display: flex; flex-direction: column; min-height: 0; }
+.tv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.tv-tab { font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px; }
+.tv-tab.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tv-about { margin: 0 0 6px; font-size: 12px; color: var(--ink-soft); }
+.tv-list { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; flex: 1 1 auto; display: grid; gap: 4px; align-content: start; }
+.tv-list li { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; background: rgba(255,255,255,.14); }
+.tv-list li:hover, .tv-list li:focus-visible { background: rgba(185,165,127,.28); outline: none; }
+.tv-list li.cur { border-color: var(--seal); box-shadow: inset 3px 0 0 var(--seal); }
+.tv-list li b { display: block; font-size: 14px; line-height: 1.4; }
+.tv-list li small { font-size: 12px; color: var(--ink-soft); }
+.win .tv-guide { max-height: calc(100dvh - 150px); }
+@media (max-width: 760px) {
+  .tvroom { grid-template-columns: 1fr; gap: 10px; }
+  .tv-set { padding: 8px; border-radius: 10px; }
+  .tv-screen { border-width: 5px; }
+  .tv-knobs { display: none; }
+  .tv-now { padding-right: 0; min-height: 0; }
+  .win .tv-guide { max-height: none; }
+}
+
+/* 영상실(videos.html) — 한 화면에 텔레비전과 편성표 */
+html.vd-room, html.vd-room body { height: 100%; overflow: hidden; }
+html.vd-room body { padding: 0; }
+.vd-wrap { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; padding: 10px 16px 10px; }
+.vd-top { flex: none; display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding-right: 330px; min-height: 36px; }
+.vd-top h1 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 26px; letter-spacing: .16em; color: var(--lacquer); white-space: nowrap; }
+:root[data-theme="dark"] .vd-top h1 { color: var(--gold); }
+.vd-top small { color: var(--ink-soft); font-size: 12px; }
+.vd-wrap .tvroom { flex: 1 1 auto; min-height: 0; }
+.vd-wrap .tv-guide { max-height: 100%; }
+.vd-foot { flex: none; margin: 8px 0 0; font-size: 11px; color: var(--ink-soft); text-align: center; }
+@media (max-width: 760px) {
+  .vd-wrap { padding: 8px 10px; }
+  .vd-top { padding-right: 0; margin: 40px 0 8px; }
+  .vd-top small { display: none; }
+  .vd-wrap .tvroom { display: flex; flex-direction: column; }
+  .vd-wrap .tv-set { flex: none; }
+  .vd-wrap .tv-guide { flex: 1 1 auto; min-height: 0; }
+  .vd-foot { display: none; }
+}
+
+/* 휴대폰에서 창 안도 내리지 않게(2026-11-28 확인 뒤 다듬음) */
+.win-tabs { display: none; }
+@media (max-width: 640px) {
+  .win.tabbed .win-tabs { display: flex; gap: 4px; margin-left: auto; }
+  .win.tabbed .win-head b { font-size: 17px; }
+  .win-tabs button { font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 14px; padding: 5px 10px; }
+  .win-tabs button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .win.tabbed .win-body > :not(.cur) { display: none; }
+  .win.tabbed .win-body > .panel.cur { border: 0; padding: 0; }
+  .win.tabbed .win-body > .panel > h3:first-child { display: none; }
+  .win .rooms { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .win .room { padding: 8px 10px; min-height: 0; }
+  .win .room b { font-size: 17px; }
+  .win .room small { font-size: 11px; line-height: 1.35; margin-top: 2px; }
+  .win .room .tag { display: none; }
+  .win .tv-about { display: none; }
+  .win .tv-list { max-height: calc(100dvh - 450px); }
+  .win .jboard { max-width: min(100%, calc((100dvh - 460px) * .9)); }
+}
+@media (max-width: 640px) {
+  .win #taste > .sub, .win #stats > .sub { display: none; }   /* 설명 한 줄(할아버지 말 · 기록 읽는 법)은 넓은 화면에서만 */
+  .win .tv-list { max-height: calc(100dvh - 530px); min-height: 150px; }
+}
+/* 영상 편성: 바둑 | 장기 줄 나눔(tv.js) */
+.tv-side { flex-basis: 100%; font-family: var(--brush); font-size: 14px; color: var(--ink-soft); letter-spacing: .2em; margin: 2px 0 -2px; }
+.tv-side:not(:first-child) { margin-top: 4px; }
+/* 편성 단추가 많아져(바둑 강의 7묶음 · 바둑 · 장기) 휴대폰에서는 한 줄로 옆으로 민다 — 편성표 목록 자리를 지킨다 */
+@media (max-width: 760px) {
+  .tv-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .tv-tabs::-webkit-scrollbar { display: none; }
+  .tv-tab { flex: none; }
+  .tv-side { flex: none; flex-basis: auto; align-self: center; margin: 0 2px 0 6px; font-size: 12px; letter-spacing: .05em; }
+  .tv-side:not(:first-child) { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .win .tv-list { max-height: calc(100dvh - 660px); min-height: 140px; }   /* 강의 편성 줄이 생긴 뒤(11-28) 영상 선반 창이 넘치지 않게 */
+  .win #bakbo .jboard { max-width: min(100%, calc((100dvh - 530px) * .9)); }   /* 박보 급 줄이 생긴 뒤 */
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko" data-bgm="baduk">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바둑왕</title>
+<meta name="description" content="바둑왕 — 5급에서 초단으로 가는 옛 기원의 바둑방">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="stage.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<!-- 장면이 화면을 채운다(2026-11-28) — 할 일은 장면 속 물건이나 아래 메뉴로(win.js) -->
+<div class="stage"><div class="scene" id="scene"></div></div>
+<p class="stage-hint swipe">← 옆으로 밀어 둘러보세요 · 바둑판은 대국실, 서안 위 문제집은 사활 →</p>
+
+<div class="win-src" hidden>
+  <section class="panel" id="video">
+    <h3>영상 선반<span class="nakgwan" aria-hidden="true">映</span></h3>
+    <p class="sub">바둑 강의(김성룡 · 바둑연우)와 바둑 방송만 — 고르면 이 텔레비전에서 바로 나옵니다. 더 큰 화면은 <a href="videos.html#lec_basic">영상실</a>에서.</p>
+    <div id="tvBox"></div>
+  </section>
+  <section class="panel" id="sudam">
+    <h3>수담(手談)<span class="nakgwan" aria-hidden="true">坐</span></h3>
+    <p class="sub">말없이 손으로 나누는 이야기. 벽의 족자 「坐隱(좌은)」 — 앉아서 숨는다 — 도 바둑의 옛 이름입니다.
+    5급의 바둑은 「어디가 급소인가」를 아는 바둑. 여기서는 그 급소를 매일 조금씩, 그리고 아마 1~2단 상대와 접바둑으로 확인합니다.</p>
+    <p class="sub">바둑판은 <b>대국실</b>, 서안 위 문제집은 <b>사활</b>, 서가는 <b>서재</b>, 액자는 <b>기사 전당</b>, 오동나무 함은 <b>기보 서고</b>, 텔레비전은 <b>영상실</b>. 왼쪽 문은 대청.</p>
+  </section>
+  <section class="panel" id="badukRooms">
+    <h3>바둑왕의 방</h3>
+    <nav class="rooms" aria-label="바둑왕의 방">
+      <a class="room" href="play.html"><span class="tag">열림</span><b>대국실</b><small>사람끼리 · AI 아마 1~2단(KataGo) · 접바둑 4점 → 호선 · 계가 · SGF · 대국 뒤 복기</small></a>
+      <a class="room" href="index.html#tsumego"><span class="tag">사활</span><b>사활 방</b><small>급별 직접 착점 · 정답은 풀이기로 확인</small></a>
+      <a class="room" href="index.html#yose"><span class="tag">끝내기</span><b>끝내기 방</b><small>작은 판 마무리 — 집 계산까지 끝까지 읽은 정답</small></a>
+      <a class="room" href="../baduk/README.md"><span class="tag">교재</span><b>서재</b><small>포석 · 정석 · 전투 · 끝내기 교재 00~08</small></a>
+      <a class="room" href="library.html"><span class="tag">4판</span><b>기보 서고</b><small>귀가 붉어진 수 · 신포석 · 명인의 은퇴기 · 78수를 한 수씩</small></a>
+      <a class="room" href="masters.html"><span class="tag">열림</span><b>기사 전당</b><small>조훈현부터 신진서, 오청원부터 커제 · 그 시절 신문 · 장기 고수</small></a>
+      <a class="room" href="videos.html#lec_basic"><span class="tag">텔레비전</span><b>영상실</b><small>EBS 바둑교실 · KBS 바둑왕전 · 바둑 채널 — 그 자리에서 봅니다</small></a>
+    </nav>
+  </section>
+</div>
+<script src="scene.js"></script>
+<script src="fx.js"></script>
+<script src="videos_data.js"></script>
+<script src="tv.js"></script>
+<script src="win.js"></script>
+<script>
+TV.mount(document.getElementById("tvBox"), { group: "lec_basic", compact: true, sides: ["lecture", "baduk"] });   // 바둑방 선반은 바둑 영상만
+Win.setup({
+  title: "棋室",
+  wins: { sudam: { title: "수담(手談)", els: ["sudam"] }, video: { title: "영상 선반 — 바둑", els: ["video"], wide: true }, rooms: { title: "바둑왕의 방", els: ["badukRooms"] } },
+  menu: [
+    { href: "play.html", label: "대국실" }, { href: "index.html#tsumego", label: "사활" }, { href: "../baduk/README.md", label: "서재" },
+    { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }, { win: "sudam", label: "수담" }, { href: "index.html", label: "← 대청" }
+  ]
+});
+Scene.mount(document.getElementById("scene"), "baduk", {
+  play: () => { location.href = "play.html"; },
+  tsumego: () => { location.href = "index.html#tsumego"; },
+  study: () => { location.href = "../baduk/README.md"; },
+  masters: () => { location.href = "masters.html"; },
+  records: () => { location.href = "library.html"; },
+  video: Win.opener("video")
+});
+</script>
+</body>
+</html>

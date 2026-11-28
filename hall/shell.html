@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>바둑왕 · 장기왕</title>
+<link rel="icon" href="../favicon.ico">
+<!-- 바깥 틀: 배경 음악(숨긴 유튜브 플레이어, bgm.js)은 여기에 하나만 있고, 방(index.html · baduk.html …)은 아래 iframe 안에서 바뀐다.
+     그래서 방을 옮겨도 음악이 끊기지 않는다. 주소는 shell.html?p=방이름#칸 — 방이 바뀌면 shell.js 가 따라 바꾼다.
+     방 페이지는 <head> 의 shell_boot.js 로 이 틀에 들어온다(주소에 ?noshell 을 붙이면 방 하나만). -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1c150e}
+#room{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#1c150e}
+</style>
+<script>window.BJ_SHELL = {};</script>
+</head>
+<body>
+<iframe id="room" title="바둑왕 · 장기왕" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write; screen-wake-lock" allowfullscreen></iframe>
+<script src="bgm_data.js"></script>
+<script src="bgm.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

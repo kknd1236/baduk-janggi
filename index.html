@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바둑왕 · 장기왕</title>
+<link rel="icon" href="favicon.ico">
+<noscript><meta http-equiv="refresh" content="0; url=hall/index.html"></noscript>
+<style>body{margin:0;background:#1c150e;color:#f3dfae;font:16px/1.6 "Batang","바탕",serif;display:grid;place-items:center;min-height:100vh}a{color:#f3dfae}</style>
+</head>
+<body>
+<p>옛 기원으로 들어갑니다… <a href="hall/index.html">바로 가기</a></p>
+<script>
+// 늘 최신 판을 보이도록 서비스 워커(sw.js)를 등록한 뒤 대청으로 간다. 등록이 안 되거나 오래 걸려도 1초 안에 간다.
+(function () {
+  var go = function () { location.replace("hall/index.html"); };
+  if (!("serviceWorker" in navigator)) return go();
+  var t = setTimeout(go, 1000);
+  navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; })
+    .then(function () { clearTimeout(t); go(); }, function () { clearTimeout(t); go(); });
+})();
+</script>
+</body>
+</html>

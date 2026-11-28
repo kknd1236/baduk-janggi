@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" class="vd-room" data-bgm="videos">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영상실</title>
+<meta name="description" content="영상실 — EBS 바둑교실(양상국 9단), KBS 바둑왕전 옛 방송, 바둑 · 장기 유튜브 채널을 텔레비전에서 바로">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="stage.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<!-- 영상실(2026-11-28 개편): 반닫이 위 텔레비전 하나와 편성표. 고르면 유튜브로 넘어가지 않고 이 화면 안에서 나온다(youtube-nocookie 퍼가기).
+     목록은 videos_data.js(tools/find_videos.py 가 퍼가기를 확인해 만듦). 한 화면에 다 들어가 아래로 내릴 일이 없다. 영상을 트는 동안 배경 음악은 소리를 줄인다. -->
+<div class="vd-wrap">
+  <div class="vd-top">
+    <a class="btn" href="index.html">← 대청</a>
+    <h1>映像室</h1>
+    <small>방석을 깔고 앉아 보는 텔레비전 — 편성표에서 고르면 화면이 켜집니다</small>
+  </div>
+  <div id="tvBox" style="display:contents"></div>
+  <p class="vd-foot">영상은 올린 곳(EBS · KBS · 각 채널)의 것이며, 이 방은 유튜브 퍼가기로 보여 주기만 합니다. 퍼가기는 tools/find_videos.py 로 확인했습니다.</p>
+</div>
+<script src="fx.js"></script>
+<script src="videos_data.js"></script>
+<script>document.write('<script src="janggi_videos.js" onerror="0"><\/script>');</script>
+<script src="tv.js"></script>
+<script>
+(function () {
+  "use strict";
+  // 주소 #baduk · #janggi · #ebs · #kbs 로 오면 그 편성부터(바둑방 텔레비전 · 장기방 라디오에서 온다)
+  // 들어온 방에 맞춰 먼저 보일 줄: 주소 #편성 → 그 편성, 아니면 앞 쪽(장기방 · 장기 쪽이면 장기, 아니면 바둑 강의)
+  const h = location.hash.slice(1), fromJanggi = /janggi/.test(h) || !h && /janggi/.test(document.referrer);
+  const tv = TV.mount(document.getElementById("tvBox"), { group: h || (fromJanggi ? "" : "lec_basic"), first: fromJanggi ? "janggi" : "baduk" });
+  window.addEventListener("hashchange", () => tv.group(location.hash.slice(1)));
+})();
+</script>
+</body>
+</html>

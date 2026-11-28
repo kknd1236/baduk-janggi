@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장기 대국실</title>
+<meta name="description" content="장기왕 대국실 — 사람끼리, 또는 할아버지 AI(네 단계)와 한 판. 상차림 고르기 · 빅장 · 점수 · 무르기 · 기보">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="janggi_play.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<div class="wrap pr-wrap">
+  <nav class="pr-top"><a class="btn" href="janggi.html">← 사랑방</a><span class="sub">할아버지 방석 앞에 앉았습니다. 「자, 한 판 두자꾸나. 모르면 물어보렴.」</span></nav>
+  <section class="panel play-room jp-room" id="play"></section>
+  <footer>장기왕 · 대국실</footer>
+</div>
+<script src="janggi_moves.js"></script>
+<script src="janggi_board.js"></script>
+<script src="janggi_ai.js"></script>
+<script src="janggi_play.js"></script>
+<script src="fx.js"></script>
+<script>JanggiPlay.mount(document.getElementById("play"));</script>
+</body>
+</html>
