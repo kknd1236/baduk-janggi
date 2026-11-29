@@ -32,6 +32,7 @@
       <a class="room" href="masters.html"><span class="tag">액자</span><b>기사 전당</b><small>조훈현부터 신진서, 오청원부터 커제 · 장기 고수 · 그 시절 신문</small></a>
       <a class="room" href="history.html"><span class="tag">족자</span><b>그 시절</b><small>옛 신문 지면 — 응씨배 · 귀가 붉어진 수 · 78수 · 장기 명국</small></a>
       <a class="room" href="library.html"><span class="tag">서가</span><b>기보 서고</b><small>귀가 붉어진 수 · 신포석 · 명인의 은퇴기 · 78수를 한 수씩</small></a>
+      <a class="room" href="versions.html" id="verRoom"><span class="tag">게시판</span><b>버전업</b><small>판마다 새로 들어온 것 — v0.1.0 부터</small></a>
       <a class="room" href="videos.html"><span class="tag">텔레비전</span><b>영상실</b><small>EBS 바둑교실 · KBS 바둑왕전 · 바둑 · 장기 채널 — 그 자리에서 봅니다</small></a>
     </nav>
   </section>
@@ -219,7 +220,7 @@
     },
     menu: [
       { win: "tsumego", label: "사활" }, { win: "yose", label: "끝내기" }, { win: "calendar", label: "달력 · 기록" },
-      { href: "history.html", label: "그 시절" }, { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }
+      { href: "history.html", label: "그 시절" }, { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }, { href: "versions.html", label: "버전업" }
     ]
   });
   const statsTab = () => { const b = document.querySelectorAll("#win-calendar .win-tabs button")[1]; if (b) b.click(); };
@@ -228,6 +229,13 @@
     if (location.hash === "#stats") { try { history.replaceState(null, "", "#calendar"); } catch (e) {} Win.open("calendar", true); statsTab(); }
     else if (location.hash === "#story") location.href = "history.html";
   });
+  // 앱이면 지금 버전을 「버전업」 문에 함께(BJ_APP_VERSION — 앱이 넣어 줌, 바깥 틀 안이면 바깥 틀 것)
+  (function () {
+    let ver = window.BJ_APP_VERSION; try { if (!ver && window.parent !== window) ver = window.parent.BJ_APP_VERSION; } catch (e) {}
+    if (!ver) return;
+    const mi = document.querySelector('.stage-menu a[href="versions.html"]'); if (mi) mi.textContent = "버전업 · v" + ver;
+    const rm = document.querySelector("#verRoom small"); if (rm) rm.textContent = "이 앱은 v" + ver + " — 판마다 새로 들어온 것";
+  })();
   Scene.mount(document.getElementById("scene"), { tsumego: Win.opener("tsumego"), calendar: Win.opener("calendar"), story: () => { location.href = "history.html"; }, video: Win.opener("video") });
 
   // ── 단축키: B 바둑왕, J 장기왕, Enter 문 열기

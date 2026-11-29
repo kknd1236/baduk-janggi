@@ -1,4 +1,5 @@
-/* 대국실 — 9 · 13 · 19줄 판에서 사람끼리, 또는 KataGo(사람 흉내 아마 1단 · 2단)와 둔다.
+/* 대국실 — 9 · 13 · 19줄 판에서 사람끼리, 또는 KataGo(사람 흉내 5급~2단) · 브라우저 AI(작은 신경망)와 둔다.
+   (11-28) 설정 창(판 모양 · 색 · 초읽기 목소리 · KataGo 안내) · AI 조언 탭 · 형세판단 · 나가기(자동 저장) · 내 기보 목록 · AI 해설.
    규칙은 goban.js, AI 는 로컬 다리(docs/baduk/tools/katago_bridge.py, 127.0.0.1:8766)를 거친다.
    다리가 없으면 사람끼리 두기만 열고 「AI 준비 중」 이라고 알린다.
    착점 확인(휴대폰 오착 막기) · 돌 소리 · 초읽기(「삼십 초… 하나, 둘」) · 계가(사석 표시) · SGF 저장/불러오기 · 대국 뒤 AI 복기. */
@@ -23,7 +24,23 @@
   const DEF = { opp: "human", rank: "1d", size: 19, handicap: 4, color: "black", byo: "30x3", confirm: coarse, sound: true };
   let S = Object.assign({}, DEF, store.get("bj.play.settings", {}));
   let g = null, me = 1, view = null, ghost = -1, cursor = -1, busy = false, scoring = null, marks = [], fresh = -1, gameId = 0;
-  let reviewData = null;
+  let reviewData = null, judge = null, advice = null, recId = 0, tab = "play";
+  // 판 모양 · 색 — 처음 한 번 고르고(bj.boardStyle.baduk), 다음부터는 그대로. 설정에서 바꿈.
+  const LOOKS = {
+    kaya: { t: "비자(기본)", a: "#e6c483", b: "#cf9f57", line: "#3b2a14", lab: "#5a4022", edge: "#9c6b2e" },
+    light: { t: "밝은 계수", a: "#f4e4ba", b: "#e3c78c", line: "#4a3518", lab: "#6b5028", edge: "#b98a45" },
+    walnut: { t: "짙은 호두", a: "#be8b57", b: "#93623a", line: "#1e1309", lab: "#2b1b0b", edge: "#5a381b" },
+    slate: { t: "돌빛 회색", a: "#dcd7ca", b: "#bcb5a4", line: "#262626", lab: "#363636", edge: "#857f70" },
+    moss: { t: "이끼 녹색", a: "#a8c196", b: "#84a371", line: "#1b2714", lab: "#24321b", edge: "#4d683d" }
+  };
+  // 장기 대국실과 함께 쓰는 키: bj.boardStyle = { baduk: { style, color }, janggi: {…} } — 바둑은 자기 칸만 고친다. (옛 키 bj.play.look 은 한 번 옮김)
+  const getLook = () => { const all = store.get("bj.boardStyle", {}) || {}; if (all.baduk) return all.baduk; const old = store.get("bj.play.look", null); if (old) { setLook(old); store.del("bj.play.look"); } return old; };
+  function setLook(v) { const all = store.get("bj.boardStyle", {}) || {}; all.baduk = v; store.set("bj.boardStyle", all); }
+  let LOOK = getLook(), lookTmp = null;
+  const look = () => Object.assign({ style: "flat", color: "kaya" }, LOOK || lookTmp || {});
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const pct = w => Math.round(w * 100) + "%";
+  const leadText = l => Math.abs(l) < .25 ? "비슷함" : (l > 0 ? "흑 " : "백 ") + Math.abs(l).toFixed(1) + "집 앞섬";
   let root, svg, msgEl, ui = {};
 
   // ── KataGo 다리 찾기
@@ -78,9 +95,49 @@
       o.connect(g2).connect(audio.destination); o.start(t); o.stop(t + .12);
     } catch (e) { /* 소리 없음 */ }
   }
-  function speak(text) {
+  // 목소리: 장기 대국실과 함께 쓰는 키 bj.voice = { name(SpeechSynthesisVoice.name, 빈 = 기본 한국어), rate, count(false 면 초읽기를 삑으로), pitch(바둑만 씀) }.
+  //   기기마다 한국어 목소리가 다르니, 있는 목소리에 높낮이 · 빠르기를 바꾼 것을 더 둔다. 고르기 칸의 값은 "이름|높낮이|빠르기".
+  const getVoice = () => Object.assign({ name: "", rate: 1, pitch: 1, count: true }, store.get("bj.voice", {}) || {});
+  function setVoice(v) { store.set("bj.voice", Object.assign(getVoice(), v)); }
+  if (S.voice) { // 옛 설정(bj.play.settings.voice = "URI|높낮이|빠르기") 한 번 옮김
+    const [uri, p, r] = String(S.voice).split("|"), v = window.speechSynthesis && speechSynthesis.getVoices().find(x => x.voiceURI === uri);
+    if (!store.get("bj.voice", null)) setVoice({ name: v ? v.name : "", pitch: +p || 1, rate: +r || 1 });
+    delete S.voice; store.set("bj.play.settings", S);
+  }
+  const voiceId = v => (v.name || "") + "|" + (+v.pitch || 1) + "|" + (+v.rate || 1);
+  function voiceList() {
+    const all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    const ko = all.filter(v => /^ko/i.test(v.lang));
+    const isMale = n => /injoon|in-joon|hyunsu|minho|bongjin|gookmin|jihun|male|남성|남자/i.test(n) && !/female/i.test(n);
+    const short = n => n.replace(/^Microsoft\s+/i, "").replace(/^Google\s+/i, "구글 ").replace(/\s*-\s*Korean.*$/i, "").replace(/\s*\(Korean.*\)$/i, "").replace(/Online \(Natural\)/i, "자연스러운").trim();
+    const out = [{ id: "|1|1", t: "기본 한국어 목소리" }].concat(ko.map(v => ({ id: v.name + "|1|1", t: (isMale(v.name) ? "남성" : "여성") + " · " + short(v.name) })));
+    const f = ko.find(v => !isMale(v.name)) || ko[0], m = ko.find(v => isMale(v.name));
+    const fn = f ? f.name : "", mn = m ? m.name : fn;
+    out.push({ id: fn + "|1.35|1.08", t: "여성 · 맑고 높게" }, { id: fn + "|1.05|0.88", t: "여성 · 차분하게" });
+    out.push({ id: mn + "|0.62|0.95", t: m ? "남성 · 낮게" : "남성 느낌 · 낮게 (높낮이로 바꾼 목소리)" },
+      { id: mn + "|0.42|0.84", t: m ? "남성 · 굵고 느리게" : "남성 느낌 · 굵고 느리게 (높낮이로 바꾼 목소리)" });
+    return out;
+  }
+  function speak(text, queue) {
     if (!S.sound || !window.speechSynthesis) return;
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    try {
+      const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR";
+      const V = getVoice(), v = V.name && speechSynthesis.getVoices().find(x => x.name === V.name);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.pitch = +V.pitch || 1; u.rate = (+V.rate || 1) * 1.05;
+      if (!queue) speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function beep(hi) { // 초읽기를 목소리 대신 삑으로(bj.voice.count === false)
+    if (!S.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      const t = audio.currentTime, o = audio.createOscillator(), g2 = audio.createGain();
+      o.frequency.value = hi ? 1320 : 880; g2.gain.setValueAtTime(.25, t); g2.gain.exponentialRampToValueAtTime(.001, t + .15);
+      o.connect(g2).connect(audio.destination); o.start(t); o.stop(t + .16);
+    } catch (e) {}
   }
 
   // ── 초읽기(한 수마다 30초, 다 쓰면 한 번 줄고, 마지막 번까지 쓰면 시간패)
@@ -95,10 +152,10 @@
     const side = g.toPlay;
     if (vsAI() && side !== me) return;
     clk.side = side; clk.left = b.sec;
-    if (!clk.announced[side]) { clk.announced[side] = true; speak("삼십 초"); }
+    if (!clk.announced[side]) { clk.announced[side] = true; if (getVoice().count !== false) speak("삼십 초", true); }
     clk.timer = setInterval(() => {
       clk.left--;
-      if (clk.left >= 1 && clk.left <= 9) speak(NUM_KO[10 - clk.left]);
+      if (clk.left >= 1 && clk.left <= 9) { if (getVoice().count === false) beep(clk.left <= 3); else speak(NUM_KO[10 - clk.left]); }
       if (clk.left <= 0) {
         clk.per[side]--;
         if (clk.per[side] <= 0) { speak("열. 시간패입니다"); g.timeLoss(side); endGame(); return; }
@@ -120,40 +177,47 @@
 
   // ── 판 그리기
   function drawBoard() {
-    const N = g.N, W = PAD * 2 + CELL * (N - 1);
-    svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+    const N = g.N, W = PAD * 2 + CELL * (N - 1), LK = look(), C = LOOKS[LK.color] || LOOKS.kaya, D3 = LK.style === "25d", T = D3 ? 16 : 0;
+    svg.setAttribute("viewBox", `0 0 ${W} ${W + T}`);
     svg.textContent = "";
     const defs = el("defs", {}, svg);
     defs.innerHTML =
-      '<linearGradient id="prKaya" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c483"/><stop offset="1" stop-color="#cf9f57"/></linearGradient>' +
+      `<linearGradient id="prKaya" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.a}"/><stop offset="1" stop-color="${C.b}"/></linearGradient>` +
+      `<linearGradient id="prEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.edge}"/><stop offset="1" stop-color="#2a1a0a"/></linearGradient>` +
       '<radialGradient id="prB" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>' +
       '<radialGradient id="prW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#ece8df"/><stop offset="1" stop-color="#c9c3b6"/></radialGradient>' +
       '<pattern id="prGrain" width="44" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(7)"><path d="M0 4 Q11 2 22 4 T44 4" fill="none" stroke="rgba(120,80,30,.12)" stroke-width="1.2"/></pattern>';
+    if (D3) { // 약간 2.5D: 판 두께(아래 모서리)와 짙은 그림자
+      el("rect", { x: 2, y: T * .6, width: W - 4, height: W + T * .4, rx: 7, fill: "rgba(0,0,0,.28)" }, svg);
+      el("rect", { y: 6, width: W, height: W + T - 6, rx: 6, fill: "url(#prEdge)" }, svg);
+    }
     el("rect", { width: W, height: W, rx: 6, fill: "url(#prKaya)" }, svg);
     el("rect", { width: W, height: W, rx: 6, fill: "url(#prGrain)" }, svg);
     const end = PAD + CELL * (N - 1);
     for (let k = 0; k < N; k++) {
       const p = PAD + k * CELL, edge = k === 0 || k === N - 1;
-      el("line", { x1: p, y1: PAD, x2: p, y2: end, stroke: "#3b2a14", "stroke-width": edge ? 2 : 1 }, svg);
-      el("line", { x1: PAD, y1: p, x2: end, y2: p, stroke: "#3b2a14", "stroke-width": edge ? 2 : 1 }, svg);
-      const lab = { fill: "#5a4022", "font-size": 12, "text-anchor": "middle", "font-family": "Gowun Batang, serif" };
+      el("line", { x1: p, y1: PAD, x2: p, y2: end, stroke: C.line, "stroke-width": edge ? 2 : 1 }, svg);
+      el("line", { x1: PAD, y1: p, x2: end, y2: p, stroke: C.line, "stroke-width": edge ? 2 : 1 }, svg);
+      const lab = { fill: C.lab, "font-size": 12, "text-anchor": "middle", "font-family": "Gowun Batang, serif" };
       el("text", Object.assign({ x: p, y: 14 }, lab), svg).textContent = COLS[k];
       el("text", Object.assign({ x: p, y: W - 5 }, lab), svg).textContent = COLS[k];
       el("text", Object.assign({ x: 12, y: p + 4 }, lab), svg).textContent = N - k;
       el("text", Object.assign({ x: W - 12, y: p + 4 }, lab), svg).textContent = N - k;
     }
-    GB.hoshi(N).forEach(i => el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: 3.4, fill: "#3b2a14" }, svg));
+    GB.hoshi(N).forEach(i => el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: 3.4, fill: C.line }, svg));
 
     const shown = view === null ? g : gameAt(view);
     const b = shown.board, lastMv = shown.moves[shown.moves.length - 1], last = lastMv ? lastMv.i : -1;
-    const sc = scoring ? g.score(scoring) : null;
+    const sc = scoring ? g.score(scoring) : null, jd = judge && !judge.busy && judge.n === g.moves.length && view === null && !scoring ? judge : null;
     const R = CELL * .47;
     for (let i = 0; i < N * N; i++) {
       const c = b[i]; if (!c) continue;
-      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = scoring && scoring.has(i);
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = (scoring && scoring.has(i)) || (jd && jd.dead.has(i));
       const grp = el("g", { opacity: dead ? .45 : 1 }, svg);
-      el("circle", { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
+      el("circle", D3 ? { cx: cx + 2.2, cy: cy + 3.6, r: R, fill: "rgba(0,0,0,.38)" } : { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
+      if (D3) el("circle", { cx, cy: cy + 1.4, r: R, fill: c === 1 ? "#000" : "#a59d8e" }, grp); // 돌 두께
       el("circle", { cx, cy, r: R, fill: c === 1 ? "url(#prB)" : "url(#prW)", class: i === fresh ? "drop" : "" }, grp);
+      if (D3) el("ellipse", { cx: cx - R * .3, cy: cy - R * .38, rx: R * .32, ry: R * .2, fill: c === 1 ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.75)" }, grp);
       if (i === last && !scoring) el("circle", { cx, cy, r: 5, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 1.8 }, svg);
       if (dead) { el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg); }
     }
@@ -161,6 +225,20 @@
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, fill: sc.owner[i] === 1 ? "#1a1a1a" : "#f7f3ea", stroke: "#3b2a14", "stroke-width": .8 }, svg);
     }
+    if (jd) for (let i = 0; i < N * N; i++) { // 형세판단: 영역(네모 크기 = 확신) · 죽은 돌 ×
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, o = jd.own[i];
+      if (jd.dead.has(i)) el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg);
+      if ((!b[i] || jd.dead.has(i)) && Math.abs(o) > .2) {
+        const z = 7 + 9 * Math.min(1, Math.abs(o));
+        el("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, rx: 1.5, fill: o > 0 ? "#1a1a1a" : "#f7f3ea", stroke: o > 0 ? "#f7f3ea" : "#1a1a1a", "stroke-width": .7, opacity: .45 + .5 * Math.min(1, Math.abs(o)) }, svg);
+      }
+    }
+    if (advice && advice.n === g.moves.length && view === null && !scoring) advice.moves.forEach((m, k) => {
+      if (m.i < 0) return;
+      const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL;
+      el("circle", { cx, cy, r: 11, fill: k ? "rgba(31,95,74,.6)" : "rgba(31,95,74,.92)", stroke: "#fff", "stroke-width": 1.2 }, svg);
+      el("text", { x: cx, y: cy + 4.5, fill: "#fff", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k + 1;
+    });
     marks.forEach(m => {
       const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL;
       el("circle", { cx, cy, r: 11, fill: "none", stroke: m.kind === "best" ? "#1f7a4a" : "#b8322a", "stroke-width": 3, "stroke-dasharray": m.kind === "best" ? "" : "4 3" }, svg);
@@ -234,6 +312,7 @@
     afterMove();
   }
   function afterMove() {
+    judge = null;
     persist(); renderAll();
     if (isAiTurn()) aiMove(); else startClock();
   }
@@ -274,20 +353,20 @@
   }
 
   // ── 브라우저 AI: play_net.js 를 웹 워커로 돌려 정책(첫 느낌)으로 둔다. 읽기 없음.
-  let worker = null, workerReady = null, reqNo = 0;
+  let worker = null, workerReady = null, reqNo = 0, webBackend = "";
   const pending = new Map();
   function getWorker() {
     if (workerReady) return workerReady;
     workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=3", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      worker = new Worker(new URL("play_net.js?v=8", location.href)); // v: 바꾸면 옛 사본을 안 씀
       worker.onmessage = e => {
         const d = e.data;
-        if (d.cmd === "init") return d.ok ? res() : rej(new Error(d.error));
+        if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
         const p = pending.get(d.id); if (!p) return; pending.delete(d.id);
         d.error ? p.rej(new Error(d.error)) : p.res(d);
       };
       worker.onerror = e => rej(new Error(e.message || "워커 오류"));
-      worker.postMessage({ cmd: "init", base: new URL(".", location.href).href });
+      worker.postMessage({ cmd: "init", base: new URL(".", location.href).href, cpu: qs.has("cpu") }); // ?cpu = 웹GPU 끄고 비교
     });
     workerReady.catch(() => { workerReady = null; });
     return workerReady;
@@ -320,12 +399,184 @@
       if (id !== gameId || !g || g.over) return;
       busy = false;
       const m = pickMove(r.policy, r.pass);
-      applyAi(c, m.i, ` (신경망 ${(r.ms / 1000).toFixed(1)}초)`);
+      applyAi(c, m.i, ` (신경망 ${r.ms < 1000 ? r.ms + "ms" : (r.ms / 1000).toFixed(1) + "초"}${r.backend === "webgpu" ? " · GPU" : ""})`);
     } catch (e) {
       if (id !== gameId) return;
       busy = false; renderAll();
       say("브라우저 AI 를 쓸 수 없어요: " + (e.message || e) + " — [AI 다시 두기]", "no");
     }
+  }
+
+  // ── 분석(형세판단 · AI 조언 · 해설): KataGo 가 있으면 KataGo(보통 모델), 없으면 브라우저 AI(가치 머리: 승률 · 집 차이 · 영역)
+  const webOK = () => !!window.Worker && location.protocol !== "file:";
+  let oldBridge = false;
+  function posOf(x) {
+    const sn = x.snaps;
+    return { N: x.N, board: Array.from(x.board), ko: x.ko, toPlay: x.toPlay, komi: x.komi, setupB: x.setup.b.length, setupW: x.setup.w.length,
+      moves: x.moves.map(m => ({ c: m.c, i: m.i })), prev: [sn[sn.length - 1], sn[sn.length - 2]].filter(Boolean).map(q => ({ board: Array.from(q.board), ko: q.ko })) };
+  }
+  function webEval(poss) {
+    const id = ++reqNo;
+    return new Promise((res, rej) => { pending.set(id, { res: d => res(d.res), rej }); worker.postMessage({ cmd: "eval", id, poss }); });
+  }
+  // → { n, src, winB(흑 승률), leadB(흑이 앞선 집), own(+1 흑 땅 … -1 백 땅), moves: [{ i, winB, leadB, pv, prior }] }
+  async function analyzeNow(withMoves) {
+    const n = g.moves.length, N = g.N, c = g.toPlay;
+    if (aiReady() && !oldBridge) {
+      try {
+        const r = await post("/analyze", payload({ visits: withMoves ? 400 : 150, maxTime: withMoves ? 10 : 5 }), 70000);
+        return { n, src: "KataGo", winB: r.winrate, leadB: r.scoreLead, own: Float32Array.from(r.ownership || new Array(N * N).fill(0)),
+          moves: (r.moves || []).slice(0, 5).map(m => ({ i: GB.fromGTP(m.move, N), winB: m.winrate, leadB: m.scoreLead, pv: (m.pv || []).map(v => GB.fromGTP(v, N)) })) };
+      } catch (e) {
+        if (!/없는 길|404/.test(e.message || "") || !webOK()) throw e;
+        oldBridge = true; // 옛 다리(분석 길 없음) — 다리를 다시 켜기 전까지 브라우저 AI 로
+      }
+    }
+    if (!webOK()) throw new Error("KataGo 도 브라우저 AI 도 쓸 수 없어요(웹 서버로 열어 주세요)");
+    if (!worker) say("브라우저 AI 가 신경망을 읽는 중…(처음 한 번, 약 6MB)");
+    await getWorker();
+    const [r] = await webEval([posOf(g)]), sg = c === 1 ? 1 : -1, own = new Float32Array(N * N);
+    for (let k = 0; k < N * N; k++) own[k] = sg * r.own[k];
+    const out = { n, src: "브라우저 AI", winB: c === 1 ? r.win : r.loss, leadB: sg * r.lead, own, moves: [] };
+    if (withMoves) { // 첫 느낌 상위 4수를 실제로 두어 본 판을 다시 평가
+      const cand = [];
+      for (let i = 0; i < N * N; i++) if (g.legal(i)) cand.push([i, r.policy[i]]);
+      cand.sort((a, b) => b[1] - a[1]);
+      const mx = cand.length ? cand[0][1] : 0, z = cand.reduce((a, q) => a + Math.exp(q[1] - mx), Math.exp(r.pass - mx));
+      const top = cand.slice(0, 4), kids = top.map(([i]) => { const x = gameAt(n); x.play(i); return posOf(x); });
+      const rs = await webEval(kids);
+      out.moves = top.map(([i, l], k) => ({ i, prior: Math.exp(l - mx) / z, winB: c === 1 ? rs[k].loss : rs[k].win, leadB: -sg * rs[k].lead, pv: [i] }));
+      out.moves.sort((a, b) => c === 1 ? b.winB - a.winB : a.winB - b.winB);
+    }
+    return out;
+  }
+
+  // ── 형세판단: 누르면 판 위에 영역 · 죽은 돌, 몇 집 유리 · 승률. 다시 누르면 끔.
+  async function toggleJudge() {
+    if (judge) { judge = null; renderAll(); say("형세판단 표시를 껐어요."); return; }
+    if (!g || scoring || view !== null || busy) return;
+    const id = gameId, n = g.moves.length, N = g.N;
+    judge = { n, busy: true }; renderAll();
+    say(`형세판단 중… (${aiReady() ? "KataGo" : "브라우저 AI"})`);
+    try {
+      const a = await analyzeNow(false);
+      if (id !== gameId || g.moves.length !== n || !judge) return;
+      const dead = new Set();
+      for (let i = 0; i < N * N; i++) { const c = g.board[i]; if (c && a.own[i] * (c === 1 ? 1 : -1) < -.4) dead.add(i); }
+      let tb = g.caps[1], tw = g.caps[2];
+      for (let i = 0; i < N * N; i++) {
+        const c = g.board[i], o = a.own[i];
+        if (dead.has(i)) { if (c === 2) tb += 2; else tw += 2; } // 사석: 집 1 + 따낸 돌 1
+        else if (!c) { if (o > .5) tb++; else if (o < -.5) tw++; }
+      }
+      judge = Object.assign(a, { n, dead, tb, tw: tw + g.komi });
+      renderAll();
+      say(`형세판단(${a.src}) — ${leadText(a.leadB)} · 흑 승률 ${pct(a.winB)}. 다시 누르면 꺼져요.`, "ok");
+    } catch (e) {
+      if (id !== gameId) return;
+      judge = null; renderAll(); say("형세판단 실패: " + (e.message || e), "no");
+    }
+  }
+  function renderJudge() {
+    const box = ui.judgeBox, j = judge && g && judge.n === g.moves.length && view === null ? judge : null;
+    ui.acts.judge.textContent = judge ? "형세판단 끄기" : "형세판단";
+    if (!j || j.busy) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<p><b>${leadText(j.leadB)}</b> · 흑 승률 ${pct(j.winB)} <small>(${j.src} 짐작)</small></p>` +
+      `<p class="sub">판 위 임시 계가: 흑 ${j.tb} · 백 ${j.tw}(덤 ${g.komi} 포함) — 네모 = 그쪽 땅(클수록 확실), × = 죽은 돌로 본 돌. 아직 끝나지 않은 곳은 짐작이에요.</p>`;
+  }
+
+  // ── AI 조언 탭: 지금 판의 추천 수 몇 개 + 승률 · 집 차이
+  async function runAdvice() {
+    if (!g || scoring || view !== null) { say("끝 수의 판에서 조언을 받을 수 있어요."); return; }
+    const id = gameId, n = g.moves.length;
+    advice = { n, busy: true }; renderAdvice();
+    try {
+      const a = await analyzeNow(true);
+      if (id !== gameId || g.moves.length !== n) return;
+      advice = Object.assign(a, { n });
+    } catch (e) { if (id !== gameId) return; advice = { n, error: e.message || String(e) }; }
+    renderAdvice(); drawBoard();
+  }
+  function renderAdvice() {
+    const box = ui.advice; if (!box) return;
+    const c = g ? g.toPlay : 1, my = w => c === 1 ? w : 1 - w, lab = i => i < 0 ? "쉼" : GB.label(i, g.N);
+    let html = `<p class="sub">지금 판에서 AI 가 보는 좋은 수와 승률 · 집 차이. KataGo 가 켜져 있으면 KataGo(깊이 읽음), 없으면 브라우저 AI(첫 느낌 상위 수를 두어 본 판 평가)로 봅니다.</p>` +
+      `<div class="row"><button class="btn pr-place" type="button" data-adv-run>지금 판 조언 받기</button> <small>${aiReady() ? "KataGo" : webOK() ? "브라우저 AI" : "쓸 수 있는 AI 없음"}</small></div>`;
+    if (advice && g && advice.n === g.moves.length) {
+      if (advice.busy) html += `<p>읽는 중…</p>`;
+      else if (advice.error) html += `<p class="no">조언 실패: ${esc(advice.error)}</p>`;
+      else html += `<p><b>${CNAME(c)} 차례</b> — 지금 ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}</p><ol class="pr-adv">` +
+        advice.moves.map(m => `<li><b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
+          (m.prior != null ? ` <small>첫 느낌 ${pct(m.prior)}</small>` : "") +
+          (m.pv && m.pv.length > 1 ? ` <small>수순 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
+        `</ol><p class="sub">판 위 초록 숫자 = 추천 차례(1 이 가장 좋음). 수를 두면 사라져요.</p>`;
+    } else if (advice) html += `<p class="sub">판이 바뀌었어요 — 다시 받아 보세요.</p>`;
+    box.innerHTML = html;
+    box.querySelector("[data-adv-run]").addEventListener("click", runAdvice);
+  }
+
+  // ── 내 기보: 둔 판 목록(이 브라우저, 최근 60판) — 끝나거나 나갈 때 저절로 남김
+  const GKEY = "bj.play.games";
+  const oppText = r => r.name ? r.name : r.opp === "ai" ? "KataGo " + rankName(r.rank || "1d") : r.opp === "web" ? "브라우저 AI " + rankName(r.rank || "1d") : "사람끼리";
+  function saveRec(extra) {
+    if (!g || (!g.moves.length && !g.over)) return;
+    if (!recId) recId = Date.now();
+    const list = store.get(GKEY, []), k = list.findIndex(r => r.id === recId), old = k >= 0 ? list[k] : {};
+    const rec = Object.assign({}, old, { id: recId, d: old.d || new Date().toISOString(), n: g.moves.length, size: g.N, h: g.handicap,
+      opp: old.opp && old.opp !== S.opp && old.done ? old.opp : S.opp, rank: S.rank, me, result: g.over ? g.over.text : (g.meta && g.meta.result) || "", done: !!(g.over || old.done), sgf: g.toSGF() }, extra || {});
+    if (k >= 0) list.splice(k, 1);
+    list.unshift(rec);
+    store.set(GKEY, list.slice(0, 60));
+  }
+  function saveReview() {
+    if (!reviewData || reviewData.busy || reviewData.error) return;
+    if (!recId) saveRec();
+    saveRec({ review: { src: reviewData.src, turns: reviewData.turns } });
+  }
+  function downloadText(text, name) {
+    const blob = new Blob([text], { type: "application/x-go-sgf" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function openRec(rec) {
+    try {
+      const ng = GB.fromSGF(rec.sgf);
+      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; judge = null; advice = null; view = null;
+      g = ng; recId = rec.id; me = rec.me || 1;
+      if (!rec.done && (rec.opp === "ai" || rec.opp === "web")) { S.opp = rec.opp; S.rank = rec.rank || S.rank; } else S.opp = "human";
+      reviewData = rec.review ? { busy: false, turns: rec.review.turns, total: g.moves.length + 1, src: rec.review.src } : null;
+      resetClock(); tab = "play"; showSetup(false); persist(); renderAll();
+      say(`내 기보를 열었어요 — ${oppText(rec)} · ${g.moves.length}수${rec.result ? " · " + rec.result : ""}. ` + (rec.done ? (reviewData ? "아래에 AI 해설이 있어요." : "[AI 해설]로 해설을 붙일 수 있어요.") : "이어 둡니다."), "ok");
+      if (!rec.done && isAiTurn()) aiMove(); else startClock();
+    } catch (e) { say("기보를 열지 못했어요: " + e.message, "no"); }
+  }
+  function renderGames(box) {
+    if (!box) return;
+    const list = store.get(GKEY, []);
+    box.innerHTML = `<p class="sub">둔 판은 끝나거나 [나가기] 할 때 저절로 여기 남습니다(이 브라우저, 최근 60판). [SGF]로 내보내 두면 다른 기기에서도 열 수 있어요.</p>` +
+      `<div class="row"><label class="btn">SGF 가져오기<input type="file" accept=".sgf,application/x-go-sgf,text/plain" hidden></label></div>` +
+      (list.length ? `<ul class="pr-games">` + list.map(r => `<li data-id="${r.id}"><span>${esc(r.d.slice(5, 10).replace("-", "."))} · ${r.size}줄 ${r.h >= 2 ? r.h + "점" : "호선"} · ${esc(oppText(r))} · ${r.n}수 · ${esc(r.result || (r.done ? "끝" : "두던 판"))}${r.review ? " · <b>해설</b>" : ""}</span>` +
+        `<span class="row"><button class="btn" type="button" data-g="open">열기</button><button class="btn" type="button" data-g="sgf">SGF</button><button class="btn" type="button" data-g="del">지우기</button></span></li>`).join("") + `</ul>`
+        : `<p class="sub">아직 남은 판이 없어요.</p>`);
+    box.querySelector("input[type=file]").addEventListener("change", onSgfFile);
+    box.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => {
+      const id = +b.closest("li").dataset.id, all = store.get(GKEY, []), rec = all.find(r => r.id === id); if (!rec) return;
+      if (b.dataset.g === "open") openRec(rec);
+      else if (b.dataset.g === "sgf") downloadText(rec.sgf, `대국_${rec.d.slice(0, 10).replace(/-/g, "")}_${rec.n}수.sgf`);
+      else if (window.confirm("이 기보를 목록에서 지울까요? (되살릴 수 없어요)")) { store.set(GKEY, all.filter(r => r.id !== id)); if (recId === id) recId = 0; renderGames(box); }
+    }));
+  }
+  function onSgfFile(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => loadSGFText(String(rd.result), f.name); rd.readAsText(f, "utf-8"); e.target.value = "";
+  }
+
+  // ── 나가기: 두던 판을 저장하고 바둑방으로. 다시 오면 이어 두기를 묻는다.
+  function exitRoom() {
+    if (g && !g.over && g.moves.length) { saveRec(); persist(); }
+    stopClock();
+    location.href = "baduk.html";
   }
 
   // ── 계가
@@ -355,8 +606,9 @@
   function cancelScore() { scoring = null; g.passes = 0; say("대국을 이어 둡니다."); renderAll(); if (isAiTurn()) aiMove(); else startClock(); }
 
   function endGame() {
-    stopClock(); busy = false; ghost = -1;
+    stopClock(); busy = false; ghost = -1; judge = null;
     const o = g.over;
+    speak("대국을 종료합니다. " + o.text.replace(/ — /, ". ").replace(/(\d+)\.5집/, "$1집 반") + ". " + (vsAI() ? (o.winner === me ? "잘 두셨습니다. " : "수고하셨습니다. ") : "두 분 수고하셨습니다. ") + "복기해 볼까요?", true);
     say(o.how === "score" ? "계가 — " + o.text : o.text, "ok");
     if (vsAI()) {
       const won = o.winner === me;
@@ -366,6 +618,7 @@
       window.dispatchEvent(new CustomEvent(won ? "bj:stamp" : "bj:shake", { detail: { box: root, text: "勝" } }));
     } else window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "終" } }));
     store.del("bj.play.cur");
+    saveRec();
     renderAll();
   }
 
@@ -375,7 +628,7 @@
     if (g.over) g.over = null;
     g.undo();
     if (vsAI()) while (g.moves.length && g.toPlay !== me) g.undo();
-    ghost = -1; marks = []; say("한 수 물렀습니다."); persist(); renderAll();
+    ghost = -1; marks = []; judge = null; advice = null; say("한 수 물렀습니다."); persist(); renderAll();
     if (isAiTurn()) aiMove(); else startClock();
   }
   function resign() {
@@ -387,7 +640,9 @@
 
   // ── 새 판
   function newGame() {
-    gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null;
+    if (g && !g.over && g.moves.length) saveRec(); // 두던 판은 내 기보에
+    if (!LOOK) { LOOK = look(); setLook(LOOK); }
+    gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; recId = Date.now(); pendingCur = null;
     const hc = S.handicap >= 2 && S.size >= 9 ? S.handicap : 0;
     g = new GB.Game({ size: S.size, handicap: hc });
     if (vsAI()) {
@@ -398,32 +653,34 @@
     resetClock();
     const hcText = hc ? `${hc}점 접바둑(덤 ${g.komi}) — 백이 먼저 둡니다.` : `호선(덤 ${g.komi}) — 흑이 먼저 둡니다.`;
     say(`${S.size}줄 ${hcText}` + (vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
-    showSetup(false); persist(); renderAll();
+    tab = "play"; showSetup(false); persist(); renderAll();
+    speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` + (g.toPlay === me ? "먼저 두세요." : "상대가 먼저 둡니다.") : (hc ? "백이 먼저 둡니다." : "흑이 먼저 둡니다.")) + " 잘 부탁드립니다.");
     if (isAiTurn()) aiMove(); else startClock();
   }
 
   // ── 저장(이 브라우저) · SGF
-  function persist() { if (g && !g.over) store.set("bj.play.cur", { sgf: g.toSGF(), S: { opp: S.opp, rank: S.rank, byo: S.byo }, me }); }
+  function persist() { if (g && !g.over) store.set("bj.play.cur", { sgf: g.toSGF(), S: { opp: S.opp, rank: S.rank, byo: S.byo }, me, recId, n: g.moves.length, size: g.N }); }
+  let pendingCur = null; // 다시 왔을 때 「이어 둘까요?」
   function restore() {
     const cur = store.get("bj.play.cur", null); if (!cur) return false;
     try {
-      g = GB.fromSGF(cur.sgf); Object.assign(S, cur.S || {}); me = cur.me || 1; resetClock();
+      g = GB.fromSGF(cur.sgf); Object.assign(S, cur.S || {}); me = cur.me || 1; recId = cur.recId || 0; resetClock();
       say(`지난 대국을 이어 둡니다(${g.moves.length}수까지).`); return true;
     } catch (e) { store.del("bj.play.cur"); return false; }
   }
   function saveSGF() {
     if (!g) return;
     const d = new Date(), stamp = ymd(d).replace(/-/g, "") + "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
-    const blob = new Blob([g.toSGF()], { type: "application/x-go-sgf" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `대국_${stamp}.sgf`;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    downloadText(g.toSGF(), `대국_${stamp}.sgf`);
     say("기보를 SGF 로 내려받았어요.");
   }
   function loadSGFText(text, name) {
     try {
       const ng = GB.fromSGF(text);
-      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; reviewData = null;
-      g = ng; S.opp = "human"; me = 1; resetClock(); view = null;
+      if (g && !g.over && g.moves.length) saveRec();
+      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null;
+      g = ng; S.opp = "human"; me = 1; resetClock(); view = null; recId = 0; tab = "play";
+      saveRec({ done: true, name: name ? "가져온 기보 " + name.replace(/\.sgf$/i, "") : "가져온 기보" });
       showSetup(false); persist(); renderAll();
       say(`기보를 불러왔습니다${name ? " — " + name : ""} (${g.moves.length}수${g.meta.result ? " · 결과 " + g.meta.result : ""}). ◀ ▶ 로 돌려 보거나 끝에서 이어 두세요.`, "ok");
       startClock();
@@ -435,16 +692,17 @@
     if (!g || scoring) return;
     const n = g.moves.length;
     k = Math.max(0, Math.min(n, k));
-    view = k === n ? null : k; ghost = -1; marks = [];
+    view = k === n ? null : k; ghost = -1; marks = []; judge = null;
     if (view === null) { say(`${n}수 — 끝 수입니다.`); startClock(); } else { stopClock(); say(`${k}수째 판(모두 ${n}수)`); }
     renderAll();
   }
 
   // ── 복기(최강 설정): 승률 그래프 · 큰 손해 수 3개
   async function startReview() {
-    if (!aiReady() || !g || g.moves.length < 2) return;
+    if (!g || g.moves.length < 2) return;
+    if (!aiReady()) return reviewWeb();
     const id = gameId;
-    reviewData = { busy: true, turns: {}, total: g.moves.length + 1 };
+    reviewData = { busy: true, turns: {}, total: g.moves.length + 1, src: "KataGo" };
     renderReview(); say("복기 중 — KataGo 가 한 수씩 다시 읽습니다(보통 모델, 수마다 100번 읽기).");
     try {
       const { id: jid } = await post("/review", payload({ visits: 100 }), 20000);
@@ -457,8 +715,32 @@
         renderReview();
         if (j.done) break;
       }
-      reviewData.busy = false; renderReview(); say("복기 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다.", "ok");
+      reviewData.busy = false; saveReview(); renderReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
     } catch (e) { reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); }
+  }
+  // 브라우저 AI 해설: 수마다 가치 머리로 승률 · 집 차이, 정책 1위를 「나았던 수」로
+  async function reviewWeb() {
+    if (!webOK()) return;
+    const id = gameId, n = g.moves.length;
+    reviewData = { busy: true, turns: {}, total: n + 1, src: "브라우저 AI" };
+    renderReview(); say("해설 중 — 브라우저 AI 가 수마다 판을 봅니다(19줄 한 판은 몇 분 걸려요).");
+    try {
+      await getWorker();
+      const x = gameAt(0), poss = [posOf(x)];
+      g.moves.forEach(m => { x.toPlay = m.c; if (m.i < 0) x.pass(); else if (x.play(m.i).err) x.play(m.i, true); poss.push(posOf(x)); });
+      for (let t = 0; t < poss.length; t += 4) {
+        const rs = await webEval(poss.slice(t, t + 4));
+        if (id !== gameId) return;
+        rs.forEach((r, k) => {
+          const q = poss[t + k], c = q.toPlay, NN = q.N * q.N;
+          let bi = -1, bv = -Infinity;
+          for (let i = 0; i < NN; i++) if (!q.board[i] && i !== q.ko && r.policy[i] > bv) { bv = r.policy[i]; bi = i; }
+          reviewData.turns[t + k] = { winrate: c === 1 ? r.win : r.loss, scoreLead: c === 1 ? r.lead : -r.lead, best: bi >= 0 ? GB.toGTP(bi, q.N) : null, pv: [] };
+        });
+        renderReview();
+      }
+      reviewData.busy = false; saveReview(); renderReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
+    } catch (e) { if (id !== gameId) return; reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); }
   }
   function renderReview() {
     const box = ui.review;
@@ -466,7 +748,7 @@
     box.hidden = false;
     const T = reviewData.turns, n = g.moves.length, got = Object.keys(T).length;
     if (reviewData.busy || reviewData.error) {
-      box.innerHTML = `<h4>복기 — KataGo 최강 설정</h4><p class="sub">${reviewData.error ? "복기 실패: " + reviewData.error : `읽는 중 ${got}/${reviewData.total}…`}</p>`;
+      box.innerHTML = `<h4>AI 해설 — ${reviewData.src || "KataGo"}</h4><p class="sub">${reviewData.error ? "해설 실패: " + esc(reviewData.error) : `읽는 중 ${got}/${reviewData.total}…`}</p>`;
       return;
     }
     const W = 320, H = 110, x = t => 6 + (W - 12) * t / Math.max(1, n), y = w => 6 + (H - 12) * (1 - w);
@@ -477,20 +759,23 @@
     for (let t = 0; t < n; t++) {
       if (!T[t] || !T[t + 1] || g.moves[t].i < 0 && !T[t].best) continue;
       const c = g.moves[t].c, d = c === 1 ? T[t].winrate - T[t + 1].winrate : T[t + 1].winrate - T[t].winrate;
+      const ds = T[t].scoreLead != null && T[t + 1].scoreLead != null ? (c === 1 ? T[t].scoreLead - T[t + 1].scoreLead : T[t + 1].scoreLead - T[t].scoreLead) : null;
       if (vsAI() && c !== me) continue;
-      loss.push({ t, c, d, best: T[t].best });
+      if (T[t].best && T[t].best === GB.toGTP(g.moves[t].i, g.N)) continue; // AI 와 같은 수는 실수 아님
+      loss.push({ t, c, d, ds, best: T[t].best, pv: T[t].pv || [] });
     }
     loss.sort((a, b) => b.d - a.d);
-    const top = loss.slice(0, 3).filter(l => l.d > .02);
+    const top = loss.slice(0, 5).filter(l => l.d > .02);
     const cur = view === null ? n : view;
-    box.innerHTML = `<h4>복기 — KataGo 최강 설정 <small>흑 승률</small></h4>` +
+    box.innerHTML = `<h4>AI 해설 — ${reviewData.src || "KataGo"} <small>흑 승률 그래프</small></h4>` +
       `<svg class="pr-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="수마다 흑 승률 그래프">` +
       `<rect width="${W}" height="${H}" rx="4" fill="rgba(185,165,127,.15)"/><line x1="6" x2="${W - 6}" y1="${y(.5)}" y2="${y(.5)}" stroke="#b9a57f" stroke-dasharray="3 3"/>` +
       `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8"/>` +
       top.map(l => `<circle cx="${x(l.t + 1)}" cy="${y(T[l.t + 1].winrate)}" r="4" fill="#b8322a"/>`).join("") +
       `<line x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#b8322a" stroke-width="1.2"/></svg>` +
       `<p class="sub">큰 손해 수 ${top.length ? top.length + "개" : "— 크게 손해 본 수가 없어요"}${vsAI() ? "(내 수만)" : ""}:</p><ol class="pr-mist">` +
-      top.map(l => `<li><button class="btn" data-t="${l.t}">${l.t + 1}수 ${CNAME(l.c)} ${GB.label(g.moves[l.t].i, g.N)} — 승률 ${Math.round(l.d * 100)}% 손해 · AI 추천 ${l.best || "?"}</button></li>`).join("") + "</ol>";
+      top.map(l => `<li><button class="btn" data-t="${l.t}">${l.t + 1}수 ${CNAME(l.c)} ${GB.label(g.moves[l.t].i, g.N)} — 승률 ${Math.round(l.d * 100)}%${l.ds != null && l.ds > .5 ? ` · 약 ${l.ds.toFixed(1)}집` : ""} 손해. ` +
+        `여기서는 <b>${l.best ? GB.label(GB.fromGTP(l.best, g.N), g.N) : "?"}</b> 이(가) 나았어요${l.pv.length > 1 ? ` <small>(수순 ${l.pv.slice(0, 5).map(v => GB.label(GB.fromGTP(v, g.N), g.N)).join(" ")})</small>` : ""}</button></li>`).join("") + "</ol>";
     box.querySelector(".pr-graph").addEventListener("click", e => {
       const r = e.currentTarget.getBoundingClientRect(); go(Math.round((e.clientX - r.left) / r.width * W / (W - 12) * n));
     });
@@ -513,18 +798,84 @@
       : st === "starting" ? "AI 준비 중 — " + engine.message
       : st === "error" ? "KataGo 준비 중 — " + engine.message + " 사람끼리 · 브라우저 AI 는 지금도 됩니다."
       : "KataGo 준비 중 — 다리가 꺼져 있어요. 지금은 사람끼리, 또는 <b>브라우저 AI</b>(작은 신경망)와 둘 수 있어요. " +
-        "<details><summary>KataGo 켜는 법</summary>이 PC 에서 <code>python docs/baduk/tools/katago_bridge.py</code> 를 켜 두면(엔진 파일은 <code>engine/katago</code>) 이 화면이 알아서 찾습니다. 사람 흉내 1단 · 2단과 대국 뒤 복기는 KataGo 가 있어야 해요.</details>";
+        '<button class="btn" type="button" data-kg-help>KataGo 받는 곳 · 켜는 법</button>';
+    if (st === "ready") ui.engine.innerHTML = "AI: KataGo 준비됨 — 사람 흉내 5급~2단, 형세판단 · 조언 · 해설.";
+    const hb = ui.engine.querySelector("[data-kg-help]"); if (hb) hb.addEventListener("click", () => openSettings("katago"));
     renderSetup();
+    if (!ui.settings.hidden) renderSettings();
   }
 
-  function chips(label, key, opts) {
+  // ── 설정 창: 바둑판 모양 · 색, 초읽기 목소리, 소리 · 착점 확인, KataGo 안내
+  function openSettings(focus) {
+    ui.settings.hidden = false; renderSettings();
+    const t = focus === "katago" ? ui.settings.querySelector(".pr-kg") : ui.settings;
+    if (t) { if (t.tagName === "DETAILS") t.open = true; t.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+  function lookChips(onPick) {
+    const wrap = h("div");
+    const L = look(), set = (k, v) => { const nl = Object.assign(look(), { [k]: v }); if (LOOK) { LOOK = nl; setLook(LOOK); } else lookTmp = nl; onPick(); if (g) drawBoard(); };
+    const row = (label, opts, key) => {
+      const r = h("div", "pr-opt"); r.appendChild(h("span", "pr-lab", label));
+      const box = h("div", "levels"); box.setAttribute("role", "group"); box.setAttribute("aria-label", label);
+      opts.forEach(o => { const b = h("button", "chip" + (L[key] === o.v ? " on" : ""), o.t); b.type = "button"; b.setAttribute("aria-pressed", L[key] === o.v); b.addEventListener("click", () => set(key, o.v)); box.appendChild(b); });
+      r.appendChild(box); wrap.appendChild(r);
+    };
+    row("판 모양", [{ v: "flat", t: '<i class="pr-sw flat"></i>평면' }, { v: "25d", t: '<i class="pr-sw d3"></i>약간 2.5D <small>두께 · 그림자</small>' }], "style");
+    row("판 색", Object.keys(LOOKS).map(k => ({ v: k, t: `<i class="pr-sw" style="background:linear-gradient(135deg,${LOOKS[k].a},${LOOKS[k].b})"></i>${LOOKS[k].t}` })), "color");
+    return wrap;
+  }
+  function renderSettings() {
+    const box = ui.settings; box.textContent = "";
+    const head = h("div", "pr-sethead"); head.appendChild(h("h4", "", "⚙ 대국실 설정"));
+    const close = h("button", "btn", "닫기"); close.type = "button"; close.addEventListener("click", () => { box.hidden = true; }); head.appendChild(close);
+    box.appendChild(head);
+    box.appendChild(lookChips(renderSettings));
+    // 목소리
+    const vr = h("div", "pr-opt"); vr.appendChild(h("span", "pr-lab", "초읽기 목소리"));
+    const vb = h("div", "pr-voice"), sel = document.createElement("select"), list = voiceList();
+    sel.setAttribute("aria-label", "초읽기 목소리");
+    list.forEach(o => { const op = document.createElement("option"); op.value = o.id; op.textContent = o.t; sel.appendChild(op); });
+    const cur = voiceId(getVoice());
+    sel.value = list.some(o => o.id === cur) ? cur : list[0].id;
+    const pickV = () => { const [name, p, r] = sel.value.split("|"); setVoice({ name, pitch: +p || 1, rate: +r || 1 }); };
+    sel.addEventListener("change", () => { pickV(); speak("삼십 초. 하나, 둘, 셋"); });
+    const tryb = h("button", "btn", "들어 보기"); tryb.type = "button"; tryb.addEventListener("click", () => { pickV(); const was = S.sound; S.sound = true; speak("대국을 시작합니다. 삼십 초. 하나, 둘, 셋"); S.sound = was; });
+    const cnt = h("label", "pr-cnt", '<input type="checkbox"> 초읽기를 목소리로 <small>(끄면 삑 소리)</small>');
+    cnt.querySelector("input").checked = getVoice().count !== false;
+    cnt.querySelector("input").addEventListener("change", e => setVoice({ count: e.target.checked }));
+    vb.appendChild(sel); vb.appendChild(tryb); vb.appendChild(cnt);
+    const nko = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)).length : 0;
+    vb.appendChild(h("small", "sub", !window.speechSynthesis ? "이 브라우저는 음성 합성이 없어요." :
+      (nko ? `이 기기의 한국어 목소리 ${nko}개` : "이 기기에 한국어 목소리가 없어 기본 목소리를 씁니다") + " + 높낮이 · 빠르기로 바꾼 목소리. 대국 시작 · 끝 알림도 이 목소리로."));
+    vr.appendChild(vb); box.appendChild(vr);
+    box.appendChild(chips("소리", "sound", [{ v: true, t: "돌 소리 · 목소리" }, { v: false, t: "끄기" }], renderSettings));
+    box.appendChild(chips("착점 확인", "confirm", [{ v: true, t: "켜기 <small>두 번 눌러 착점</small>" }, { v: false, t: "끄기" }], renderSettings));
+    // KataGo 안내
+    const kg = h("details", "pr-kg");
+    const st = engine.state, files = engine.files || {};
+    kg.innerHTML = `<summary>KataGo 안내 — 무엇인지 · 받는 곳 · 폴더 · 켜는 법</summary>
+      <p><b>KataGo</b> 는 누구나 쓸 수 있는 공개(오픈소스) 바둑 AI 입니다. 대국실은 「사람 흉내 모델」로 5급~2단처럼 두고, 「보통 모델」로 형세판단 · AI 조언 · 해설을 합니다. 없어도 사람끼리 · 브라우저 AI 는 됩니다.</p>
+      <p><b>받는 곳</b> (모두 무료)</p>
+      <ul>
+        <li>엔진: <a href="https://github.com/lightvector/KataGo/releases" target="_blank" rel="noopener">github.com/lightvector/KataGo/releases</a> — 윈도는 그래픽 카드가 있으면 <code>…-opencl-windows-x64.zip</code>, 없으면 <code>…-eigenavx2-windows-x64.zip</code>(CPU, 느림).</li>
+        <li>보통 모델: <a href="https://katagotraining.org/networks/" target="_blank" rel="noopener">katagotraining.org/networks</a> 의 <code>kata1-b18c384nbt-…bin.gz</code> 하나(약 95MB).</li>
+        <li>사람 흉내 모델: 엔진과 같은 릴리스 페이지(v1.15.0 부터)의 <code>b18c384nbt-humanv0.bin.gz</code>(약 95MB).</li>
+      </ul>
+      <p><b>어느 폴더에</b> — 바둑왕 폴더 맨 위 <code>engine/katago/</code> 에 셋을 둡니다: <code>bin/katago.exe</code>(zip 을 풀어 bin 폴더로) · <code>kata1-….bin.gz</code> · <code>…human….bin.gz</code>. 다른 곳에 두려면 다리를 켤 때 <code>KATAGO_DIR</code> 에 그 폴더를 적어요.</p>
+      <p><b>다리 켜기</b> — 이 PC 에서 <code>python docs/baduk/tools/katago_bridge.py</code> → <code>127.0.0.1:8766</code>. 이 화면이 저절로 찾아 위 줄이 「준비됨」으로 바뀝니다. OpenCL 판은 처음 한 번 그래픽 맞추기에 몇 분~20분 걸려요.</p>
+      <p><b>PC 앱에서는</b> — 바둑왕 앱에 엔진과 다리를 함께 싣고, 앱을 열면 저절로 켜지게 합니다(따로 할 일 없음).</p>
+      <p class="sub">지금: ${st === "ready" ? "준비됨" : st === "starting" ? "켜는 중" : st === "error" ? "오류 — " + esc(engine.message) : "다리 없음"}${bridge ? " · 다리 " + esc(bridge) : ""}${engine.files ? ` · 엔진 ${files.exe ? "있음" : "없음"} · 보통 모델 ${files.normal ? "있음" : "없음"} · 사람 흉내 모델 ${files.human ? "있음" : "없음"}` : ""}</p>`;
+    box.appendChild(kg);
+  }
+
+  function chips(label, key, opts, after) {
     const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", label));
     const box = h("div", "levels"); box.setAttribute("role", "group"); box.setAttribute("aria-label", label);
     opts.forEach(o => {
       const b = h("button", "chip" + (S[key] === o.v ? " on" : ""), o.t); b.type = "button";
       b.setAttribute("aria-pressed", S[key] === o.v);
       if (o.off) { b.disabled = true; b.title = o.off; }
-      b.addEventListener("click", () => { S[key] = o.v; store.set("bj.play.settings", S); renderSetup(); });
+      b.addEventListener("click", () => { S[key] = o.v; store.set("bj.play.settings", S); (after || renderSetup)(); });
       box.appendChild(b);
     });
     row.appendChild(box); return row;
@@ -532,11 +883,31 @@
   function renderSetup() {
     const box = ui.setup; if (!box) return;
     box.textContent = "";
+    if (pendingCur) { // 다시 왔을 때: 두던 판 이어 두기?
+      const c = pendingCur, ask = h("div", "pr-resume");
+      ask.innerHTML = `<p><b>두던 판이 있어요</b> — ${c.size || ""}줄 · ${c.n != null ? c.n + "수" : ""} · ${esc(oppText({ opp: c.S && c.S.opp, rank: c.S && c.S.rank }))}. 이어 둘까요?</p>`;
+      const r = h("div", "row"), yes = h("button", "btn pr-start", "이어 두기"), no = h("button", "btn", "새 판 고르기 <small>두던 판은 내 기보에</small>");
+      yes.type = no.type = "button";
+      yes.addEventListener("click", () => { pendingCur = null; if (restore()) { showSetup(false); if (isAiTurn()) aiMove(); else startClock(); } else renderSetup(); });
+      no.addEventListener("click", () => {
+        if (restore()) { saveRec(); g = null; store.del("bj.play.cur"); recId = 0; }
+        pendingCur = null; renderSetup();
+      });
+      r.appendChild(yes); r.appendChild(no); ask.appendChild(r); box.appendChild(ask);
+    }
+    if (!LOOK) { // 처음 한 번: 판 고르기
+      const first = h("div", "pr-first");
+      first.appendChild(h("p", "", "<b>처음 오셨네요 — 바둑판을 골라 주세요.</b> 다음부터는 그대로 쓰고, 언제든 ⚙ 설정에서 바꿀 수 있어요."));
+      first.appendChild(lookChips(renderSetup));
+      const ok = h("button", "btn", "이 판으로 정하기"); ok.type = "button";
+      ok.addEventListener("click", () => { LOOK = look(); setLook(LOOK); renderSetup(); });
+      first.appendChild(ok); box.appendChild(first);
+    }
     const off = aiReady() ? null : "AI 준비 중";
     if (S.opp === "ai" && off && !box.hidden) S.opp = "human";
     box.appendChild(chips("상대", "opp", [{ v: "human", t: "사람끼리" }, { v: "ai", t: "KataGo <small>5급~2단</small>", off },
       { v: "web", t: "브라우저 AI <small>작은 신경망</small>", off: window.Worker && location.protocol !== "file:" ? null : "웹 서버로 열어야 해요" }]));
-    if (S.opp === "web") box.appendChild(h("p", "sub pr-plan", "브라우저 AI: KataGo 의 옛 작은 신경망(b10c128)을 이 브라우저에서만 돌려, 읽기 없이 첫 느낌(정책)으로 둡니다. 시험해 보니 KataGo 사람 흉내 1~2단보다 셉니다(19줄 호선 20판 19승 1패). 다만 수읽기 싸움에는 약하고, 한 수에 1~2초 걸려요. 처음 한 번 약 6MB 를 읽습니다."));
+    if (S.opp === "web") box.appendChild(h("p", "sub pr-plan", WEB_NOTE));
     if (vsAI()) box.appendChild(chips("AI 세기", "rank", RANKS.map(r => ({ v: r, t: rankName(r) }))));
     box.appendChild(chips("판", "size", [19, 13, 9].map(n => ({ v: n, t: n + "줄" }))));
     const maxH = S.size === 9 ? 5 : 9;
@@ -544,8 +915,8 @@
     box.appendChild(chips("접바둑", "handicap", [{ v: 0, t: "호선 <small>덤 6.5</small>" }].concat([2, 3, 4, 5, 6, 7, 8, 9].filter(k => k <= maxH).map(k => ({ v: k, t: k + "점" })))));
     if (vsAI() && !S.handicap) box.appendChild(chips("내 돌", "color", [{ v: "black", t: "흑" }, { v: "white", t: "백" }, { v: "nigiri", t: "돌 가리기" }]));
     box.appendChild(chips("초읽기", "byo", [{ v: "none", t: "없음" }, { v: "30x3", t: "30초 3회" }, { v: "30x5", t: "30초 5회" }]));
-    box.appendChild(chips("착점 확인", "confirm", [{ v: true, t: "켜기 <small>두 번 눌러 착점</small>" }, { v: false, t: "끄기" }]));
-    box.appendChild(chips("소리", "sound", [{ v: true, t: "돌 소리 · 초읽기 목소리" }, { v: false, t: "끄기" }]));
+    box.appendChild(h("p", "sub", '착점 확인 · 소리 · 초읽기 목소리 · 판 모양은 <button class="btn" type="button" data-open-set>⚙ 설정</button> 에서.'));
+    box.lastChild.querySelector("[data-open-set]").addEventListener("click", () => openSettings());
     const w = planWeek(), adv = planAdvice(w);
     const plan = h("p", "sub pr-plan", `연습 계획 — 1~4주 4점 → 5~8주 2~3점 → 9~12주 호선. ` +
       (w ? `지금 <b>${w}주째</b>, 권하는 판: <b>${adv.text}</b>.` : `첫 AI 대국 날부터 주를 셉니다.`) +
@@ -559,7 +930,11 @@
     go.appendChild(start);
     if (g && !g.over) { const back = h("button", "btn", "두던 판으로"); back.type = "button"; back.addEventListener("click", () => showSetup(false)); go.appendChild(back); }
     box.appendChild(go);
+    const mine = h("details", "pr-mine"); mine.innerHTML = `<summary>내 기보 (${store.get(GKEY, []).length}판) — 열기 · SGF 내보내기 · 가져오기</summary>`;
+    const mb = h("div"); mine.appendChild(mb); renderGames(mb); box.appendChild(mine);
   }
+  // 브라우저 AI 안내(세기 맞추기 결과에 따라 고침 — 작업내역 11-28)
+  const WEB_NOTE = "브라우저 AI: KataGo 의 옛 작은 신경망(b10c128)을 이 브라우저에서만 돌려, 읽기 없이 첫 느낌(정책)으로 둡니다. 세기는 가끔 「한눈팔기」(가장 좋은 수 대신 그럴듯한 다른 수)를 섞어 같은 급수 KataGo 사람 흉내와 비슷하게 맞췄어요(19줄 6판씩 대국으로 잼). 웹GPU 가 되는 브라우저는 그래픽 칩으로 한 수 순식간, 안 되면 1~2초. 처음 한 번 약 6MB 를 읽습니다.";
   function showSetup(on) { ui.setup.hidden = !on; ui.game.hidden = on; if (on) { stopClock(); renderSetup(); } else if (g) renderAll(); }
 
   function renderPlayers() {
@@ -582,7 +957,7 @@
   }
   function renderAll() {
     if (!g) return;
-    drawBoard(); renderPlayers(); renderConfirm(); renderScore();
+    drawBoard(); renderPlayers(); renderConfirm(); renderScore(); renderJudge(); renderTabs();
     const live = view === null, n = g.moves.length;
     ui.info.textContent = `${g.N}줄 · ${g.handicap >= 2 ? g.handicap + "점 접바둑" : "호선"} · 덤 ${g.komi} · ${live ? n : view + "/" + n}수` + (g.over ? " · " + g.over.text : "");
     const A = ui.acts;
@@ -590,15 +965,25 @@
     A.pass.disabled = !can; A.undo.disabled = busy || !!scoring || !n; A.resign.disabled = !!g.over || !!scoring;
     A.score.hidden = !!scoring || !!g.over; A.score.disabled = busy;
     A.retry.hidden = !(vsAI() && isAiTurn() && !busy);
-    A.review.hidden = !(aiReady() && n >= 2 && (g.over || S.opp === "human"));
+    A.review.hidden = !((aiReady() || webOK()) && n >= 2 && (g.over || S.opp === "human"));
+    A.judge.disabled = !live || !!scoring || busy || !!(judge && judge.busy) || !(aiReady() || webOK());
     ui.scoreActs.hidden = !scoring;
     renderReview();
+  }
+
+  function renderTabs() {
+    root.querySelectorAll("[data-tab]").forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    root.querySelectorAll("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== tab; });
+    if (tab === "advice") renderAdvice();
+    if (tab === "games") renderGames(ui.gamesBox);
   }
 
   // ── 짜 맞추기
   function build() {
     root.innerHTML = `
-      <h3>대국실<span class="nakgwan" aria-hidden="true">對</span></h3>
+      <div class="pr-head"><h3>대국실<span class="nakgwan" aria-hidden="true">對</span></h3>
+        <span class="row"><button class="btn" type="button" data-act="settings">⚙ 설정</button><button class="btn" type="button" data-act="exit">나가기</button></span></div>
+      <div class="pr-settings" hidden></div>
       <p class="pr-engine"></p>
       <div class="pr-setup"></div>
       <div class="pr-game" hidden>
@@ -608,6 +993,15 @@
           <div class="pr-side">
             <div class="pr-players"></div>
             <p class="msg" aria-live="polite"></p>
+            <div class="pr-judge" hidden></div>
+            <div class="pr-tabs" role="tablist" aria-label="대국실 탭">
+              <button class="chip" type="button" role="tab" data-tab="play">대국</button>
+              <button class="chip" type="button" role="tab" data-tab="advice">AI 조언</button>
+              <button class="chip" type="button" role="tab" data-tab="games">내 기보</button>
+            </div>
+            <div class="pr-advice" data-pane="advice" role="tabpanel" hidden></div>
+            <div class="pr-gamesbox" data-pane="games" role="tabpanel" hidden></div>
+            <div data-pane="play" role="tabpanel">
             <div class="row pr-confirm" hidden><button class="btn pr-place" type="button" data-act="place">여기 착점</button><button class="btn" type="button" data-act="unghost">취소</button></div>
             <div class="pr-scorebox" hidden></div>
             <div class="row pr-scoreacts" hidden><button class="btn pr-place" type="button" data-act="scoreok">계가 확정</button><button class="btn" type="button" data-act="scoreno">이어 두기</button></div>
@@ -616,6 +1010,7 @@
               <button class="btn" type="button" data-act="undo">무르기</button>
               <button class="btn" type="button" data-act="score">계가 신청</button>
               <button class="btn" type="button" data-act="resign">기권</button>
+              <button class="btn" type="button" data-act="judge">형세판단</button>
               <button class="btn" type="button" data-act="retry" hidden>AI 다시 두기</button>
             </div>
             <div class="row pr-nav" aria-label="지난 수 보기">
@@ -627,19 +1022,21 @@
             <div class="row pr-files">
               <button class="btn" type="button" data-act="save">SGF 저장</button>
               <label class="btn">SGF 불러오기<input type="file" accept=".sgf,application/x-go-sgf,text/plain" hidden></label>
-              <button class="btn" type="button" data-act="review" hidden>AI 복기</button>
+              <button class="btn" type="button" data-act="review" hidden>AI 해설</button>
               <button class="btn" type="button" data-act="new">새 판</button>
             </div>
             <div class="pr-review" hidden></div>
+            </div>
           </div>
         </div>
       </div>`;
     const q = s => root.querySelector(s);
     ui.engine = q(".pr-engine"); ui.setup = q(".pr-setup"); ui.game = q(".pr-game"); ui.info = q(".pr-info");
     ui.players = q(".pr-players"); ui.confirm = q(".pr-confirm"); ui.scoreBox = q(".pr-scorebox"); ui.scoreActs = q(".pr-scoreacts"); ui.review = q(".pr-review");
+    ui.settings = q(".pr-settings"); ui.judgeBox = q(".pr-judge"); ui.advice = q(".pr-advice"); ui.gamesBox = q(".pr-gamesbox");
     msgEl = q(".msg");
     const act = k => q(`[data-act=${k}]`);
-    ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review") };
+    ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review"), judge: act("judge") };
     svg = el("svg", { role: "application", "aria-label": "바둑판 — 눌러서 착점. 화살표로 움직이고 Enter 로 둘 수 있어요.", tabindex: 0 });
     q(".pr-board").appendChild(svg);
     svg.addEventListener("click", e => onPoint(pointFromEvent(e)));
@@ -664,10 +1061,11 @@
     act("save").addEventListener("click", saveSGF);
     act("review").addEventListener("click", startReview);
     act("new").addEventListener("click", () => showSetup(true));
-    q(".pr-files input").addEventListener("change", e => {
-      const f = e.target.files[0]; if (!f) return;
-      const rd = new FileReader(); rd.onload = () => loadSGFText(String(rd.result), f.name); rd.readAsText(f, "utf-8"); e.target.value = "";
-    });
+    act("judge").addEventListener("click", toggleJudge);
+    act("settings").addEventListener("click", () => { if (ui.settings.hidden) openSettings(); else ui.settings.hidden = true; });
+    act("exit").addEventListener("click", exitRoom);
+    root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; renderTabs(); }));
+    q(".pr-files input").addEventListener("change", onSgfFile);
     root.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
       if (!g) return; const n = g.moves.length, cur = view === null ? n : view;
       go({ first: 0, prev: cur - 1, next: cur + 1, last: n }[b.dataset.nav]);
@@ -677,11 +1075,14 @@
   window.Playroom = {
     mount(r) {
       root = r; build(); renderEngine();
-      if (restore()) { showSetup(false); if (S.opp === "web" && isAiTurn()) aiMove(); else startClock(); } else showSetup(true);
+      pendingCur = store.get("bj.play.cur", null);
+      showSetup(true);
+      window.addEventListener("pagehide", () => { if (g && !g.over && g.moves.length) { saveRec(); persist(); } });
+      if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", () => { if (!ui.settings.hidden) renderSettings(); });
       probe(); setInterval(() => { if (engine.state !== "ready") probe(); }, 15000);
     },
     // 시험용
-    _state: () => ({ g, S, me, view, scoring, busy, engine, bridge }),
+    _state: () => ({ g, S, me, view, scoring, busy, engine, bridge, judge, advice, reviewData, recId, tab }),
     _load: loadSGFText
   };
 })();

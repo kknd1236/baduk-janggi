@@ -91,9 +91,15 @@
 
   // ── 07장 SGF 폴더에서 묶은 판(LIBRARY_LIST) — 머리 정보(EV · RO · DT · PB · PW · RE · KM · PC)와 확인된 결승 결과만 쓴다
   const NAMES = { "Nie Weiping": "녜웨이핑", "Cho Hunhyun": "조훈현", "Lee Changho": "이창호", "Chang Hao": "창하오", "Shin Jinseo": "신진서",
-    "Xie Ke": "셰커", "Yoo Changhyuk": "유창혁", "Lee Sedol": "이세돌", "Choi Jeong": "최정", "Byun Sangil": "변상일" };
+    "Xie Ke": "셰커", "Yoo Changhyuk": "유창혁", "Lee Sedol": "이세돌", "Choi Jeong": "최정", "Byun Sangil": "변상일",
+    "Honinbo Shusaku": "혼인보 슈사쿠", "Yasui Sanchi IX": "야스이 산치", "Sakaguchi Sentoku": "사카구치 센토쿠", "Ito Showa": "이토 쇼와",
+    "Honinbo Dosaku": "혼인보 도사쿠", "Yasui Chitetsu": "야스이 지테쓰", "Yasui Santetsu II": "야스이 산테쓰", "Kitani Minoru": "기타니 미노루",
+    "Go Seigen": "오청원", "Kobayashi Koichi": "고바야시 고이치", "Kato Masao": "가토 마사오", "Fujisawa Shuko": "후지사와 슈코",
+    "Park Junghwan": "박정환", "Qiu Jun": "추쥔", "Ke Jie": "커제", "Master": "알파고 마스터",
+    "Seo Bongsoo": "서봉수", "Otake Hideo": "오타케 히데오", "Yoda Norimoto": "요다 노리모토", "Wang Lei (b)": "왕레이" };
   const EVENTS = { "1st Ing Cup": "제1회 응씨배", "4th Ing Cup": "제4회 응씨배", "9th Ing Cup": "제9회 응씨배", "1st LG Cup Final": "제1회 LG배",
-    "5th LG Cup Final": "제5회 LG배", "28th LG Cup Final": "제28회 LG배", "27th Samsung Cup Final": "제27회 삼성화재배" };
+    "5th LG Cup Final": "제5회 LG배", "28th LG Cup Final": "제28회 LG배", "27th Samsung Cup Final": "제27회 삼성화재배",
+    "2nd Ing Cup": "제2회 응씨배", "3rd Ing Cup": "제3회 응씨배", "24th LG Cup Final": "제24회 LG배", "7th Samsung Cup Final": "제7회 삼성화재배" };
   // 묶음 소개 — 결승 성적은 각 판 결과(SGF RE)를 센 것, 「보는 까닭」은 바둑 교재 07장 추천 이유
   const GROUP_ABOUT = {
     "제1회 응씨배 결승 (1989)": "조훈현이 녜웨이핑을 3 대 2로 꺾은 결승 5번기. 1국을 이긴 뒤 2 · 3국을 내주고, 9월에 4 · 5국을 내리 이겼습니다. 응씨 규칙이라 덤 8점, 점수는 「점」으로 셉니다. 07장 3단계 — 빠른 싸움을 보는 판.",
@@ -102,18 +108,50 @@
     "제1회 LG배 결승 (1997)": "첫 LG배 결승에서 이창호가 유창혁을 3 대 0으로 이겼습니다. 07장 3단계 — 이창호의 끝내기.",
     "제5회 LG배 결승 (2001)": "이창호와 당시 3단이던 이세돌의 결승 5번기. 이세돌이 1 · 2국을 이겼으나 이창호가 3 · 4 · 5국을 내리 이겨 3 대 2로 우승했습니다. 07장 3단계.",
     "제28회 LG배 결승 (2024)": "신진서가 변상일을 2 대 0으로 꺾은 결승. 07장 4단계 — 이른 삼삼 침입, 붙임이 많은 요즘 포석.",
-    "제27회 삼성화재배 결승 (2022)": "신진서가 최정을 2 대 0으로 꺾은 결승. 07장 4단계 — 요즘 포석."
+    "제27회 삼성화재배 결승 (2022)": "신진서가 최정을 2 대 0으로 꺾은 결승. 07장 4단계 — 요즘 포석.",
+    "도사쿠 어성기 (1667~68)": "4대 혼인보 도사쿠(1645~1702)는 당대 최강으로 꼽혀 1678년 명인기소가 됐습니다. 쇼군 앞에서 두는 어성기에서 백으로 16판을 두어 14판을 이겼다고 전합니다. 덤이 없던 시절의 판 — 수를 아끼는 옛 바둑의 맛을 보세요.",
+    "슈사쿠 어성기 (1849~52)": "슈사쿠는 에도성에서 두는 어성기 19판을 모두 이겼습니다. 여기 세 판은 흑으로 둔 첫 어성기(1849)와 셋째 · 여덟째 판으로, 모두 계가까지 가서 11 · 8 · 6집 차로 이겼습니다. 덤 없는 흑으로 실리와 두터움을 고르게 챙기는 법 — 07장 2단계.",
+    "가마쿠라 10번기 — 오청원 · 기타니 (1939~41)": "신포석을 함께 만든 두 사람의 두 번째 10번기. 오청원이 6 대 4로 이겼습니다. 1국 오청원 백 2집 승, 2국 오청원 흑 불계승, 3국 기타니 흑 5집 승, 10국 기타니 흑 불계승. 덤 없음. 같은 두 사람이 해마다 어떻게 바뀌는지 견줘 보세요.",
+    "제1회 중일 슈퍼대항전 — 녜웨이핑 (1985)": "중국과 일본이 한 명씩 나와 이긴 사람이 계속 두는 연승전. 제1회는 중국이 8 대 7로 이겼고, 마지막 세 판에서 녜웨이핑이 고바야시 고이치 · 가토 마사오 · 후지사와 슈코를 차례로 꺾었습니다. 덤 5.5집.",
+    "제24회 후지쯔배 결승 — 박정환 (2011)": "박정환이 중국의 추쥔을 흑 불계승으로 꺾고 처음 메이저 세계대회 정상에 선 결승(오사카). 만 18세였습니다.",
+    "제2회 엠릴리배 결승 — 이세돌 · 커제 (2015~16)": "커제가 이세돌을 3 대 2로 꺾은 결승 5번기. 이세돌이 1 · 4국, 커제가 2 · 3 · 5국을 이겼고, 마지막 5국은 커제의 흑 1.5집 승. 덤 7.5집. 알파고 대국 두 달 전, 사람끼리의 정상 승부입니다.",
+    "알파고 마스터 신년 대국 (2016~17)": "2016년 말부터 새해 초까지 알파고 마스터가 타이젬 · 폭스 바둑 서버에서 빠른 바둑 60판을 두어 60 대 0으로 이겼습니다. 여기 네 판은 박정환 · 커제와 둔 판입니다. 박정환과의 첫 판은 박정환의 시간패. AI 가 바꿔 놓은 포석을 보세요.",
+    "제2회 응씨배 결승 — 서봉수 (1993)": "서봉수가 일본의 오타케 히데오를 3 대 2로 꺾은 결승 5번기. 1국은 오타케의 백 7점 승, 2국 서봉수 백 5점 승, 3국 서봉수 흑 불계승, 4국 오타케 흑 9점 승, 마지막 5국 서봉수 흑 불계승. 3월에 1 · 2국, 5월에 3~5국을 두었습니다. 응씨 규칙 — 덤 8점, 점수는 「점」.",
+    "제3회 응씨배 결승 — 유창혁 (1996)": "유창혁이 일본의 요다 노리모토를 3 대 1로 꺾은 결승. 1국을 요다가 백 3점 차로 이긴 뒤 유창혁이 2 · 3 · 4국을 내리 이겼습니다(10월 1 · 2국, 11월 3 · 4국). 응씨 규칙 — 덤 8점.",
+    "제6회 후지쯔배 결승 — 유창혁 · 조훈현 (1993)": "한국 기사끼리 맞붙은 후지쯔배 결승 단판(도쿄 일본기원). 당시 6단이던 유창혁이 9단 조훈현을 흑 6.5집 차로 이겼습니다. 덤 5.5집.",
+    "제15회 후지쯔배 결승 — 이세돌 · 유창혁 (2002)": "당시 3단이던 이세돌이 유창혁을 백 반집 차로 꺾고 처음 세계대회 정상에 선 결승 단판(도쿄 일본기원). 덤 5.5집. 반집 승부라 끝내기 한 수 한 수가 그대로 결과가 됩니다.",
+    "제7회 삼성화재배 결승 — 조훈현 (2003)": "조훈현이 중국의 왕레이를 2 대 0으로 꺾은 결승(2003년 1월, 베이징). 1국 백 12.5집 승, 2국 흑 불계승. 1953년생 조훈현의 만 49세 우승입니다. 덤 6.5집.",
+    "제24회 LG배 결승 — 신진서 · 박정환 (2020)": "신진서가 박정환을 2 대 0으로 꺾고 처음 메이저 세계대회 정상에 선 결승. 1국 백 불계승, 2국 흑 불계승. 덤 6.5집."
   };
+  const PLACES = { "Edo Castle": "에도성", "Kenchoji Temple, Kamakura": "가마쿠라 겐초지", "Kansui Inn, Shiba Park, Tokyo": "도쿄 시바 공원 간스이 여관",
+    "Kigen-in, Engakuji Temple, Kamakura": "가마쿠라 엔가쿠지 기겐인", "Hachimangu Shrine, Kamakura": "가마쿠라 하치만구", "Beijing Sports Centre": "베이징",
+    "Nihon Ki-in": "일본기원", "Atami, Japan": "아타미", "Osaka": "오사카", "Rugao City, Jiangsu Prov.": "중국 장쑤성 루가오", "Tygem": "타이젬(인터넷)",
+    "Nihon Ki-in, Tokyo": "도쿄 일본기원", "Nihon Ki-in, Tokyo, Japan": "도쿄 일본기원", "Kunlun Hotel, Beijing": "베이징 쿤룬 호텔" };
+  // 파일 이름으로 판 이름을 짓는다(대회 결승이 아닌 판)
+  function nameOf(id, H) {
+    const ro = H("RO"), n = (ro.match(/\d+/) || [""])[0], opp = NAMES[H("PB")] === "알파고 마스터" ? NAMES[H("PW")] || H("PW") : NAMES[H("PB")] || H("PB");
+    if (/^castle_shusaku/.test(id)) return `슈사쿠 어성기 — 19판 중 ${n}번째`;
+    if (/^castle_dosaku/.test(id)) return `도사쿠 어성기 ${H("DT").slice(0, 4)}`;
+    if (/^kamakura/.test(id)) return `가마쿠라 10번기 ${n}국`;
+    if (/^cjsupergo/.test(id)) return `중일 슈퍼대항전 ${n}번째 판`;
+    if (/^fujitsu2011/.test(id)) return "제24회 후지쯔배 결승";
+    if (/^fujitsu1993/.test(id)) return "제6회 후지쯔배 결승";
+    if (/^fujitsu2002/.test(id)) return "제15회 후지쯔배 결승";
+    if (/^mlily2016/.test(id)) return `제2회 엠릴리배 결승 ${n}국`;
+    if (/^master2017/.test(id)) return `알파고 마스터 — ${opp}`;
+    return "";
+  }
   const sgfHead = (t, k) => { const m = new RegExp("(?:^|[^A-Z])" + k + "\\[((?:\\\\.|[^\\]])*)\\]").exec(t); return m ? m[1].trim() : ""; };
   function derive(item, text) {
     const H = k => sgfHead(text, k), ev = H("EV"), ro = H("RO").replace(/^Final\s*/, ""), ing = /Ing/.test(ev);
-    const who = (nm, r) => (NAMES[nm] || nm) + (r ? " " + r.replace(/p$/, "단") : "");
+    const who = (nm, r) => (NAMES[nm] || nm) + (r ? " " + r.replace(/[pd]$/, "단") : "");
     const re = H("RE"), win = re[0] === "B" ? "흑" : re[0] === "W" ? "백" : "", amt = re.slice(2);
-    const result = !win ? re : /^R/i.test(amt) ? `${win} 불계승` : `${win} ${amt}${ing ? "점" : "집"} 승`;
-    return { id: item.id, group: item.group, year: (H("DT") || "").slice(0, 4), title: `${EVENTS[ev] || ev} 결승 ${ro}국`,
+    const result = !win ? re : /^R/i.test(amt) ? `${win} 불계승` : /^T/i.test(amt) ? `${win} 시간승` : !amt ? `${win} 승` : `${win} ${amt}${ing ? "점" : "집"} 승`;
+    const km = H("KM"), year = +(H("DT") || "0").slice(0, 4);
+    return { id: item.id, group: item.group, year: (H("DT") || "").slice(0, 4), title: nameOf(item.id, H) || `${EVENTS[ev] || ev} 결승 ${ro}국`,
       players: `흑 ${who(H("PB"), H("BR"))} · 백 ${who(H("PW"), H("WR"))}`, result: `${result} · ${(text.match(/;\s*[BW]\[/g) || []).length}수`,
-      where: [H("DT"), H("PC"), H("KM") ? "덤 " + H("KM") + (ing ? "점" : "집") : ""].filter(Boolean).join(" · "),
-      about: GROUP_ABOUT[item.group] || "", notes: {}, src: item.src, srcName: "Andries Brouwer 공개 기보 모음 — " + item.src.split("/games/games/")[1], ch7: "결승 기보" };
+      where: [H("DT"), PLACES[H("PC")] || H("PC"), km && +km ? "덤 " + km + (ing ? "점" : "집") : (km === "0" || year < 1940) ? "덤 없음" : ing ? "덤 8점" : ""].filter(Boolean).join(" · "),
+      about: GROUP_ABOUT[item.group] || "", notes: {}, src: item.src, srcName: "Andries Brouwer 공개 기보 모음 — " + item.src.split("/games/games/")[1], ch7: /library_sgf|^castle|^kamakura|^cjsupergo|^fujitsu|^mlily|^master|^ing1993|^ing1996|^lg2020|^samsung2003/.test(item.id) ? "" : "결승 기보" };
   }
   // KataGo 승률(흑 %)이 크게 움직인 수 3~5개를 승부처로 — 둔 쪽 승률이 10점 넘게 떨어진 수, 서로 8수 넘게 떨어진 것
   function engineNotes(id, frames) {
@@ -173,7 +211,7 @@
       const pos = h("span", "lb-pos");
       // 대회별 묶음 고르기
       const groupBar = h("div", "row lb-group"), groupSel = h("select");
-      groupSel.setAttribute("aria-label", "대회 고르기"); groupBar.append(h("small", null, "대회 "), groupSel);
+      groupSel.setAttribute("aria-label", "대회 고르기"); groupSel.style.cssText = "max-width:100%;min-width:0"; groupBar.append(h("small", null, "대회 "), groupSel);
       // 자동 재생 — 1 · 2 · 4초, 해설 수에서는 더 오래 머묾(최소 6초), 끝에서 멈춤
       const auto = h("div", "row lb-auto"), playBtn = h("button", "btn", "▶ 자동"), speed = h("select");
       playBtn.type = "button"; playBtn.setAttribute("aria-pressed", "false");
@@ -184,12 +222,15 @@
       const graph = h("div", "lb-graph"), gsvg = el("svg", { viewBox: "0 0 300 70", preserveAspectRatio: "none", role: "img", "aria-label": "흑 승률 그래프 — 눌러서 그 수로" });
       gsvg.style.cssText = "display:block;width:100%;height:70px;cursor:pointer;border:1px solid var(--line);border-radius:4px";
       const gLabel = h("small", null, ""); graph.append(gsvg, gLabel);
+      // 승률을 아직 못 잰 판(검증 중) — 그래프 · 엔진 승부처 자리에 한 줄 안내
+      const gWait = h("p", "sub lb-wait", "KataGo 승률 재는 중 — 이 판의 승률 그래프와 엔진 승부처 해설은 다음 업데이트에 붙습니다.");
+      gWait.style.cssText = "margin:4px 0;font-size:13px";
       let gCur = null, timer = null;
       const gx = k => rep ? 300 * k / Math.max(1, rep.frames.length - 1) : 0;
       function drawGraph() {
         gsvg.textContent = ""; gCur = null;
         const W = (window.LIBRARY_WINRATE || {})[game.id];
-        graph.hidden = !W;
+        graph.hidden = !W; gWait.hidden = !!W;
         if (!W) return;
         const pts = W.wr.map((v, k) => v == null ? null : `${gx(k).toFixed(1)},${(70 - v * .7).toFixed(1)}`).filter(Boolean).join(" ");
         el("polygon", { points: `0,70 ${pts} 300,70`, fill: "rgba(20,20,20,.55)" }, gsvg);
@@ -215,7 +256,7 @@
       }
       playBtn.addEventListener("click", () => timer ? stop() : play());
       speed.addEventListener("change", () => { if (timer) { clearTimeout(timer); timer = setTimeout(tick, +speed.value); } });
-      side.append(head, auto, ctrl, range, graph, noteEl, keys, meta);
+      side.append(head, auto, ctrl, range, graph, gWait, noteEl, keys, meta);
       view.append(boardBox, side);
       box.append(groupBar, shelf, view);
 
@@ -245,7 +286,7 @@
         // 손 해설과 엔진 승부처가 같은 수면 손 해설 뒤에 KataGo 숫자를 덧붙인다
         Object.keys(g.handNotes).forEach(k => { if (eng[k]) game.notes[k] = g.handNotes[k] + " " + eng[k].replace(/^.*?승부처\. /, "").replace(/ 상대가 이 틈.*$/, ""); });
         drawGraph();
-        if (groupSel.value !== g.group) { groupSel.value = g.group; fillShelf(); }
+        if (!inSel(g)) { groupSel.value = g.group; fillShelf(); }
         [...shelf.children].forEach(b => { const on = b.dataset.id === g.id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
         head.innerHTML = "";
         const y = h("div", "year", g.year), t = h("h4", null, g.title), p = h("p", "sub", g.players);
@@ -317,20 +358,29 @@
 
       const LIST = (window.LIBRARY_LIST || GAMES.map(g => ({ id: g.id, group: "옛 명국 · AI", src: g.src }))).filter(it => data[it.id]);
       const ALL = LIST.map(it => { const d = GAMES.find(g => g.id === it.id); return d ? Object.assign(d, { group: it.group }) : derive(it, data[it.id]); });
-      [...new Set(ALL.map(g => g.group))].forEach(gr => { const o = h("option", null, `${gr} — ${ALL.filter(g => g.group === gr).length}판`); o.value = gr; groupSel.appendChild(o); });
+      const THEMES = window.LIBRARY_THEMES || {};
+      const og1 = h("optgroup"), og2 = h("optgroup"); og1.label = "먼저 볼 것 · 주제별"; og2.label = "시대 · 대회별";
+      Object.keys(THEMES).filter(t => THEMES[t].ids.length).forEach(t => { const o = h("option", null, `${t} — ${THEMES[t].ids.length}판`); o.value = "theme:" + t; og1.appendChild(o); });
+      [...new Set(ALL.map(g => g.group))].forEach(gr => { const o = h("option", null, `${gr} — ${ALL.filter(g => g.group === gr).length}판`); o.value = gr; og2.appendChild(o); });
+      groupSel.append(og1, og2);
+      const themeAbout = h("p", "sub lb-theme"); groupBar.after(themeAbout);
+      const inSel = g => groupSel.value.startsWith("theme:") ? THEMES[groupSel.value.slice(6)].ids.includes(g.id) : g.group === groupSel.value;
       function fillShelf() {
         shelf.textContent = "";
-        ALL.filter(g => g.group === groupSel.value).forEach(g => {
+        const th = groupSel.value.startsWith("theme:") ? THEMES[groupSel.value.slice(6)] : null;
+        themeAbout.textContent = th ? th.about : ""; themeAbout.hidden = !th;
+        (th ? th.ids.map(id => ALL.find(g => g.id === id)).filter(Boolean) : ALL.filter(g => g.group === groupSel.value)).forEach(g => {
           const b = h("button", "lb-book"); b.type = "button"; b.dataset.id = g.id; b.setAttribute("role", "tab");
-          b.append(h("span", "y", g.year), h("b", null, g.title), h("small", null, g.players));
+          b.append(h("span", "y", g.year), h("b", null, g.title), h("small", null, th && th.note && th.note[g.id] ? th.note[g.id] : g.players));
           b.addEventListener("click", () => { open(g); history.replaceState(null, "", "#" + g.id); });
           shelf.appendChild(b);
         });
       }
-      groupSel.addEventListener("change", () => { fillShelf(); open(ALL.find(g => g.group === groupSel.value)); });
+      groupSel.addEventListener("change", () => { fillShelf(); const g = ALL.find(inSel); if (g) open(g); });
       const want = (location.hash || "").slice(1);
-      const first = ALL.find(g => g.id === want) || ALL[0];
-      groupSel.value = first.group; fillShelf(); open(first);
+      const firstTheme = Object.keys(THEMES).find(t => THEMES[t].ids.length);
+      const first = ALL.find(g => g.id === want) || (firstTheme && ALL.find(g => g.id === THEMES[firstTheme].ids[0])) || ALL[0];
+      groupSel.value = want && ALL.find(g => g.id === want) ? first.group : firstTheme ? "theme:" + firstTheme : first.group; fillShelf(); open(first);
     }
   };
 })();

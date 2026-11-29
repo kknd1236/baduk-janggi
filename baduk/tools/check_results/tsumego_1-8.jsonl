@@ -1,0 +1,8 @@
+{"id": "r1", "level": "입문", "title": "귀의 일자 셋", "attacker": "b", "ko": false, "kgTop": "B19", "ourOk": ["B19"], "ok": {"B19": 0.96}, "no": {"A19": -0.99, "C19": -0.99}, "issues": []}
+{"id": "r2", "level": "입문", "title": "귀의 구부린 셋", "attacker": "b", "ko": false, "kgTop": "A19", "ourOk": ["A19"], "ok": {"A19": 0.96}, "no": {"B19": -0.99, "A18": -0.99}, "issues": []}
+{"id": "r3", "level": "입문", "title": "두 눈 만들기", "attacker": "w", "ko": false, "kgTop": "pass", "ourOk": ["B19", "C19"], "ok": {"B19": 1.0, "C19": 0.99}, "no": {"A19": -0.95, "D19": -0.96}, "issues": []}
+{"id": "e2", "level": "초급", "title": "정(丁)자 넷", "attacker": "b", "ko": false, "kgTop": "B19", "ourOk": ["B19"], "ok": {"B19": 0.92}, "no": {"A19": -0.99, "C19": -1.0, "B18": -1.0}, "issues": []}
+{"id": "e3", "level": "초급", "title": "뭉친 다섯(포도오궁)", "attacker": "b", "ko": false, "kgTop": "B19", "ourOk": ["B19"], "ok": {"B19": 0.93}, "no": {"A19": -0.99, "C19": -0.99, "A18": -0.96, "B18": -0.99}, "issues": []}
+{"id": "m4", "level": "중급", "title": "2선 다섯 점(귀)", "attacker": "b", "ko": false, "kgTop": "B19", "ourOk": ["B19"], "ok": {"B19": 0.94}, "no": {"A19": -0.99, "C19": -0.98, "D19": -0.98, "E19": 0.94, "F19": -0.98}, "issues": ["틀린 수 E19 뒤 KataGo 는 흑 성공(소유 0.94)"]}
+{"id": "m5", "level": "중급", "title": "2선 일곱 점(변) — 막힌 뒤", "attacker": "b", "ko": false, "kgTop": "B19", "ourOk": ["B19", "H19"], "ok": {"B19": 0.93, "H19": 0.92}, "no": {"C19": -0.99, "D19": -0.99, "E19": -0.92, "F19": -0.98, "G19": -0.99}, "issues": []}
+{"id": "e6", "level": "초급", "title": "실전 귀 — 잡기", "attacker": "b", "ko": false, "kgTop": "B18", "ourOk": ["B18"], "ok": {"B18": 0.96}, "no": {"B19": -0.82, "A18": -0.9, "C18": -0.98, "D18": -0.93, "E18": -0.99}, "issues": []}

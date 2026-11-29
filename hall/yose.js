@@ -164,7 +164,28 @@
   /* 자동 다음 문제(2026-11-28): 맞히면 도장 · 정답 글을 잠깐 보여 준 뒤 같은 급의 다음 문제를 연다.
      틀렸을 때와 「정답 보기」 재생 뒤에는 넘기지 않는다. 스위치는 사활 · 끝내기 · 장기 박보 · 말 맛보기가 함께 쓴다
      (localStorage "bj.autoNext" = JSON true/false, 없으면 켬 · document 의 "bj:autonext" 이벤트로 한 페이지 스위치끼리 함께 움직임). */
-  const AUTO_KEY = "bj.autoNext", AUTO_MS = 1900;
+  const AUTO_KEY = "bj.autoNext", AUTO_MS = 800; // 사용자: 「풀었으면 바로 다른 문제」(장기 박보와 같은 0.8초)
+  /* 이어 풀기(사용자: 「나갔다 다음에 왔을 때는 다음 문제부터」) — 장기 박보와 같은 키 · 모양:
+     bj.resume.v1 = { 영역: { level: 마지막으로 보던 급, at: { 급: { id: 마지막 문제, ok: 맞혔나 } } } }, 이 영역은 "yose".
+     문제를 열면 ok:false(풀다 나가면 그 문제부터), 끝나면 맞힘 여부. 「정답 보기」는 틀림. */
+  const RES_KEY = "bj.resume.v1", RES_AREA = "yose";
+  const resGet = () => { try { const o = JSON.parse(localStorage.getItem(RES_KEY) || "null"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+  function resPut(id, ok) {
+    try {
+      const o = resGet(), a = o[RES_AREA] && typeof o[RES_AREA] === "object" ? o[RES_AREA] : (o[RES_AREA] = {});
+      a.level = level; if (!a.at || typeof a.at !== "object") a.at = {};
+      a.at[level] = { id, ok: !!ok };
+      localStorage.setItem(RES_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  // 이 급에서 열 자리: 맞혔으면 그다음 안 푼 문제(다 풀었으면 바로 다음), 아니면 그 문제. 기록이 없거나 문제가 사라졌으면 -1
+  function resumeAt() {
+    const a = resGet()[RES_AREA], at = a && a.at && a.at[level]; if (!at) return -1;
+    const k = list.findIndex(p => p.id === at.id); if (k < 0) return -1;
+    if (!at.ok) return k;
+    for (let s = 1; s < list.length; s++) { const j = (k + s) % list.length; if (!solved.has(list[j].id)) return j; }
+    return (k + 1) % list.length;
+  }
   let autoTimer = null;
   const autoOn = () => { try { const v = localStorage.getItem(AUTO_KEY); return v == null ? true : JSON.parse(v) !== false; } catch (e) { return true; } };
   const clearAuto = () => { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } };
@@ -186,6 +207,7 @@
   function finish(ok, noE) {
     done = true; busy = false;
     if (!counted) { counted = true; record(prob.id, ok); }
+    resPut(prob.id, ok);
     if (ok) {
       say(prob.ok + ` (흑 ${moveNo}수${hintStep ? " · 힌트 봄" : ""})`, "ok");
       if (!solved.has(prob.id)) { solved.add(prob.id); saveSolved(solved); window.dispatchEvent(new CustomEvent("yose:record")); }
@@ -206,6 +228,7 @@
     const ni = (i + list.length) % list.length;
     if (!prob || list[ni] !== prob) counted = false;
     idx = ni; prob = list[idx];
+    resPut(prob.id, false);
     G = parse(prob.rows);
     board = G.board; ko = -1; node = prob.tree; done = false; busy = false; last = -1; moveNo = 0; hintStep = 0; caps = [0, 0, 0];
     const r = rec.p[prob.id];
@@ -263,7 +286,8 @@
     if (level === "서랍") list.sort((a, b) => (rec.p[a.id].due < rec.p[b.id].due ? -1 : 1));
     if (!list.length) { level = "초급"; list = ALL.filter(p => inLevel(p, level)); }
     renderLevels();
-    load(start == null ? Math.max(0, list.findIndex(p => !solved.has(p.id))) : start);
+    const at = start == null ? resumeAt() : -1;
+    load(start != null ? start : at >= 0 ? at : Math.max(0, list.findIndex(p => !solved.has(p.id))));
   }
 
   // 공부 기록 칸(대청 「공부 기록」의 끝내기 줄): 급마다 푼 수 · 첫 시도 정답률, 오답 서랍
@@ -299,6 +323,9 @@
       root.querySelector("[data-act=answer]").addEventListener("click", showAnswer);
       root.querySelector("[data-act=next]").parentNode.appendChild(autoSwitch());
       if (!ALL.length) { say("문제 자료(yose_data.js)가 없습니다.", "no"); return; }
+      // 다시 왔으면 마지막으로 보던 급의 이어 풀 자리부터
+      const sv = resGet()[RES_AREA];
+      if (sv && sv.level && LEVELS.some(L => L.k === sv.level) && ALL.some(p => inLevel(p, sv.level))) { level = sv.level; setList(); return; }
       level = (opts && opts.level) || "초급";
       const d = new Date(), day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
       setList(day % ALL.filter(p => inLevel(p, level)).length);

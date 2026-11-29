@@ -166,9 +166,12 @@ if (require.main === module) {
   const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? +args[i + 1] : d; };
   const POOL = opt("--pool", 6), LIMIT = opt("--timeout", 600) * 1000;
   const files = args.filter((x, i) => x.endsWith(".sgf"));
+  // --only 파일: 「책 번호」 줄(예: 「xxqj 91」)만 다시 — 앞에서 시간을 넘은 것을 더 긴 한도로
+  const oi = args.indexOf("--only"), ONLY = oi >= 0 ? new Set(fs.readFileSync(args[oi + 1], "utf8").split(String.fromCharCode(10)).map(x => x.trim()).filter(Boolean)) : null;
   const jobs = [];
   for (const f of files) readSgf(f).forEach((q, i) => {
     if (!BOOKS[path.basename(f, ".sgf")]) throw new Error("모르는 책: " + f);
+    if (ONLY && !ONLY.has(path.basename(f, ".sgf") + " " + q.no)) return;
     const sh = shapes(q); if (sh.length) jobs.push({ f, i, no: q.no, e: Math.min(...sh.map(x => x.empties)) });
   });
   jobs.sort((x, y) => x.e - y.e);

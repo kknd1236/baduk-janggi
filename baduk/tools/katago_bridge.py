@@ -13,6 +13,8 @@
   POST /dead    {size,komi,setupB,setupW,moves}                 → { dead: ["D4",..] }
   POST /review  {size,komi,setupB,setupW,moves,visits}          → { id }
   GET  /review?id=..                   → { done, total, turns: { n: { winrate, scoreLead, best } } }
+  POST /analyze {size,komi,setupB,setupW,moves,visits}          → { winrate, scoreLead, moves: [{move, winrate, scoreLead, visits, pv}], ownership: [N*N] }
+                                         (지금 판 한 국면 — 형세판단 · AI 조언. 값은 모두 흑 쪽에서 본 것)
 """
 import json
 import os
@@ -175,6 +177,10 @@ class Reviewer:
             job = self.jobs.get(r.get("id"))
             if not job:
                 continue
+            if job.get("one"):  # /analyze: 한 국면 전체를 그대로
+                job["raw"] = r
+                job["ev"].set()
+                continue
             if "error" in r:
                 job["error"] = r["error"]
                 job["done"] = True
@@ -205,6 +211,37 @@ class Reviewer:
             self.proc.stdin.write(json.dumps(body) + "\n")
             self.proc.stdin.flush()
             return jid
+
+
+    def analyze(self, q):
+        with self.lock:
+            self.ensure()
+            self.n += 1
+            jid = "a%d" % self.n
+            moves = [[c, v] for c, v in q.get("moves") or []]
+            init = [["B", v] for v in q.get("setupB") or []] + [["W", v] for v in q.get("setupW") or []]
+            n = int(q.get("size", 19))
+            first = moves[0][0] if moves else ("W" if init and not q.get("setupW") else "B")
+            body = {"id": jid, "moves": moves, "initialStones": init, "initialPlayer": first, "rules": "korean",
+                    "komi": float(q.get("komi", 6.5)), "boardXSize": n, "boardYSize": n, "includeOwnership": True,
+                    "analyzeTurns": [len(moves)], "maxVisits": int(q.get("visits", 200)),
+                    "overrideSettings": {"maxTime": float(q.get("maxTime", 8))}}  # 그래픽이 바쁘면 방문 수 대신 8초에서 끊음
+            job = {"one": True, "ev": threading.Event(), "raw": None}
+            self.jobs[jid] = job
+            self.proc.stdin.write(json.dumps(body) + "\n")
+            self.proc.stdin.flush()
+        ok = job["ev"].wait(60)
+        self.jobs.pop(jid, None)
+        r = job["raw"]
+        if not ok or not r:
+            raise RuntimeError("분석이 늦어요(60초)")
+        if "error" in r:
+            raise RuntimeError(r["error"])
+        ri = r.get("rootInfo") or {}
+        mi = sorted(r.get("moveInfos") or [], key=lambda m: m.get("order", 0))[:8]
+        return {"winrate": ri.get("winrate"), "scoreLead": ri.get("scoreLead"), "ownership": r.get("ownership"),
+                "moves": [{"move": m["move"], "winrate": m.get("winrate"), "scoreLead": m.get("scoreLead"),
+                           "visits": m.get("visits"), "pv": (m.get("pv") or [])[:8]} for m in mi]}
 
 
 GTP = Gtp()
@@ -256,6 +293,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"dead": GTP.dead(q)})
             if self.path == "/review":
                 return self._send(200, {"id": REVIEW.start(q)})
+            if self.path == "/analyze":
+                return self._send(200, REVIEW.analyze(q))
             self._send(404, {"error": "없는 길"})
         except Exception as e:  # 화면에 이유를 돌려준다
             self._send(500, {"error": str(e)})

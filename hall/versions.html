@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko" data-bgm="hall">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버전업</title>
+<meta name="description" content="바둑왕 · 장기왕 — 판마다 바뀐 것(버전업 내역)">
+<!-- 버전업 코너(2026-11-29, old_game_training 의 versions.html 과 같은 꼴). 자료는 versions.js(window.VERSIONS) — 새 판은 맨 앞에 한 칸.
+     판마다 번호 · 배포 날짜 · 판 종류 · 한 줄 제목, 묶음별 세부 내역은 눌러 펼친다. 주소 끝 #v0.2.0 이면 그 판을 펼친 채 연다. -->
+<link rel="stylesheet" href="hall.css">
+<script src="ambient.js"></script>
+<style>
+.vs-wrap { max-width: 860px; margin: 0 auto; padding: 16px 16px 80px; }
+.vs-now { text-align: center; margin: -6px 0 18px; font-size: 14px; color: var(--ink-soft); }
+.vs-now b { color: var(--ink); }
+.vs-list { display: grid; gap: 12px; }
+.vs { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--post); border-radius: 6px; box-shadow: var(--shadow); }
+.vs.cur { border-left-color: var(--seal); }
+.vs > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: baseline; }
+.vs > summary::-webkit-details-marker { display: none; }
+.vs > summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.vs-v { font-family: var(--brush); font-size: 26px; line-height: 1; color: var(--seal); }
+.vs-t { font-size: 16px; font-weight: 700; min-width: 0; }
+.vs-d { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.vs-k { grid-column: 2 / 4; font-size: 12px; color: var(--ink-soft); }
+.vs-tag { display: inline-block; font-size: 11px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; vertical-align: 2px; }
+.vs-tag.soon { border-color: var(--seal); color: var(--seal); }
+.vs > summary::after { content: "펼치기 ▾"; grid-column: 3; grid-row: 2; justify-self: end; font-size: 12px; color: var(--ink-soft); }
+.vs[open] > summary::after { content: "접기 ▴"; }
+.vs-body { padding: 0 14px 12px; border-top: 1px dashed var(--line); }
+.vs-body h4 { margin: 12px 0 4px; font-family: var(--brush); font-weight: 400; font-size: 18px; letter-spacing: .06em; }
+.vs-body ul { margin: 0; padding-left: 1.2em; }
+.vs-body li { margin: 3px 0; font-size: 14px; line-height: 1.6; }
+@media (max-width: 560px) {
+  .vs > summary { grid-template-columns: auto 1fr; }
+  .vs-d { grid-column: 2; }
+  .vs-k { grid-column: 1 / 3; }
+  .vs > summary::after { grid-column: 1 / 3; grid-row: auto; }
+}
+</style>
+</head>
+<body>
+<div class="vs-wrap room-page">
+  <nav class="pr-top"><a class="btn" href="index.html">← 대청</a><span class="sub">판이 바뀔 때마다 무엇이 새로 들어왔는지 — 판을 누르면 펼쳐집니다.</span></nav>
+  <div class="hyeonpan"><h1>版 記</h1><p>버전업</p></div>
+  <p class="vs-now" id="vsNow"></p>
+  <div class="vs-list" id="vsList"></div>
+  <footer>새 판을 낼 때마다 맨 위에 한 칸씩 더합니다.</footer>
+</div>
+<script src="fx.js"></script>
+<script src="versions.js"></script>
+<script>
+(function () {
+  "use strict";
+  const V = window.VERSIONS || [], list = document.getElementById("vsList");
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // 앱이면 지금 버전(앱이 넣어 주는 BJ_APP_VERSION — 바깥 틀 안이면 바깥 틀 것)
+  let mine = window.BJ_APP_VERSION; try { if (!mine && window.parent !== window) mine = window.parent.BJ_APP_VERSION; } catch (e) {}
+  const latest = V.find(x => x.d);
+  document.getElementById("vsNow").innerHTML = mine
+    ? `이 앱은 <b>v${mine}</b>` + (latest && latest.v !== mine && V.findIndex(x => x.v === mine) > V.indexOf(latest) ? ` · 새 판 <b>v${latest.v}</b> 이 나왔어요` : "")
+    : latest ? `지금 나온 판 <b>v${latest.v}</b> (${latest.d})` : "";
+  V.forEach((x, i) => {
+    const d = h("details", "vs" + (mine === x.v ? " cur" : "")); d.id = "v" + x.v;
+    const s = h("summary");
+    const t = h("span", "vs-t", x.t);
+    if (!x.d) t.appendChild(h("span", "vs-tag soon", "배포 준비 중"));
+    if (mine === x.v) t.appendChild(h("span", "vs-tag", "이 앱"));
+    s.append(h("span", "vs-v", "v" + x.v), t, h("span", "vs-d", x.d || "곧"), h("span", "vs-k", x.k));
+    const body = h("div", "vs-body");
+    Object.keys(x.g || {}).forEach(k => {
+      body.appendChild(h("h4", null, k));
+      const ul = h("ul"); x.g[k].forEach(line => ul.appendChild(h("li", null, line))); body.appendChild(ul);
+    });
+    d.append(s, body); list.appendChild(d);
+    if (i === 0 && !location.hash) d.open = true;   // 맨 위 판은 펼쳐 둠
+  });
+  const openHash = () => { const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "start" }); } };
+  openHash(); window.addEventListener("hashchange", openHash);
+})();
+</script>
+</body>
+</html>

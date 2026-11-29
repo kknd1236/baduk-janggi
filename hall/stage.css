@@ -81,6 +81,13 @@ html.stage .ambient-bar, html.vd-room .ambient-bar { top: calc(10px + env(safe-a
 @keyframes ambBob { to { transform: translateY(-2px) rotate(-8deg); } }
 @keyframes ambWait { 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.5); } }
 @media (max-width: 640px) { .amb-long { display: none; } .amb-now { max-width: 7em; } .ambient-bar { gap: 4px; } }
+/* 길게 읽는 쪽: 막대를 ♪ 단추 하나로 접음(ambient.js, 2026-11-28) — 그 쪽 단추 · 입력 칸을 가리지 않게 */
+.ambient-bar .amb-fold { display: none; }
+html:not(.stage):not(.vd-room) .ambient-bar .amb-fold { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 10px; font-size: 15px; }
+html:not(.stage):not(.vd-room) .ambient-bar.folded > :not(.amb-fold) { display: none; }
+html:not(.stage):not(.vd-room) .ambient-bar.folded .amb-fold { opacity: .78; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+html:not(.stage):not(.vd-room) .ambient-bar.folded .amb-fold:hover, html:not(.stage):not(.vd-room) .ambient-bar.folded .amb-fold:focus-visible { opacity: 1; }
+html:not(.stage):not(.vd-room) .ambient-bar.folded:has(.amb-music.on) .amb-fold { border-color: #f2c14e; }
 .amb-toast { position: fixed; right: 12px; bottom: 56px; z-index: 80; max-width: min(420px, calc(100vw - 24px)); padding: 6px 12px; border-radius: 8px;
   background: rgba(20,14,8,.9); color: #f3e6c8; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; }
 html.stage .amb-toast, html.vd-room .amb-toast { top: calc(50px + env(safe-area-inset-top)); bottom: auto; }

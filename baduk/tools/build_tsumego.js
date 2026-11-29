@@ -26,6 +26,8 @@ function build(p) {
   const P = LD.parse(p), opp = 3 - USER, D = +process.env.LD_MAXD || 40;
   const S = LD.Solver(P, D, { koFree: p.ko ? USER : opp });
   const strict = p.ko ? LD.Solver(P, D, { koFree: opp }) : S;
+  // 보통 문제의 틀린 수가 「패」로 끝나는지(흑에게 팻감을 다 주면 이기나) — 틀린 글을 「두 눈 · 살았다」 대신 「패가 났다」로 (2026-11-28 검증)
+  const koS = p.ko ? null : LD.Solver(P, D, { koFree: USER });
   const userWins = (b, ko) => S.userWinsAfter(b, USER, ko);
   let nodes = 0;
   function node(b, ko, depth) {
@@ -43,6 +45,7 @@ function build(p) {
         n.ok[i] = { r: rep.i, next: node(rep.r.board, rep.r.ko, depth + 1) };
       } else {
         n.no[i] = reply(r.board, r.ko, false).i ?? null;
+        if (koS && koS.userWinsAfter(r.board, USER, r.ko)) (n.nk || (n.nk = {}))[i] = 1;
       }
     }
     return n;
@@ -102,8 +105,9 @@ for (const p of problems) {
   if (!firsts.length) continue;
   out.push({
     id: p.id, level: p.level, title: p.title, attacker: p.attacker, rows: p.rows, ko: p.ko || undefined, src: p.src || undefined,
-    ok: p.ok || (p.ko ? "" : p.attacker === "b" ? "정답! 급소를 찾았습니다 — 백은 눈 두 개를 만들 수 없습니다." : "정답! 집을 둘로 나눠 두 눈을 냈습니다."),
-    no: p.no || (p.ko ? "패도 나지 않고 끝났습니다. 서로 한 점씩 따낼 수 있는 모양(패)을 먼저 만들어 보세요." : p.attacker === "b" ? "백이 두 눈을 냈습니다. 백 집 모양의 급소(가운데 · 꺾인 곳 · 2·1 자리)를 다시 찾아보세요." : "백이 급소에 들어와 눈이 하나가 됐습니다. 집을 둘로 나눌 자리나 넓힐 자리를 찾아보세요."),
+    // 기본 글은 수순이 어떻게 끝나든(두 눈 · 빅 · 따냄) 맞는 말로 (2026-11-28 검증: 「두 눈」이라 했는데 빅 · 패인 경우가 있었음)
+    ok: p.ok || (p.ko ? "" : p.attacker === "b" ? "정답! 백은 이제 살 수 없습니다." : "정답! 흑이 살았습니다 — 백이 더 들어와도 잡히지 않습니다."),
+    no: p.no || (p.ko ? "패도 나지 않고 끝났습니다. 서로 한 점씩 따낼 수 있는 모양(패)을 먼저 만들어 보세요." : p.attacker === "b" ? "백이 살 길을 찾았습니다(두 눈이나 빅). 백 집 모양의 급소를 다시 찾아보세요." : "흑이 살지 못했습니다. 백이 들어올 급소를 먼저 차지하거나 집을 넓혀 보세요."),
     tree: res.tree
   });
 }

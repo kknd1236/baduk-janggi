@@ -33,7 +33,7 @@
       <a class="room" href="play.html"><span class="tag">열림</span><b>대국실</b><small>사람끼리 · AI 아마 1~2단(KataGo) · 접바둑 4점 → 호선 · 계가 · SGF · 대국 뒤 복기</small></a>
       <a class="room" href="index.html#tsumego"><span class="tag">사활</span><b>사활 방</b><small>급별 직접 착점 · 정답은 풀이기로 확인</small></a>
       <a class="room" href="index.html#yose"><span class="tag">끝내기</span><b>끝내기 방</b><small>작은 판 마무리 — 집 계산까지 끝까지 읽은 정답</small></a>
-      <a class="room" href="../baduk/README.md"><span class="tag">교재</span><b>서재</b><small>포석 · 정석 · 전투 · 끝내기 교재 00~08</small></a>
+      <a class="room" href="book.html?f=baduk/README.md"><span class="tag">교재</span><b>서재</b><small>포석 · 정석 · 전투 · 끝내기 교재 00~08</small></a>
       <a class="room" href="library.html"><span class="tag">4판</span><b>기보 서고</b><small>귀가 붉어진 수 · 신포석 · 명인의 은퇴기 · 78수를 한 수씩</small></a>
       <a class="room" href="masters.html"><span class="tag">열림</span><b>기사 전당</b><small>조훈현부터 신진서, 오청원부터 커제 · 그 시절 신문 · 장기 고수</small></a>
       <a class="room" href="videos.html#lec_basic"><span class="tag">텔레비전</span><b>영상실</b><small>EBS 바둑교실 · KBS 바둑왕전 · 바둑 채널 — 그 자리에서 봅니다</small></a>
@@ -51,14 +51,14 @@ Win.setup({
   title: "棋室",
   wins: { sudam: { title: "수담(手談)", els: ["sudam"] }, video: { title: "영상 선반 — 바둑", els: ["video"], wide: true }, rooms: { title: "바둑왕의 방", els: ["badukRooms"] } },
   menu: [
-    { href: "play.html", label: "대국실" }, { href: "index.html#tsumego", label: "사활" }, { href: "../baduk/README.md", label: "서재" },
+    { href: "play.html", label: "대국실" }, { href: "index.html#tsumego", label: "사활" }, { href: "book.html?f=baduk/README.md", label: "서재" },
     { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }, { win: "sudam", label: "수담" }, { href: "index.html", label: "← 대청" }
   ]
 });
 Scene.mount(document.getElementById("scene"), "baduk", {
   play: () => { location.href = "play.html"; },
   tsumego: () => { location.href = "index.html#tsumego"; },
-  study: () => { location.href = "../baduk/README.md"; },
+  study: () => { location.href = "book.html?f=baduk/README.md"; },
   masters: () => { location.href = "masters.html"; },
   records: () => { location.href = "library.html"; },
   video: Win.opener("video")

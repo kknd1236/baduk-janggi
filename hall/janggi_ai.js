@@ -291,7 +291,29 @@
     return f === t ? -1 : f * 100 + t;
   }
 
-  const api = { PTS, DEOM, LIMIT, REPEAT, SETUPS, LEVELS, other, newState, clone, initial, gen, legalMoves, allowedMoves, repeatBanned, keyAfter, inCheck, facing, points, pointsWinner, play, evaluate, think, notation, sqName, key, kingSq, toFen, toUci, fromUci };
+  // ── 복기: 수마다 형세(초 %, 0~100)를 받아 「승부처」 해설을 만든다 — 기보 서고 · 대국실 「엔진 해설」이 같이 씀.
+  //    둔 쪽 형세가 15점 넘게 떨어진 수(없으면 8점까지) 가운데 큰 것 4개, 서로 10수 넘게 떨어진 것. best[k] = k수째 판에서 엔진이 권한 수(표기)
+  const toPct = cp => Math.round(1000 / (1 + Math.exp(-cp / 250))) / 10; // 둘 차례에서 본 점수(100 = 1점) → %
+  function turningPoints(moves, wr, best, states, engine) {
+    const cand = [];
+    for (let k = 1; k < wr.length; k++) {
+      if (wr[k] == null || wr[k - 1] == null) continue;
+      const side = states[k - 1].side, drop = side === "cho" ? wr[k - 1] - wr[k] : wr[k] - wr[k - 1];
+      if (drop >= 8) cand.push([drop, k]);
+    }
+    const big = cand.filter(([d]) => d >= 15), use = (big.length ? big : cand).sort((a, b) => b[0] - a[0]);
+    const pick = [], notes = {};
+    use.forEach(([d, k]) => { if (pick.length < 4 && pick.every(([, j]) => Math.abs(j - k) > 10)) pick.push([d, k]); });
+    pick.forEach(([d, k]) => {
+      const s0 = states[k - 1], side = s0.side, me = side === "cho" ? [wr[k - 1], wr[k]] : [100 - wr[k - 1], 100 - wr[k]];
+      const name = side === "cho" ? "초" : "한", played = notation(s0.B, moves[k - 1], side);
+      notes[k] = `${name} ${k}수 ${played} — 승부처. ${engine || "엔진"}로 보면 이 수 뒤 ${name}의 형세가 ${Math.round(me[0])}% → ${Math.round(me[1])}%로 떨어졌어요.` +
+        (best && best[k - 1] && best[k - 1] !== played ? ` 엔진은 ${best[k - 1]} 를 더 낫게 봤어요.` : "") + " 상대가 이 틈을 어떻게 파고드는지 이어서 보세요.";
+    });
+    return notes;
+  }
+
+  const api = { PTS, DEOM, LIMIT, REPEAT, SETUPS, LEVELS, other, newState, clone, initial, gen, legalMoves, allowedMoves, repeatBanned, keyAfter, inCheck, facing, points, pointsWinner, play, evaluate, think, notation, sqName, key, kingSq, toFen, toUci, fromUci, toPct, turningPoints };
   if (inWorker) {
     root.onmessage = e => {
       const d = e.data, st = { B: d.state.B.map(p => (p ? PC[p.side + p.t] : null)), side: d.state.side, bik: d.state.bik, passes: d.state.passes, ply: d.state.ply };

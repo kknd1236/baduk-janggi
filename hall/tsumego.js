@@ -156,14 +156,36 @@
       }, 480);
     } else {
       busy = true; draw();
-      later(() => { if (noR != null) place(noR, 2); finish(false); }, 480);
+      const koNo = !!(node.nk && node.nk[i]);
+      later(() => { if (noR != null) place(noR, 2); finish(false, false, koNo); }, 480);
     }
   }
 
   /* 자동 다음 문제(2026-11-28): 맞히면 도장 · 정답 글을 잠깐 보여 준 뒤 같은 급의 다음 문제를 연다.
      틀렸을 때와 「정답 보기」 재생 뒤에는 넘기지 않는다. 스위치는 사활 · 끝내기 · 장기 박보 · 말 맛보기가 함께 쓴다
      (localStorage "bj.autoNext" = JSON true/false, 없으면 켬 · document 의 "bj:autonext" 이벤트로 한 페이지 스위치끼리 함께 움직임). */
-  const AUTO_KEY = "bj.autoNext", AUTO_MS = 1900;
+  const AUTO_KEY = "bj.autoNext", AUTO_MS = 800; // 사용자: 「풀었으면 바로 다른 문제」(장기 박보와 같은 0.8초)
+  /* 이어 풀기(사용자: 「나갔다 다음에 왔을 때는 다음 문제부터」) — 장기 박보와 같은 키 · 모양:
+     bj.resume.v1 = { 영역: { level: 마지막으로 보던 급, at: { 급: { id: 마지막 문제, ok: 맞혔나 } } } }, 이 영역은 "tsumego".
+     문제를 열면 ok:false(풀다 나가면 그 문제부터), 끝나면 맞힘 여부. 「정답 보기」는 틀림. */
+  const RES_KEY = "bj.resume.v1", RES_AREA = "tsumego";
+  const resGet = () => { try { const o = JSON.parse(localStorage.getItem(RES_KEY) || "null"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+  function resPut(id, ok) {
+    try {
+      const o = resGet(), a = o[RES_AREA] && typeof o[RES_AREA] === "object" ? o[RES_AREA] : (o[RES_AREA] = {});
+      a.level = level; if (!a.at || typeof a.at !== "object") a.at = {};
+      a.at[level] = { id, ok: !!ok };
+      localStorage.setItem(RES_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  // 이 급에서 열 자리: 맞혔으면 그다음 안 푼 문제(다 풀었으면 바로 다음), 아니면 그 문제. 기록이 없거나 문제가 사라졌으면 -1
+  function resumeAt() {
+    const a = resGet()[RES_AREA], at = a && a.at && a.at[level]; if (!at) return -1;
+    const k = list.findIndex(p => p.id === at.id); if (k < 0) return -1;
+    if (!at.ok) return k;
+    for (let s = 1; s < list.length; s++) { const j = (k + s) % list.length; if (!solved.has(list[j].id)) return j; }
+    return (k + 1) % list.length;
+  }
   let autoTimer = null;
   const autoOn = () => { try { const v = localStorage.getItem(AUTO_KEY); return v == null ? true : JSON.parse(v) !== false; } catch (e) { return true; } };
   const clearAuto = () => { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } };
@@ -182,19 +204,25 @@
     return lab;
   }
 
-  function finish(ok, ko) {
+  function finish(ok, ko, koNo) {
     done = true; busy = false;
     if (!counted) { counted = true; record(prob.id, ok); }
+    resPut(prob.id, ok);
     if (ok) {
       const tail = ` (흑 ${moveNo}수${hintStep ? " · 힌트 봄" : ""})`;
       const koText = prob.attacker === "b" ? "정답! 패가 났습니다. 백을 단번에 잡을 수는 없지만 패를 이기면 잡습니다 — 이제 팻감 싸움." : "정답! 패가 났습니다. 단번에 살 수는 없지만 패를 이기면 삽니다 — 이제 팻감 싸움.";
-      say((ko ? koText + (prob.ok ? " " + prob.ok : "") : prob.ok) + tail, "ok");
+      // 패 문제인데 패가 판에 남지 않고 끝난 수순(팻감이 넉넉한 쪽이 이겨 끝까지 감)은 그 말을 따로
+      const koWon = prob.attacker === "b" ? "정답! 패를 이겨 백을 잡았습니다(팻감이 넉넉할 때)." : "정답! 패를 이겨 살았습니다(팻감이 넉넉할 때).";
+      say((ko ? koText + (prob.ok ? " " + prob.ok : "") : prob.ok || (prob.ko ? koWon : "정답!")) + tail, "ok");
       if (!solved.has(prob.id)) { solved.add(prob.id); saveSolved(solved); }
       window.dispatchEvent(new CustomEvent("tsumego:solved", { detail: prob.id }));
       window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "正" } }));
       if (autoOn()) { msgEl.textContent += " · 곧 다음 문제"; clearAuto(); autoTimer = setTimeout(() => { autoTimer = null; load(idx + 1); }, AUTO_MS); }
       renderLevels();
-    } else { say("실패 — " + prob.no + " 이 문제는 오답 서랍에 넣어 두었어요(내일 다시).", "no"); window.dispatchEvent(new CustomEvent("bj:shake", { detail: { box: root } })); renderLevels(); }
+    } else {
+      // 틀린 수가 패로 끝나는 경우(풀이 나무의 nk) — 「두 눈 · 살았다」가 아니라 패라고 말한다
+      const why = koNo ? (prob.attacker === "b" ? "패가 났습니다 — 패 없이 무조건 잡는 수가 따로 있어요." : "패가 났습니다 — 패 없이 무조건 사는 수가 따로 있어요.") : prob.no;
+      say("실패 — " + why + " 이 문제는 오답 서랍에 넣어 두었어요(내일 다시).", "no"); window.dispatchEvent(new CustomEvent("bj:shake", { detail: { box: root } })); renderLevels(); }
     draw();
   }
 
@@ -203,12 +231,13 @@
     const ni = (i + list.length) % list.length;
     if (!prob || list[ni] !== prob) counted = false; // 다른 문제로 가면 새 시도
     idx = ni; prob = list[idx];
+    resPut(prob.id, false);
     const P = LD.parse(prob);
     board = P.board; frame = P.frame || new Set(); ko = -1; node = prob.tree; done = false; busy = false; last = -1; moveNo = 0; hintStep = 0;
     const kind = prob.ko ? (prob.attacker === "b" ? "흑 차례 — 무조건 잡을 수는 없어요. 패로 만들어 보세요." : "흑 차례 — 무조건 살 수는 없어요. 패로 버텨 보세요.")
       : prob.attacker === "b" ? "흑 차례 — 백을 잡으세요." : "흑 차례 — 흑이 살아 보세요.";
     const r = rec.p[prob.id];
-    titleEl.textContent = `${level === "서랍" ? "오답 서랍" : level} ${idx + 1}/${list.length}${prob.ko || level === "서랍" ? " · " + (prob.ko ? "패 · " : "") + prob.level : ""} · ${prob.title}${solved.has(prob.id) ? " ✓" : ""}${r && r.due && level !== "서랍" ? " · 서랍에 있음" : ""}`;
+    titleEl.textContent = `${level === "서랍" ? "오답 서랍" : level} ${idx + 1}/${list.length}${level === "서랍" ? " · " + (prob.ko ? "패 · " : "") + prob.level : prob.ko ? (level === prob.level ? " · 패" : " · 패 · " + prob.level) : ""} · ${prob.title}${solved.has(prob.id) ? " ✓" : ""}${r && r.due && level !== "서랍" ? " · 서랍에 있음" : ""}`;
     say(kind + (prob.src ? ` · 출처 ${prob.src}${frame.size ? ` · 옅은 띠는 ${prob.attacker === "b" ? "흑" : "백"} 바깥 세력` : ""}` : ""));
     draw();
   }
@@ -223,7 +252,9 @@
       const k = Object.keys(n.ok)[0]; if (k == null) { busy = false; return; }
       const e = n.ok[k]; place(+k, 1); draw();
       if (e.end) {
-        const fin = () => { done = true; busy = false; say("정답 수순 — " + (e.ko ? "패가 납니다. " : "") + prob.ok, "ok"); draw(); };
+        // 패 문제인데 패가 판에 남지 않고 끝나면 prob.ok 가 비어 글이 없었다(2026-11-28) — finish 의 「패를 이겨 …」 글로
+        const won = prob.ko && !e.ko && !prob.ok ? (prob.attacker === "b" ? "패를 이겨 백을 잡습니다(팻감이 넉넉할 때)." : "패를 이겨 삽니다(팻감이 넉넉할 때).") : "";
+        const fin = () => { done = true; busy = false; say("정답 수순 — " + (e.ko ? "패가 납니다. " : "") + (prob.ok || won), "ok"); draw(); };
         if (e.r != null) later(() => { place(e.r, 2); fin(); }, 650); else fin();
         return;
       }
@@ -264,7 +295,8 @@
     if (level === "서랍") list.sort((a, b) => (rec.p[a.id].due < rec.p[b.id].due ? -1 : 1));
     if (!list.length) { level = "중급"; list = ALL.filter(p => inLevel(p, level)); }
     renderLevels();
-    load(start == null ? Math.max(0, list.findIndex(p => !solved.has(p.id))) : start);
+    const at = start == null ? resumeAt() : -1;
+    load(start != null ? start : at >= 0 ? at : Math.max(0, list.findIndex(p => !solved.has(p.id))));
   }
 
   // 공부 기록 칸 그리기
@@ -301,8 +333,11 @@
       root.querySelector("[data-act=answer]").addEventListener("click", showAnswer);
       root.querySelector("[data-act=next]").parentNode.appendChild(autoSwitch());
       if (!ALL.length) { say("문제 자료(tsumego_data.js)가 없습니다.", "no"); return; }
+      // 다시 왔으면 마지막으로 보던 급의 이어 풀 자리부터
+      const sv = resGet()[RES_AREA];
+      if (sv && sv.level && LEVELS.some(L => L.k === sv.level) && ALL.some(p => inLevel(p, sv.level))) { level = sv.level; setList(); return; }
       level = (opts && opts.level) || "중급";
-      // 오늘의 문제: 날짜마다 그 급의 문제 하나
+      // 처음이면 오늘의 문제: 날짜마다 그 급의 문제 하나
       const d = new Date(), day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
       setList(day % ALL.filter(p => inLevel(p, level)).length);
     }

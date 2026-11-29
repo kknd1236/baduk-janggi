@@ -1,0 +1,5 @@
+# 03장 정석 8~10 검사에 쓴 줄. 이름 | 수순(/ 앞은 깔린 돌) | 그릴 범위
+M1 두칸협공 | B:Q16 W:D16 B:Q4 W:D4 / B:F3 W:J3 B:C3 W:D3 B:C4 W:D5 B:D2 W:E2 | A-K 1-7
+M2 높은협공 | B:Q16 W:D16 B:Q4 W:D4 / B:F3 W:H4 B:C3 W:D3 B:C4 W:D5 B:D2 W:E2 | A-K 1-7
+M3 소목협공 | B:Q16 W:D16 B:Q4 W:C4 / B:E3 W:G3 B:D5 W:C5 B:D6 W:B7 B:G5 W:J3 | A-K 1-8
+M4 위붙임 | B:Q16 W:D16 B:Q4 W:C4 / B:E4 W:E5 B:C3 W:D4 B:D3 W:F5 B:F4 W:G4 | A-K 1-7

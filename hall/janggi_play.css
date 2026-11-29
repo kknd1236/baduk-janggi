@@ -27,3 +27,11 @@
 .jp-clock.low { color: var(--han); animation: jp-blink 1s steps(2) infinite; }
 @keyframes jp-blink { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .jp-clock.low { animation: none; } }
+/* AI 대 AI 빠르기 칩(단추 줄 안) */
+.jp-speed { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.jp-speed[hidden] { display: none; }
+/* 엔진 설정 · Fairy-Stockfish 안내 창 */
+.jp-eng { margin-top: 4px; text-align: left; font-size: 13px; }
+.jp-eng summary { cursor: pointer; }
+.jp-eng p { margin: 6px 0; line-height: 1.6; }
+.jp-eng code { font-size: 12px; overflow-wrap: anywhere; }

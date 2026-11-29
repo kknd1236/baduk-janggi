@@ -5,166 +5,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>장기 그 시절</title>
-<meta name="description" content="장기 그 시절 — 옛 신문 지면처럼 다시 짠 장기의 큰 장면들. 1956 한국기도원, 1957 국수 수위전, 명인전, KBS 장기왕전">
+<meta name="description" content="장기 그 시절 — 옛 신문 지면처럼 호마다 나눠 다시 짠 장기의 큰 장면들. 1898 서양 책 속 조선 장기, 1956 한국기도원, 명인전, KBS 장기왕전">
 <link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="history_paper.css">
 <script src="ambient.js"></script>
-<style>
-  /* 옛 신문 지면 — hall.css 토큰만 쓴다 */
-  .hs-paper { background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 18px 20px 22px; border-radius: 4px; }
-  .hs-mast { text-align: center; border-bottom: 4px double var(--ink); padding-bottom: 8px; margin-bottom: 4px; }
-  .hs-mast h1 { font-family: var(--brush); font-size: clamp(34px, 8vw, 56px); letter-spacing: .3em; margin: 0; line-height: 1.1; color: var(--ink); }
-  .hs-mast p { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
-  .hs-dateline { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-soft); border-bottom: 1px solid var(--ink); padding: 4px 0; margin-bottom: 14px; }
-  .hs-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-  .hs-index a { font-size: 12.5px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; }
-  .hs-index a:hover { border-color: var(--seal); color: var(--seal); }
-  .hs-cols { column-width: 300px; column-gap: 26px; column-rule: 1px solid var(--line); }
-  .hs-art { text-align: left; break-inside: avoid; margin: 0 0 22px; padding-bottom: 16px; border-bottom: 1px dashed var(--line); }
-  .hs-art.lead { column-span: all; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; border-bottom: 2px solid var(--ink); }
-  .hs-kicker { font-size: 12px; color: var(--seal); letter-spacing: .08em; margin: 0 0 2px; }
-  .hs-art h2 { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin: 0 0 4px; color: var(--ink); }
-  .hs-art.lead h2 { font-size: clamp(24px, 4vw, 32px); }
-  .hs-deck { font-size: 14px; font-weight: 700; margin: 0 0 8px; color: var(--ink); line-height: 1.5; }
-  .hs-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 10px; font-size: 13px; padding: 6px 8px; border-left: 3px solid var(--seal); background: rgba(184, 50, 42, .05); }
-  .hs-facts dt { color: var(--ink-soft); white-space: nowrap; }
-  .hs-facts dd { margin: 0; }
-  .hs-art p { font-size: 14.5px; line-height: 1.75; margin: 0 0 8px; text-align: justify; }
-  .hs-art p.byline { font-size: 12px; color: var(--ink-soft); text-align: left; margin-top: 6px; }
-  .hs-art p.byline a { color: inherit; }
-  .hs-fig { margin: 4px 0 10px; }
-  .hs-fig img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; background: #1b1814; border: 1px solid var(--line); filter: sepia(.18) contrast(1.02); }
-  .hs-fig.small img { max-height: 260px; }
-  .hs-fig figcaption { font-size: 12.5px; line-height: 1.5; margin-top: 4px; color: var(--ink); }
-  .hs-fig figcaption small { display: block; color: var(--ink-soft); font-size: 11.5px; }
-  .hs-fig figcaption small a { color: inherit; }
-  .hs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .hs-go { display: inline-block; margin-top: 4px; font-size: 13px; }
-  .hs-src { margin-top: 18px; font-size: 12.5px; }
-  .hs-src li { margin: 2px 0; }
-  @media (max-width: 760px) {
-    .hs-paper { padding: 14px 12px 16px; }
-    .hs-art.lead { grid-template-columns: 1fr; }
-  }
-</style>
 </head>
 <body>
 <div class="wrap room-page">
   <nav class="pr-top"><a class="btn" href="janggi.html">← 사랑방</a><span class="sub">할아버지가 장롱 위에서 누렇게 바랜 신문 뭉치를 꺼내 오십니다. 「장기도 신문에 나고 텔레비전에도 나왔단다.」</span></nav>
 
   <article class="hs-paper" aria-labelledby="hsTitle">
-    <header class="hs-mast"><h1 id="hsTitle">將棋新報</h1><p>그 시절 — 장기 큰 장면 모음</p></header>
-    <div class="hs-dateline"><span>1956 ~ 2016 · 장면 여덟 편</span><span>사진은 위키미디어 공용 · 기사는 사실을 바탕으로 이 방에서 새로 씀</span></div>
-
-    <nav class="hs-index" aria-label="장면 고르기">
-      <a href="#s1956">1956 한국기도원</a><a href="#s1957">1957 국수 수위전</a><a href="#s1990">1990 명인전</a><a href="#s1995">1995~2001 송종일 · 김경중</a>
-      <a href="#s2000">2000 KBS 장기왕전</a><a href="#s2006">2006 김기영</a><a href="#s2010">2010~15 명절 특집</a><a href="#s2016">2016 마지막 방송</a>
-    </nav>
-
-    <div class="hs-cols">
-
-      <section class="hs-art lead" id="s2000">
-        <figure class="hs-fig" data-photo="janggi-park.jpg">
-          <img src="photos/janggi-park.jpg" alt="야외에서 장기를 두는 사람들" loading="lazy">
-          <figcaption>2007년 봄, 장기를 두는 사람들. 장기는 공원과 마을 어귀의 놀이였다.</figcaption>
-        </figure>
-        <div>
-          <p class="hs-kicker">2000 ~ 2001년 · KBS 1TV · 제1회 KBS 장기왕전</p>
-          <h2>장기, 텔레비전에 오르다</h2>
-          <p class="hs-deck">프로 기사 둘이 한 시간 동안 한 판 — 첫 장기왕은 김민수, 결승 상대 성우제</p>
-          <dl class="hs-facts"><dt>대국자</dt><dd>김민수 – 성우제</dd><dt>결과</dt><dd>김민수 우승 · 성우제 준우승</dd><dt>방송</dt><dd>KBS 1TV 60분 · 해설 김승래 · 진행 이성민 · 장웅 아나운서</dd><dt>주관</dt><dd>한국장기협회</dd></dl>
-          <p>공원 그늘에서 두던 장기가 2000년 안방 텔레비전에 올랐다. KBS 가 주최한 장기왕전은 프로 기사 두 사람이 한 판씩 두는 60분 방송으로, 김승래가 해설을 맡았다. 첫 대회(2000~2001)에서 김민수가 성우제를 꺾고 초대 장기왕이 됐다. 대회는 2006년 제6회까지 해마다 이어졌다.</p>
-        </div>
-      </section>
-
-      <section class="hs-art" id="s1956">
-        <p class="hs-kicker">1956년 10월 9일</p>
-        <h2>팔도 고수 여덟, 한국기도원을 세우다</h2>
-        <p class="hs-deck">임제민 · 이정석 · 안성흥 등 — 오늘 장기 협회의 뿌리</p>
-        <dl class="hs-facts"><dt>세운 이</dt><dd>임제민 · 이정석 · 안성흥 등 8명</dd><dt>그 뒤</dt><dd>1967 한국장기원 → 1973 한국장기협회 → 1994 대한장기협회 → 1999 한국민속장기협회와 통합</dd></dl>
-        <p>1956년 가을, 조선 팔도에서 이름난 장기 고수 여덟이 모여 「한국기도원」을 만들었다. 평양 출신 임제민과 이정석은 이때 五단으로 추대됐고, 두 사람은 뒤에 『장기전서』를 함께 썼다. 이 모임이 이름을 여러 번 바꾸어 오늘의 대한장기협회로 이어졌다.</p>
-      </section>
-
-      <section class="hs-art" id="s1957">
-        <p class="hs-kicker">1957년 · 서울신문</p>
-        <h2>첫 장기 기전 「국수 수위전」</h2>
-        <p class="hs-deck">안성흥 우승, 임제민 준우승 — 단 한 번 열리고 사라진 대회</p>
-        <dl class="hs-facts"><dt>대국자</dt><dd>안성흥 – 임제민</dd><dt>결과</dt><dd>안성흥 우승 · 임제민 준우승</dd><dt>주최</dt><dd>서울신문사</dd></dl>
-        <p>한국기도원이 생긴 이듬해, 서울신문이 한국 첫 장기 기전을 열었다. 이름은 「국수 수위전」. 안성흥이 우승, 임제민이 준우승이었다. 대회는 이 한 번으로 끝났지만, 장기도 신문 기전이 될 수 있다는 길을 처음 열었다.</p>
-      </section>
-
-      <section class="hs-art" id="s1990">
-        <p class="hs-kicker">1990년 · 일간스포츠</p>
-        <h2>명인전 생기다 — 첫 이름은 「장기왕좌전」</h2>
-        <p class="hs-deck">초대 명인 황문수, 준우승 남상은 · 이듬해 황문수가 성우제를 꺾고 2연패</p>
-        <dl class="hs-facts"><dt>1회</dt><dd>1990 황문수 우승 – 남상은 준우승</dd><dt>2회</dt><dd>1991 황문수 우승 – 성우제 준우승</dd><dt>그 뒤</dt><dd>황문수는 2003 · 2005년에도 우승 — 모두 네 번</dd></dl>
-        <p>1990년 일간스포츠가 「장기왕좌전」이라는 이름으로 새 기전을 만들었고, 뒤에 「명인전」으로 이름을 바꿨다. 첫 명인은 황문수. 이듬해 결승에서 성우제를 꺾어 두 해 내리 우승했고, 2003년과 2005년에 다시 정상에 서서 명인전에서 가장 많은 네 번 우승을 남겼다.</p>
-      </section>
-
-      <section class="hs-art" id="s1995">
-        <p class="hs-kicker">1995 ~ 2001년 · 명인전</p>
-        <h2>「마왕」 송종일과 「전투신」 김경중</h2>
-        <p class="hs-deck">1995년엔 송종일이, 1996년엔 김경중이 — 두 해 잇달아 결승에서 만나 명인 자리를 주고받다</p>
-        <dl class="hs-facts"><dt>1995</dt><dd>6회 송종일 우승 – 김경중 준우승</dd><dt>1996</dt><dd>7회 김경중 우승 – 송종일 준우승</dd><dt>1997</dt><dd>8회 김경중 우승 – 김권윤 준우승</dd><dt>2001</dt><dd>11회 김경중 우승 – 신대순 준우승</dd></dl>
-        <p>송종일은 1992 · 1994 · 1995년 세 번 명인에 올랐다. 1995년 결승 상대는 그 전해 1월 최연소로 프로가 된 김경중. 이듬해 같은 두 사람이 다시 결승에서 만났고, 이번엔 김경중이 이겼다. 아주 공격적인 기풍으로 「전투신」이라 불린 김경중은 2002년 최연소 · 최단기로 九단에 올랐다.</p>
-      </section>
-
-      <section class="hs-art" id="s2006">
-        <p class="hs-kicker">2005 ~ 2006년 · KBS 장기왕전 제6회</p>
-        <h2>정규 장기왕전의 마지막 주인공 김기영</h2>
-        <p class="hs-deck">결승에서 송종일을 꺾어 — 그 뒤 4년 동안 방송이 쉬었다</p>
-        <dl class="hs-facts"><dt>대국자</dt><dd>김기영 – 송종일</dd><dt>결과</dt><dd>김기영 우승 · 송종일 준우승</dd><dt>그 전</dt><dd>2회 이점섭 · 3회 김경중 · 4회 황문수 · 5회 김경중</dd></dl>
-        <p>해마다 이어지던 KBS 장기왕전은 제6회(2005~2006)에서 김기영이 송종일을 꺾은 것을 끝으로 쉬었다. 김경중은 3회(2002~2003)와 5회(2004~2005)를 가져가 정규 대회에서 두 번 우승한 유일한 기사가 됐다. 김기영은 2007년 제15회 명인전에서도 황문수를 꺾었다.</p>
-      </section>
-
-      <section class="hs-art" id="s2010">
-        <p class="hs-kicker">2010 ~ 2015년 · 설날 · 추석 특집</p>
-        <h2>명절 특집으로 돌아온 장기왕전</h2>
-        <p class="hs-deck">2010년엔 김동학이 두 특집을 모두 · 2013년 추석부터 2015년 추석까지 김철이 네 번</p>
-        <figure class="hs-fig small" data-photo="janggi-game.jpg">
-          <img src="photos/janggi-game.jpg" alt="돗자리 위 장기판과 말을 쥔 손" loading="lazy">
-          <figcaption>2011년, 돗자리 위의 한 판.</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>2010</dt><dd>설날 김동학 – 허금산 · 추석 김동학 – 양승태</dd><dt>2011</dt><dd>설날 김경중 – 김정수 · 추석 이남춘 – 하성호</dd><dt>2013 추석</dt><dd>김철 – 황문수</dd><dt>2014~15</dt><dd>2014 추석 김철 – 김동일 · 2015 설날 김철 – 이남춘 · 2015 추석 김철 – 김정수</dd></dl>
-        <p>4년을 쉰 장기왕전은 2010년부터 설과 추석에만 특집으로 돌아왔다. 첫해에는 김동학이 설날 · 추석 특집을 모두 이겼다. 2013년 추석부터 2015년 추석까지 열린 다섯 번의 특집 가운데 네 번(2014년 설날만 정국봉)을 김철이 가져갔다.</p>
-      </section>
-
-      <section class="hs-art" id="s2016">
-        <p class="hs-kicker">2016년 설날 · KBS 장기왕전 특집 제13회</p>
-        <h2>마지막 방송, 김경중이 김철을 꺾다</h2>
-        <p class="hs-deck">특집 세 번 연속 우승 중이던 김철을 막고 — 장기왕전은 이 방송을 끝으로 막을 내렸다</p>
-        <dl class="hs-facts"><dt>대국자</dt><dd>김경중 – 김철</dd><dt>결과</dt><dd>김경중 우승 · 김철 준우승</dd><dt>장기왕전</dt><dd>2000 ~ 2016년 · 정규 6회 + 명절 특집 13회</dd></dl>
-        <p>2016년 설날 특집 결승에서 김경중이 김철을 꺾었다. 김경중에게는 정규 대회 두 번(3 · 5회)과 특집 두 번(2011 · 2016 설날)을 합쳐 네 번째 장기왕이었다. 장기왕전은 이 방송이 마지막이었다. 두 사람은 지금 유튜브 채널로 장기를 가르친다 — 이 집 장기 영상 목록의 「장기 채널」에 있다.</p>
-      </section>
-
-    </div>
-
-    <section class="hs-src" id="sources">
-      <h3 class="sect">출처<span class="nakgwan" aria-hidden="true">據</span></h3>
-      <p class="sub">2026년 11월 28일 웹에서 확인한 사실을 짧게 새로 썼습니다. 점수 · 대국 장소처럼 출처에 없는 것은 쓰지 않았습니다. 바둑 장면은 <a href="history.html">「그 시절」 바둑 지면</a>에 있어요.</p>
-      <ul>
-        <li>한국어 위키백과 — <a href="https://ko.wikipedia.org/wiki/국수_수위전" target="_blank" rel="noopener">국수 수위전</a> · <a href="https://ko.wikipedia.org/wiki/명인전_(장기)" target="_blank" rel="noopener">명인전 (장기)</a> · <a href="https://ko.wikipedia.org/wiki/KBS_장기왕전" target="_blank" rel="noopener">KBS 장기왕전</a> · <a href="https://ko.wikipedia.org/wiki/대한장기협회" target="_blank" rel="noopener">대한장기협회</a> · <a href="https://ko.wikipedia.org/wiki/임제민" target="_blank" rel="noopener">임제민</a> · <a href="https://ko.wikipedia.org/wiki/김경중_(장기_기사)" target="_blank" rel="noopener">김경중 (장기 기사)</a></li>
-        <li>별명 「전투신」은 김경중 문서에서, 「마왕」(송종일)은 바둑 「그 시절」 지면의 장기 기사에서.</li>
-        <li>사진 — 위키미디어 공용. 사진마다 저작자 · 라이선스 · 원본 링크를 달았습니다(<code>history_photos.js</code>).</li>
-      </ul>
-    </section>
+    <header class="hs-mast">
+      <div class="hs-ear"><b>장기판 그림</b>상차림은 초(아래) · 한(위)</div>
+      <div><h1 id="hsTitle">將棋新報</h1><p>그 시절 — 장기 큰 장면 모음 · 바둑은 <a href="history.html">棋局新報</a></p></div>
+      <div class="hs-ear"><b>사진</b>모두 위키미디어 공용, 사진마다 작가 · 라이선스</div>
+    </header>
+    <div id="paper"><noscript><p>이 지면은 자바스크립트로 그립니다.</p></noscript></div>
   </article>
+
   <footer>장기왕 · 그 시절</footer>
 </div>
 <script src="history_photos.js"></script>
+<script src="history_janggi_data.js"></script>
+<script src="history_paper.js"></script>
 <script src="fx.js"></script>
-<script>
-(function () {
-  "use strict";
-  // 사진마다 저작자 · 라이선스 · 원본 링크(history_photos.js — 바둑 지면과 같은 자료)
-  const P = window.HISTORY_PHOTOS || {};
-  document.querySelectorAll("figure[data-photo]").forEach(f => {
-    const p = P[f.dataset.photo]; if (!p) return;
-    const s = document.createElement("small"), a = document.createElement("a");
-    a.href = p.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = "위키미디어 공용";
-    s.append("사진: " + p.artist + " · " + p.license + " · ", a);
-    f.querySelector("figcaption").appendChild(s);
-  });
-})();
-</script>
 </body>
 </html>

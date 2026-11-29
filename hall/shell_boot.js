@@ -21,3 +21,17 @@
     }
   } catch (e) {}
 })();
+/* 교재 글(.md)은 교재 뷰어 book.html 로(2026-11-28) — .md 를 그대로 열면 바깥 틀 iframe 안에서 내려받기로 처리돼 검은 화면만 남는다.
+   어느 쪽(기보 서고 · 장기 서고 등 다른 세션의 쪽 포함)의 교재 링크든 누르면 book.html?f=baduk/… 로 바꿔 연다. */
+(function () {
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var u; try { u = new URL(a.getAttribute("href"), location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || !/\.md$/i.test(u.pathname)) return;
+    var m = /\/((baduk|janggi)\/.+\.md)$/i.exec(decodeURIComponent(u.pathname)); if (!m) return;
+    e.preventDefault();
+    location.href = "book.html?f=" + encodeURIComponent(m[1]) + u.hash;
+  }, true);
+})();
+

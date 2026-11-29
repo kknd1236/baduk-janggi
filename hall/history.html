@@ -5,235 +5,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>그 시절</title>
-<meta name="description" content="그 시절 — 옛 신문 지면처럼 다시 짠 바둑 · 장기의 큰 장면들. 슈사쿠의 127수부터 1989 응씨배, 이세돌의 78수, 장기 명인전과 KBS 장기왕전까지">
+<meta name="description" content="그 시절 — 옛 신문 지면처럼 호마다 나눠 다시 짠 바둑의 큰 장면들. 도사쿠 · 슈사쿠의 어성기부터 신포석, 원폭 대국, 응씨배, 알파고, 신진서까지">
 <link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="history_paper.css">
 <script src="ambient.js"></script>
-<style>
-  /* 옛 신문 지면 — hall.css 토큰만 쓴다 */
-  .hs-paper { background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 18px 20px 22px; border-radius: 4px; }
-  .hs-mast { text-align: center; border-bottom: 4px double var(--ink); padding-bottom: 8px; margin-bottom: 4px; }
-  .hs-mast h1 { font-family: var(--brush); font-size: clamp(34px, 8vw, 56px); letter-spacing: .3em; margin: 0; line-height: 1.1; color: var(--ink); }
-  .hs-mast p { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
-  .hs-dateline { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-soft); border-bottom: 1px solid var(--ink); padding: 4px 0; margin-bottom: 14px; }
-  .hs-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-  .hs-index a { font-size: 12.5px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; }
-  .hs-index a:hover { border-color: var(--seal); color: var(--seal); }
-  .hs-cols { column-width: 300px; column-gap: 26px; column-rule: 1px solid var(--line); }
-  .hs-art { text-align: left; break-inside: avoid; margin: 0 0 22px; padding-bottom: 16px; border-bottom: 1px dashed var(--line); }
-  .hs-art.lead { column-span: all; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; border-bottom: 2px solid var(--ink); }
-  .hs-kicker { font-size: 12px; color: var(--seal); letter-spacing: .08em; margin: 0 0 2px; }
-  .hs-art h2 { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin: 0 0 4px; color: var(--ink); }
-  .hs-art.lead h2 { font-size: clamp(24px, 4vw, 32px); }
-  .hs-deck { font-size: 14px; font-weight: 700; margin: 0 0 8px; color: var(--ink); line-height: 1.5; }
-  .hs-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 10px; font-size: 13px; padding: 6px 8px; border-left: 3px solid var(--seal); background: rgba(184, 50, 42, .05); }
-  .hs-facts dt { color: var(--ink-soft); white-space: nowrap; }
-  .hs-facts dd { margin: 0; }
-  .hs-art p { font-size: 14.5px; line-height: 1.75; margin: 0 0 8px; text-align: justify; }
-  .hs-art p.byline { font-size: 12px; color: var(--ink-soft); text-align: left; margin-top: 6px; }
-  .hs-art p.byline a { color: inherit; }
-  .hs-fig { margin: 4px 0 10px; }
-  .hs-fig img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; background: #1b1814; border: 1px solid var(--line); filter: sepia(.18) contrast(1.02); }
-  .hs-fig.small img { max-height: 260px; }
-  .hs-fig figcaption { font-size: 12.5px; line-height: 1.5; margin-top: 4px; color: var(--ink); }
-  .hs-fig figcaption small { display: block; color: var(--ink-soft); font-size: 11.5px; }
-  .hs-fig figcaption small a { color: inherit; }
-  .hs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .hs-go { display: inline-block; margin-top: 4px; font-size: 13px; }
-  .hs-src { margin-top: 18px; font-size: 12.5px; }
-  .hs-src li { margin: 2px 0; }
-  @media (max-width: 760px) {
-    .hs-paper { padding: 14px 12px 16px; }
-    .hs-art.lead { grid-template-columns: 1fr; }
-  }
-</style>
 </head>
 <body>
 <div class="wrap room-page">
-  <nav class="pr-top"><a class="btn" href="index.html">← 대청</a><span class="sub">벽에 누렇게 바랜 신문이 붙어 있습니다. 바둑과 장기의 큰 장면만 골라 한 지면에 다시 짰어요.</span></nav>
+  <nav class="pr-top"><a class="btn" href="index.html">← 대청</a><span class="sub">벽에 누렇게 바랜 신문 뭉치가 걸려 있습니다. 호(號)를 골라 한 장씩 넘겨 보세요.</span></nav>
 
   <article class="hs-paper" aria-labelledby="hsTitle">
-    <header class="hs-mast"><h1 id="hsTitle">棋局新報</h1><p>그 시절 — 바둑 · 장기 큰 장면 모음</p></header>
-    <div class="hs-dateline"><span>1846 ~ 2017 · 장면 열 편</span><span>사진은 위키미디어 공용 · 기사는 사실을 바탕으로 이 방에서 새로 씀</span></div>
-
-    <nav class="hs-index" aria-label="장면 고르기">
-      <a href="#s1846">1846 슈사쿠</a><a href="#s1933">1933 신포석</a><a href="#s1938">1938 은퇴기</a><a href="#s1939">1939 가마쿠라</a>
-      <a href="#s1986">1986 조치훈</a><a href="#s1989">1989 응씨배</a><a href="#s1992">1989~92 이창호</a><a href="#s2016">2016 78수</a>
-      <a href="#s2017">2017 커제</a><a href="#sjanggi">장기 명인전 · 장기왕전</a>
-    </nav>
-
-    <div class="hs-cols">
-
-      <section class="hs-art lead" id="s1989">
-        <figure class="hs-fig" data-photo="ing1989-final.jpg">
-          <img src="photos/ing1989-final.jpg" alt="바둑판 위에 흑백 돌이 가득 놓인 끝판 모습" loading="lazy">
-          <figcaption>제1회 응씨배 결승 5국(1989. 9. 5.)의 마지막 판을 다시 놓아 본 모습. 2007년에 찍은 사진입니다.</figcaption>
-        </figure>
-        <div>
-          <p class="hs-kicker">1989년 9월 5일 · 제1회 응씨배 결승 5번기 제5국</p>
-          <h2>조훈현, 녜웨이핑 꺾고 「바둑 올림픽」 첫 왕좌</h2>
-          <p class="hs-deck">홀로 초청된 한국 기사가 1승 2패에서 두 판을 내리 이겨 3 대 2 역전 우승</p>
-          <dl class="hs-facts"><dt>대국자</dt><dd>조훈현 9단(한국) – 녜웨이핑 9단(중국)</dd><dt>결과</dt><dd>조훈현 3 : 2 승 · 제5국 불계승</dd><dt>대회</dt><dd>1988~1989 제1회 응창기배 세계바둑선수권(응씨배)</dd></dl>
-          <p>대만의 응창기가 만든 이 대회에 일본 기원 기사 아홉, 중국 기사 여섯이 나섰고 한국에서는 조훈현 한 사람만 초청됐다. 그는 첫 판에서 왕밍완(일본)을, 8강에서 고바야시 고이치를, 4강 3번기에서 린하이펑을 두 판 만에 꺾고 결승에 올랐다.</p>
-          <p>결승 5번기는 조훈현이 첫 판을 따냈으나 녜웨이핑이 둘째 · 셋째 판을 가져가 벼랑에 몰렸다. 넷째 판을 이겨 균형을 맞춘 조훈현은 9월 5일 마지막 판에서 녜웨이핑의 돌을 던지게 했다. 녜웨이핑은 4년 전 중일 슈퍼대항전에서 일본 정상급 기사들을 상대로 11연승을 거둔 기사였다.</p>
-          <figure class="hs-fig small" data-photo="cho-hunhyun.jpg">
-            <img src="photos/cho-hunhyun.jpg" alt="양복 차림의 조훈현이 야외 행사장에 서 있는 모습" loading="lazy">
-            <figcaption>2009년 10월 한 야외 행사에 나온 조훈현. 1962년 아홉 살 일곱 달에 입단했고, 1980년에는 국내 타이틀 아홉 개를 모두 가졌다.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="hs-art" id="s1846">
-        <p class="hs-kicker">1846년 9월 · 에도</p>
-        <h2>열일곱 살 슈사쿠, 127수로 판을 뒤집다</h2>
-        <p class="hs-deck">당대 최강 인세키 상대 흑 2집 승 — 「귀가 붉어진 한 수」</p>
-        <figure class="hs-fig" data-photo="shusaku.jpg">
-          <img src="photos/shusaku.jpg" alt="옛 일본 그림 속 혼인보 슈사쿠" loading="lazy">
-          <figcaption>혼인보 슈사쿠(1829~1862)를 그린 옛 그림.</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>대국자</dt><dd>흑 야스다 슈사쿠 4단 – 백 이노우에 겐난 인세키 8단</dd><dt>결과</dt><dd>흑 2집 승 · 325수 · 며칠에 걸쳐 둠</dd></dl>
-        <p>당대 최강으로 꼽히던 인세키와 맞선 이 판의 고비는 흑 127수였다. 판의 여러 쪽을 한꺼번에 돕는 이 수가 놓이자, 곁에서 보던 의사가 인세키의 귀가 붉어진 것을 보고 흑이 좋아졌음을 알아챘다는 이야기가 전한다.</p>
-        <a class="hs-go" href="library.html#shusaku1846">기보 서고에서 127수 보기 →</a>
-      </section>
-
-      <section class="hs-art" id="s1933">
-        <p class="hs-kicker">1933년 10월 ~ 1934년 1월 · 도쿄</p>
-        <h2>삼삼 · 화점 · 천원 — 열아홉 살 오청원, 명인에게 도전장</h2>
-        <p class="hs-deck">「신포석」 첫 세 수에 바둑계 떠들썩 · 판은 백 2집 승</p>
-        <figure class="hs-fig" data-photo="goseigen-kitani.jpg">
-          <img src="photos/goseigen-kitani.jpg" alt="오청원과 기타니 미노루가 바둑판을 사이에 두고 마주 앉은 모습" loading="lazy">
-          <figcaption>오청원(왼쪽)과 기타니 미노루의 대국. 두 사람이 함께 신포석을 퍼뜨렸다.</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>대국자</dt><dd>흑 오청원 5단 – 백 혼인보 슈사이 명인</dd><dt>결과</dt><dd>백 2집 승 · 252수</dd></dl>
-        <p>흑 1은 오른쪽 위 삼삼, 3은 왼쪽 아래 화점, 5는 한가운데 천원. 귀를 소목으로 차근차근 굳히던 옛 순서를 버리고 처음부터 중앙을 본 수들이었다. 열네 살에 중국에서 건너온 오청원은 기타니 미노루와 함께 이 생각을 「신포석」으로 퍼뜨렸다. 판은 명인이 2집을 이겼지만 첫 세 수는 오래 이야기됐다.</p>
-        <a class="hs-go" href="library.html#goseigen1933">기보 서고에서 첫 세 수 보기 →</a>
-      </section>
-
-      <section class="hs-art" id="s1938">
-        <p class="hs-kicker">1938년 6월 26일 ~ 12월 4일</p>
-        <h2>마지막 세습 명인, 은퇴 대국에서 지다</h2>
-        <p class="hs-deck">기타니 7단 흑 5집 승 · 다섯 달 넘게 열닷새 동안 둔 한 판</p>
-        <figure class="hs-fig" data-photo="shusai.jpg">
-          <img src="photos/shusai.jpg" alt="혼인보 슈사이 명인의 사진" loading="lazy">
-          <figcaption>혼인보 슈사이 명인(1874~1940).</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>대국자</dt><dd>흑 기타니 미노루 7단 – 백 혼인보 슈사이 명인</dd><dt>결과</dt><dd>흑 5집 승 · 237수</dd></dl>
-        <p>세 곳을 옮겨 다니며 둔 이 판에서 처음으로 「봉수」가 쓰였다. 쉬는 날이 되면 둘 차례인 사람이 다음 수를 종이에 적어 봉투에 봉해 두는 방식이다. 11월 28일 기타니가 봉한 흑 121수는 상대가 받을 수밖에 없는 자리여서 명인이 크게 언짢아했다고 전한다. 관전기를 쓴 가와바타 야스나리는 이 판을 뒤에 소설 『명인』으로 옮겼다. 명인은 이 판을 끝으로 물러났다.</p>
-        <a class="hs-go" href="library.html#inkoe1938">기보 서고에서 봉수 121수 보기 →</a>
-      </section>
-
-      <section class="hs-art" id="s1939">
-        <p class="hs-kicker">1939 ~ 1940년 · 가마쿠라</p>
-        <h2>가마쿠라 10번기, 오청원 6 대 4</h2>
-        <p class="hs-deck">신포석 짝꿍의 맞대결 · 기타니, 치수를 한 단계 낮춰 두어야 했다</p>
-        <figure class="hs-fig" data-photo="kamakura-jubango.png">
-          <img src="photos/kamakura-jubango.png" alt="가마쿠라 10번기 마지막 판에서 마주 앉은 오청원과 기타니" loading="lazy">
-          <figcaption>가마쿠라 10번기의 열 번째 판. 왼쪽이 오청원, 오른쪽이 기타니 미노루.</figcaption>
-        </figure>
-        <p>10번기는 한쪽이 넉 점을 앞서면 진 쪽이 치수를 낮춰 두는 승부다. 오청원은 여섯 판째에 이미 5 대 1로 앞서 기타니를 한 단계 아래로 밀어냈고, 결과는 6 대 4였다. 이후 1950년대까지 이어지는 「오청원의 10번기 시대」가 여기서 시작됐다.</p>
-      </section>
-
-      <section class="hs-art" id="s1986">
-        <p class="hs-kicker">1986년 1월 · 도쿄</p>
-        <h2>다리 부러진 조치훈, 그래도 기성전 판 앞에</h2>
-        <p class="hs-deck">교통사고로 다리가 부러진 채 도전기 출전 · 2연승 뒤 3연패로 8년 만의 무관</p>
-        <figure class="hs-fig" data-photo="cho-chikun.jpg">
-          <img src="photos/cho-chikun.jpg" alt="세계 바둑 축제에 나온 조치훈" loading="lazy">
-          <figcaption>2019년 세계 바둑 축제에 나온 조치훈. 여섯 살이던 1962년 일본으로 건너갔다.</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>대국자</dt><dd>조치훈 기성 – 도전자 고바야시 고이치</dd><dt>결과</dt><dd>고바야시 4 : 2 승</dd></dl>
-        <p>1월 6일 점심 무렵, 넘어진 오토바이를 일으켜 주던 조치훈을 지나던 차가 덮쳤다. 오른쪽 허벅지가 부러져 다음 날 수술을 받았고 낫는 데 석 달이 걸린다는 진단이 나왔다. 머리와 손은 다치지 않았으니 둘 수 있다며 그는 기성전 7번기 첫 판에 나섰고 2집 반 차로 졌다. 이어 두 판을 따냈지만 고바야시가 내리 세 판을 이겨, 스물아홉 살 조치훈은 8년 만에 타이틀 하나 없는 몸이 됐다. 그해 끝에 그는 고세이를 따내 다시 일어섰다.</p>
-      </section>
-
-      <section class="hs-art" id="s1992">
-        <p class="hs-kicker">1989 ~ 1992년 · 서울</p>
-        <h2>한 지붕 사제 대결, 제자가 이기다</h2>
-        <p class="hs-deck">최고위전에서 스승 첫 격파 · 3년 뒤 배왕 16연패를 끊고 동양증권배로 세계 정상</p>
-        <figure class="hs-fig" data-photo="lee-changho.jpg">
-          <img src="photos/lee-changho.jpg" alt="이창호가 바둑판 앞에서 대국하는 모습" loading="lazy">
-          <figcaption>러시아 출신 기사 알렉산드르 디네르슈타인과 두는 이창호.</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>사람</dt><dd>이창호 — 1975년 전주 출생 · 1986년 열한 살에 입단</dd><dt>장면</dt><dd>1989 제29기 최고위전 · 1992 배왕전 · 1992 동양증권배</dd></dl>
-        <p>1984년부터 조훈현의 집에 살며 배운 이창호는 1989년 최고위전에서 처음으로 스승을 꺾고 타이틀을 땄다. 1992년에는 조훈현이 1977년부터 열여섯 해 내리 지켜 온 배왕 타이틀을 가져왔고, 같은 해 동양증권배에서 우승해 첫 세계 타이틀을 얻었다(동양증권배는 1993 · 1996 · 1998년에도 우승). 두 사람의 타이틀 결승 맞대결은 2011년까지 이창호가 47 대 19로 앞섰다.</p>
-      </section>
-
-      <section class="hs-art" id="s2016">
-        <p class="hs-kicker">2016년 3월 13일 · 서울 포시즌스 호텔</p>
-        <h2>백 78수 끼움 — 사람이 알파고를 이긴 단 한 판</h2>
-        <p class="hs-deck">세 판을 내리 진 이세돌, 제4국 180수 만에 불계승</p>
-        <figure class="hs-fig" data-photo="lee-sedol-2016.jpg">
-          <img src="photos/lee-sedol-2016.jpg" alt="2016년의 이세돌" loading="lazy">
-          <figcaption>2016년 5월 행사에 나온 이세돌.</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>대국자</dt><dd>흑 알파고 – 백 이세돌 9단</dd><dt>결과</dt><dd>백 불계승 · 180수 · 중국 규칙, 덤 7집 반</dd><dt>시리즈</dt><dd>구글 딥마인드 챌린지 매치 — 알파고 4 : 1</dd></dl>
-        <p>가운데 흑 세력 한복판으로 백 78수가 파고들었다. 「신의 한 수」로 불리는 이 끼움 뒤로 알파고는 79수 뒤로 흔들리기 시작했고, 180수에서 돌을 던졌다. 다섯 판 가운데 사람이 거둔 유일한 승리였다. 이세돌은 2019년 현역에서 물러났고, 그해 12월 국산 AI 「한돌」과 은퇴 대국을 두었다.</p>
-        <a class="hs-go" href="library.html#leesedol2016">기보 서고에서 78수 보기 →</a>
-      </section>
-
-      <section class="hs-art" id="s2017">
-        <p class="hs-kicker">2017년 5월 23 · 25 · 27일 · 중국 우전</p>
-        <h2>세계 1위 커제, 알파고에 세 판 모두 내줘</h2>
-        <p class="hs-deck">첫 판 반집 차 · 대국 뒤 중국기원, 알파고에 프로 9단</p>
-        <figure class="hs-fig small" data-photo="ke-jie.png">
-          <img src="photos/ke-jie.png" alt="커제의 얼굴 사진" loading="lazy">
-          <figcaption>2019년의 커제(중국신문망 영상에서).</figcaption>
-        </figure>
-        <dl class="hs-facts"><dt>대국자</dt><dd>커제 9단 – 알파고(마스터 판)</dd><dt>결과</dt><dd>알파고 3 : 0 · 1국 백 반집 승(289수) · 2국 흑 불계승(155수)</dd><dt>행사</dt><dd>바둑의 미래 정상회의(Future of Go Summit)</dd></dl>
-        <p>구글과 중국기원이 저장성 우전에서 연 행사. 이세돌과의 대국 뒤 더 강해진 「알파고 마스터」가 나왔다. 커제는 첫 판을 반집 차로 아깝게 졌고 둘째 판과 셋째 판도 내줬다. 대국이 끝난 뒤 중국기원은 알파고에 프로 9단을 주었다. 이후 바둑 공부는 AI 와 함께하는 시대로 넘어간다.</p>
-      </section>
-
-      <section class="hs-art" id="sjanggi">
-        <p class="hs-kicker">1957 · 1990 · 2000 ~ 2016년</p>
-        <h2>장기, 신문 기전에서 텔레비전까지</h2>
-        <p class="hs-deck">첫 기전 「국수 수위전」 → 일간스포츠 명인전 → KBS 1TV 장기왕전</p>
-        <div class="hs-two">
-          <figure class="hs-fig small" data-photo="janggi-park.jpg">
-            <img src="photos/janggi-park.jpg" alt="야외에서 장기를 두는 사람들" loading="lazy">
-            <figcaption>2007년 봄, 장기를 두는 사람들.</figcaption>
-          </figure>
-          <figure class="hs-fig small" data-photo="janggi-game.jpg">
-            <img src="photos/janggi-game.jpg" alt="돗자리 위 장기판과 말을 쥔 손" loading="lazy">
-            <figcaption>2011년, 돗자리 위의 한 판.</figcaption>
-          </figure>
-        </div>
-        <dl class="hs-facts"><dt>1957</dt><dd>서울신문 「국수 수위전」 — 한국 첫 장기 기전. 안성흥 우승, 임제민 준우승. 한 번만 열림</dd>
-          <dt>1990</dt><dd>일간스포츠 명인전(처음 이름 장기왕좌전) — 초대 우승 황문수</dd>
-          <dt>2000</dt><dd>KBS 장기왕전 — KBS 1TV 60분 방송, 해설 김승래. 1회 김민수가 성우제를 꺾음</dd>
-          <dt>2016</dt><dd>설날 특집 장기왕전 — 김경중이 김철을 꺾음, 마지막 방송</dd></dl>
-        <p>1956년 임제민 · 이정석 · 안성흥 등 「팔도 고수」 여덟이 한국기도원을 세웠고(오늘 대한장기협회의 뿌리), 이듬해 서울신문이 첫 기전을 열었다. 안성흥이 우승, 임제민이 준우승이었다. 명인전은 황문수가 네 번, 「마왕」 송종일과 「전투신」 김경중이 세 번씩, 신대순이 두 번 정상에 섰다.</p>
-        <p>2000년에는 장기가 텔레비전에 올랐다. 프로 기사 두 사람이 KBS 1TV 에서 한 판씩 두는 장기왕전은 여섯 회까지 정규로 열렸고, 김경중이 3회(2002~03)와 5회(2004~05)를, 「무등산코끼리」 김기영이 마지막 6회를 가져갔다. 2010년부터는 설 · 추석 특집으로 이어졌다. 연변장기협회 8단 출신 김동학이 2010년 두 특집을 모두 이겼고, 2016년 설날 특집에서 김경중이 우승한 것이 마지막 방송이다.</p>
-      </section>
-
-    </div>
-
-    <section class="hs-src" id="sources">
-      <h3 class="sect">출처<span class="nakgwan" aria-hidden="true">據</span></h3>
-      <p class="sub">2026년 11월 27 ~ 28일 웹에서 확인한 사실을 짧게 새로 썼습니다. 신문 기사를 옮겨 적지 않았습니다. 확인되지 않은 장면(1945 한성기원 등)은 사진이 없어 뺐습니다.</p>
-      <ul>
-        <li>영문 위키백과 — <a href="https://en.wikipedia.org/wiki/Cho_Hun-hyun" target="_blank" rel="noopener">Cho Hun-hyun</a> · <a href="https://en.wikipedia.org/wiki/Ing_Cup" target="_blank" rel="noopener">Ing Cup</a> · <a href="https://en.wikipedia.org/wiki/Cho_Chikun" target="_blank" rel="noopener">Cho Chikun</a> · <a href="https://en.wikipedia.org/wiki/Lee_Chang-ho" target="_blank" rel="noopener">Lee Chang-ho</a> · <a href="https://en.wikipedia.org/wiki/Future_of_Go_Summit" target="_blank" rel="noopener">Future of Go Summit</a> · <a href="https://en.wikipedia.org/wiki/Go_Seigen" target="_blank" rel="noopener">Go Seigen</a> · <a href="https://en.wikipedia.org/wiki/Minoru_Kitani" target="_blank" rel="noopener">Minoru Kitani</a> · <a href="https://en.wikipedia.org/wiki/Lee_Sedol" target="_blank" rel="noopener">Lee Sedol</a> · <a href="https://en.wikipedia.org/wiki/Nie_Weiping" target="_blank" rel="noopener">Nie Weiping</a></li>
-        <li>한국어 위키백과 — <a href="https://ko.wikipedia.org/wiki/국수_수위전" target="_blank" rel="noopener">국수 수위전</a> · <a href="https://ko.wikipedia.org/wiki/명인전_(장기)" target="_blank" rel="noopener">명인전 (장기)</a> · <a href="https://ko.wikipedia.org/wiki/KBS_장기왕전" target="_blank" rel="noopener">KBS 장기왕전</a> · <a href="https://ko.wikipedia.org/wiki/대한장기협회" target="_blank" rel="noopener">대한장기협회</a> · <a href="https://ko.wikipedia.org/wiki/임제민" target="_blank" rel="noopener">임제민</a> · <a href="https://ko.wikipedia.org/wiki/김경중_(장기_기사)" target="_blank" rel="noopener">김경중</a> · <a href="https://ko.wikipedia.org/wiki/김동학_(장기_기사)" target="_blank" rel="noopener">김동학</a> · <a href="https://ko.wikipedia.org/wiki/김기영_(장기_기사)" target="_blank" rel="noopener">김기영</a></li>
-        <li>기보 — Andries Brouwer 공개 기보 모음(<a href="https://homepages.cwi.nl/~aeb/go/games/" target="_blank" rel="noopener">homepages.cwi.nl/~aeb/go/games</a>), 이 집의 <a href="library.html">기보 서고</a>에 있음</li>
-        <li>사진 — 모두 위키미디어 공용. 사진마다 아래에 저작자 · 라이선스 · 원본 링크를 달았습니다(<code>tools/fetch_history_photos.py</code> 가 공용 API 에서 읽어 적음).</li>
-      </ul>
-    </section>
+    <header class="hs-mast">
+      <div class="hs-ear"><b>바둑 판 그림</b>기보 서고의 수순을 그대로 다시 놓아 그렸습니다</div>
+      <div><h1 id="hsTitle">棋局新報</h1><p>그 시절 — 바둑 큰 장면 모음 · 장기는 <a href="janggi_history.html">將棋新報</a></p></div>
+      <div class="hs-ear"><b>사진</b>모두 위키미디어 공용, 사진마다 작가 · 라이선스</div>
+    </header>
+    <div id="paper"><noscript><p>이 지면은 자바스크립트로 그립니다.</p></noscript></div>
   </article>
 
   <footer>대청에 이어진 방 · 그 시절 · 2026-11-28</footer>
 </div>
+<script src="library_data.js"></script>
 <script src="history_photos.js"></script>
+<script src="history_baduk_data.js"></script>
+<script src="history_paper.js"></script>
 <script src="fx.js"></script>
-<script>
-(function () {
-  "use strict";
-  // 사진마다 저작자 · 라이선스 · 원본 링크를 공용 API 에서 읽어 둔 그대로 붙인다
-  const P = window.HISTORY_PHOTOS || {};
-  document.querySelectorAll("figure[data-photo]").forEach(f => {
-    const p = P[f.dataset.photo]; if (!p) return;
-    const s = document.createElement("small"), a = document.createElement("a");
-    a.href = p.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = "위키미디어 공용";
-    s.append("사진: " + p.artist + " · " + p.license + " · ", a);
-    f.querySelector("figcaption").appendChild(s);
-  });
-})();
-</script>
 </body>
 </html>

@@ -146,7 +146,15 @@ if (require.main === module) {
   const si = args.indexOf("--src");
   const src = si >= 0 ? path.resolve(args[si + 1]) : path.join(__dirname, "yose_src.js");
   const OUT = path.join(__dirname, "../../hall/yose_data.js");
-  const problems = require(src), out = [];
+  /* 뺀 문제(2026-11-28 KataGo 재검증): 정해진 집(,)이 실제로는 정해지지 않아 한쪽 무리가 잡히는 모양 — 끝내기 문제가 아니다.
+     KataGo 가 정해진 집을 메운 판 · 빈 판 두 가지로 모두 그렇게 봄. id 는 비워 두고(다시 쓰지 않음) 빌드에서만 뺀다. */
+  const DROP = {
+    yb3: "아래 백 무리(2선 다섯 점, 끊긴 곳 있음)를 흑이 먼저 두면 잡음 — KataGo 흑 먼저 +36(우리 +13)",
+    yb12: "오른쪽 흑 무리를 백이 먼저 두면 잡음 — KataGo 백 먼저 −26(우리 −6)",
+    // 2026-11-29 KataGo 재검증(yc1~yd70, visits 64): 값이 4집 넘게 어긋나거나 다른 수가 3집 넘게 나은 31문제
+    ...require("./check_results/yose_drop.json"),
+  };
+  const problems = require(src).filter(p => { if (DROP[p.id]) { console.log(p.id, "뺌:", DROP[p.id]); return false; } return true; }), out = [];
   let bad = 0;
   for (const p of problems) {
     const t0 = Date.now();

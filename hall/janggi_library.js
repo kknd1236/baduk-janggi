@@ -21,7 +21,13 @@
 
   window.JanggiLibrary = {
     mount(box) {
-      const ALL = window.JANGGI_LIBRARY || [];
+      // 시범 · 예시 판 + 대국실에서 둔 「내 대국」(localStorage "bj.janggi.mine", 엔진 해설을 붙였으면 그래프 · 승부처도)
+      let mine = []; try { mine = JSON.parse(localStorage.getItem("bj.janggi.mine") || "[]") || []; } catch (e) { mine = []; }
+      const ALL = mine.filter(m => m && m.moves && m.moves.length && m.sets).map(m => ({
+        id: m.id, kind: "mine", title: m.title || "내 대국", players: m.title || "", result: m.result || "", sets: m.sets, moves: m.moves,
+        where: `내 대국 — ${m.d || ""} 대국실에서 둔 판(이 브라우저에만 저장)`, about: m.wr ? `${m.d || ""}에 둔 내 판. ${m.engine || "엔진"} 해설이 붙어 있어요 — 그래프의 붉은 점이 승부처예요.` : `${m.d || ""}에 둔 내 판. 대국실 「엔진 해설」을 누르면 형세 그래프와 승부처가 붙어요.`,
+        notes: m.notes || {}, wr: m.wr || null, best: m.best || []
+      })).concat(window.JANGGI_LIBRARY || []);
       if (!ALL.length) { box.appendChild(h("p", "msg no", "기보 자료(janggi_library_data.js)가 없습니다.")); return; }
       const shelf = h("div", "lb-shelf"); shelf.setAttribute("role", "tablist"); shelf.setAttribute("aria-label", "기보 고르기");
       const view = h("div", "lb-view"), boardBox = h("div", "lb-board jboard"), side = h("div", "lb-side");
@@ -152,16 +158,16 @@
         stop(); game = ALL.find(g => g.id === id) || ALL[0]; frames = replay(game);
         range.max = frames.length - 1;
         shelf.querySelectorAll(".lb-book").forEach(b => { const on = b.dataset.id === game.id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-        head.innerHTML = ""; const y = h("div", "year", game.kind === "fsf" ? "시범" : "예시"), t = h("h4", null, game.title), s = h("p", "sub", game.players);
+        head.innerHTML = ""; const y = h("div", "year", ({ fsf: "시범", mine: "내 판" })[game.kind] || "예시"), t = h("h4", null, game.title), s = h("p", "sub", game.players);
         head.append(y, t, s);
         meta.innerHTML = "";
-        [["결과", game.result], ["상차림", `초 ${game.sets.cho} · 한 ${game.sets.han}`], ["둔 곳", game.where], ["해설", "승부처는 Fairy-Stockfish 형세가 크게 움직인 수를 골라 이 방에서 붙인 글"]].forEach(([a, b]) => { meta.append(h("dt", null, a), h("dd", null, b)); });
+        [["결과", game.result], ["상차림", `초 ${game.sets.cho} · 한 ${game.sets.han}`], ["둔 곳", game.where], ["해설", game.kind === "mine" ? (game.wr ? "형세가 크게 움직인 수를 엔진이 골라 붙인 글" : "아직 없음 — 대국실 「엔진 해설」") : "승부처는 Fairy-Stockfish 형세가 크게 움직인 수를 골라 이 방에서 붙인 글"]].forEach(([a, b]) => { meta.append(h("dt", null, a), h("dd", null, b)); });
         drawGraph(); show(0);
         try { history.replaceState(null, "", "#" + game.id); } catch (e) {}
       }
       ALL.forEach(g => {
         const b = h("button", "lb-book"); b.type = "button"; b.dataset.id = g.id; b.setAttribute("role", "tab");
-        b.innerHTML = `<span class="y">${g.kind === "fsf" ? "시범" : "예시"}</span><b>${g.title}</b><small>${g.result}</small>`;
+        b.innerHTML = `<span class="y">${({ fsf: "시범", mine: "내 판" })[g.kind] || "예시"}</span><b>${g.title}</b><small>${g.result}</small>`;
         b.addEventListener("click", () => open(g.id));
         shelf.appendChild(b);
       });

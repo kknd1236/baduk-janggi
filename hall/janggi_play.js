@@ -1,7 +1,10 @@
 /* 장기 대국실 — 사람끼리, 또는 AI(브라우저 안 알파베타 네 단계 · Fairy-Stockfish 다리가 켜져 있으면 그것도).
    규칙 · 판정 · AI 는 janggi_ai.js(말 움직임은 janggi_moves.js), 판 그림은 janggi_board.js.
    상차림 고르기 · 빅장(점수 / 비김 / 금지) · 점수(초 72, 한 72 + 덤 1.5 = 73.5) · 무르기 · 기보(보기 · 저장 · 복사) · 수 추천 · 두던 판 이어 두기.
-   초읽기(한 수 N초, 넘기면 기회 하나씩 써서 다 쓰면 시간패) · 되풀이 금지(같은 판이 세 번째로 나오는 수는 못 둠). */
+   초읽기(한 수 N초, 넘기면 기회 하나씩 써서 다 쓰면 시간패) · 되풀이 금지(같은 판이 세 번째로 나오는 수는 못 둠).
+   2026-11-28 바둑 대국실과 같이: 대국 시작 · 끝 멘트와 목소리 고르기(localStorage "bj.voice" = { name, rate }, 바둑과 함께 씀),
+   판 모양 · 말 모양(「bj.boardStyle」.janggi = { board, pieces }), 형세판단(Fairy-Stockfish 또는 할아버지 AI), 나가기(두던 판은 늘 저장 · 다음에 이어 둠),
+   내 대국(「bj.janggi.mine」, 끝난 판을 모아 두고 엔진 해설을 붙여 기보 서고에서 봄), 엔진 설정 창(Fairy-Stockfish 안내). */
 (function () {
   "use strict";
   const AI = window.JanggiAI, NS = "http://www.w3.org/2000/svg";
@@ -16,7 +19,8 @@
   const j = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   const PNAME = (t, side) => ({ R: "차", C: "포", H: "마", E: "상", A: "사", K: "궁", P: side === "han" ? "병" : "졸" })[t];
   const SETS = Object.keys(AI.SETUPS);
-  const DEF = { opp: "ai", level: 1, me: "cho", mySet: "마상마상", oppSet: "random", bik: "score", sound: true, byo: 0 };
+  // opp: "ai"(나 대 AI) · "human"(사람끼리) · "aivai"(AI 대 AI — 초 choLv · 한 hanLv, 수 사이 speed ms)
+  const DEF = { opp: "ai", level: 1, me: "cho", mySet: "마상마상", oppSet: "random", bik: "score", sound: true, byo: 0, choLv: 1, hanLv: 3, speed: 1000 };
   const BYO_N = 3; // 초읽기 기회
   let S = Object.assign({}, DEF, store.get("bj.janggi.settings", {}));
   let G = null;           // { hist: [{ st, m, note, cap, check }], me, opp, level, sets, end, gameId, engine }
@@ -57,6 +61,17 @@
     });
   }
 
+  // ── 바둑과 함께 쓰는 설정: 목소리(bj.voice) · 판 모양(bj.boardStyle 의 janggi 칸)
+  const jget = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) || d; } catch (e) { return d; } };
+  const STYLE_DEF = { board: "light", pieces: "octagon" };
+  const getStyle = () => Object.assign({}, STYLE_DEF, (jget("bj.boardStyle", {}).janggi) || {});
+  function setStyle(st) { const all = jget("bj.boardStyle", {}); all.janggi = st; store.set("bj.boardStyle", all); if (board) { board.setStyle(st); if (G) render(); } }
+  const getVoice = () => Object.assign({ name: "", rate: 1 }, jget("bj.voice", {}));
+  // 목소리 이름으로 여자 · 남자를 짐작(브라우저가 알려 주지 않아서) — 모르면 표시 안 함
+  const FEMALE = /heami|sunhi|sun-hi|yuna|sora|jimin|seoyeon|seo-yeon|female|여성|google 한국의|nara|hyeryun/i, MALE = /injoon|in-joon|hyunsu|bongjin|gookmin|minsu|jungsoo|male|남성/i;
+  const koVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); } catch (e) { return []; } };
+  const voiceLabel = v => v.name.replace(/^Microsoft\s+|\s+Online.*$|\s*-\s*Korean.*$/g, "") + (MALE.test(v.name) ? " (남)" : FEMALE.test(v.name) ? " (여)" : "");
+
   // ── 소리: 나무판에 말 놓는 「딱」, 장군 · 멍군 목소리
   let audio;
   function tock(cap) {
@@ -75,7 +90,11 @@
   }
   function speak(text) {
     if (!S.sound || !window.speechSynthesis) return;
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    try {
+      const u = new SpeechSynthesisUtterance(text), V = getVoice(), v = V.name && koVoices().find(x => x.name === V.name);
+      u.lang = v ? v.lang : "ko-KR"; if (v) u.voice = v; u.rate = +V.rate || 1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) {}
   }
 
   // ── 판 상태
@@ -83,22 +102,30 @@
   const keys = () => G.hist.map(x => AI.key(x.st));
   const allowed = () => AI.allowedMoves(cur().st, G.bik, keys());
   const shown = () => G.hist[view === null ? G.hist.length - 1 : view];
-  const isAiTurn = () => G && G.opp === "ai" && !G.end && cur().st.side !== G.me;
+  const AVA = () => G && G.opp === "aivai";
+  const isAiTurn = () => G && !G.end && (G.opp === "aivai" || (G.opp === "ai" && cur().st.side !== G.me));
+  const aiLevel = side => (AVA() ? G.levels[side] : G.level);
+  const sideName = s => `${SIDE[s]} ${levelName(G.levels[s])}`;
   const flip = () => G && G.opp === "ai" && G.me === "han";
   const dx = i => (flip() ? 8 - (i % 9) : i % 9), dy = i => (flip() ? 9 - ((i / 9) | 0) : (i / 9) | 0);
   function say(t, cls) { ui.msg.innerHTML = t; ui.msg.className = "msg jp-msg" + (cls ? " " + cls : ""); }
-  function save() { if (!G) return; store.set("bj.janggi.game", { sets: G.sets, opp: G.opp, me: G.me, level: G.level, bik: G.bik, byo: G.byo, left: G.clock && G.clock.left, moves: G.hist.slice(1).map(x => x.m), end: G.end }); }
+  function save() { if (!G) return; store.set("bj.janggi.game", { sets: G.sets, opp: G.opp, me: G.me, level: G.level, levels: G.levels, speed: G.speed, bik: G.bik, byo: G.byo, left: G.clock && G.clock.left, moves: G.hist.slice(1).map(x => x.m), end: G.end, mineId: G.mineId }); }
 
   function newGame() {
     const rnd = () => SETS[(Math.random() * 4) | 0];
     const oppSet = S.oppSet === "random" ? rnd() : S.oppSet;
     const me = S.opp === "ai" ? S.me : "cho";
     const sets = me === "cho" ? { cho: S.mySet, han: oppSet } : { cho: oppSet, han: S.mySet };
-    start({ sets, opp: S.opp, me, level: S.level, bik: S.bik, byo: S.byo, moves: [] });
-    say(`${SIDE.cho} ${sets.cho} · ${SIDE.han} ${sets.han}. 초가 먼저 둡니다.` + (G.opp === "ai" ? ` 상대: ${levelName(G.level)}.` : ""));
+    const ava = S.opp === "aivai", eff = l => (FSF_LEVELS[l] && fsf.state !== "ready" ? 4 : l);
+    start({ sets, opp: S.opp, me, level: S.level, levels: ava ? { cho: eff(S.choLv), han: eff(S.hanLv) } : null, speed: S.speed, bik: S.bik, byo: ava ? 0 : S.byo, moves: [] });
+    say(`${SIDE.cho} ${sets.cho} · ${SIDE.han} ${sets.han}. 초가 먼저 둡니다.` + (G.opp === "ai" ? ` 상대: ${levelName(G.level)}.` : ava ? ` ${sideName("cho")} 대 ${sideName("han")} — 지켜보세요.` : ""));
+    speak(G.opp === "ai" ? `대국을 시작합니다. ${G.me === "cho" ? "초를 잡으셨으니 먼저 두세요" : "한을 잡으셨어요. 할아버지가 먼저 둡니다"}. 잘 부탁합니다.`
+      : ava ? `대국을 시작합니다. 초 ${levelName(G.levels.cho)}, 한 ${levelName(G.levels.han)}. 초가 먼저 둡니다.` : "대국을 시작합니다. 초가 먼저 둡니다.");
   }
   function start(o) {
     G = { sets: o.sets, opp: o.opp, me: o.me, level: o.level, bik: o.bik || "score", byo: o.byo || 0, end: null, gameId: ++gameSeq };
+    if (o.mineId) G.mineId = o.mineId; // 나갔다 와도 「내 대국」의 같은 칸에 이어 저장
+    if (o.opp === "aivai") { G.levels = Object.assign({ cho: 1, han: 3 }, o.levels || {}); G.speed = +o.speed || 1000; G.paused = false; G.byo = 0; }
     G.clock = { left: Object.assign({ cho: BYO_N, han: BYO_N }, o.left || {}), t0: 0, n: -1 };
     G.hist = [{ st: AI.newState(o.sets.cho, o.sets.han), m: null, note: "", cap: null }];
     for (const m of o.moves || []) { if (!push(m, true)) break; }
@@ -135,6 +162,7 @@
     const e = G.end, w = e.winner;
     const res = w ? `${SIDE[w]} 승 — ${e.why}` : `비김 — ${e.why}`;
     let extra = "";
+    if (AVA()) extra = w ? ` ${j(levelName(G.levels[w]), "이", "가")} 이겼어요. 「엔진 해설」로 승부처를 볼 수 있어요.` : " 「엔진 해설」로 승부처를 볼 수 있어요.";
     if (G.opp === "ai") {
       const won = w === G.me, lost = w && w !== G.me;
       extra = won ? " 이겼어요! 🎉" : lost ? " 졌어요. 「무르기」로 돌아가 다른 수를 둬 보세요." : "";
@@ -145,7 +173,9 @@
     }
     const p = AI.points(cur().st.B);
     say(`<b>${res}</b>.${extra} 점수 초 ${p.cho} · 한 ${p.han}`, w && G.opp === "ai" && w !== G.me ? "no" : "ok");
-    speak(w ? SIDE[w] + " 승" : "비김");
+    const why = e.why.replace(/\s*—\s*/g, ", ");
+    speak((w ? `${SIDE[w]} 승. ${why}입니다.` : `비겼습니다. ${why}.`) + (AVA() ? (w ? ` ${levelName(G.levels[w])} 승리입니다.` : "") : G.opp === "ai" ? (w === G.me ? " 잘 두셨습니다." : w ? " 수고하셨습니다. 복기해 볼까요?" : " 수고하셨습니다.") : " 수고하셨습니다."));
+    saveMine();
   }
 
   function act(m) {
@@ -154,17 +184,20 @@
     sel = -1; save(); render();
     if (isAiTurn()) aiMove();
   }
+  // AI 대 AI: 수마다 그 편 단계로 묻고, 두고 나면 곧바로 다음 편을 부른다(수 사이는 G.speed 만큼 — 생각한 시간 포함). 멈춤이면 부르지 않음
   function aiMove() {
-    if (!isAiTurn() || busy) return;
+    if (!isAiTurn() || busy || (AVA() && G.paused)) return;
     busy = true; render();
     const id = G.gameId, n = G.hist.length, t0 = Date.now();
-    askAI(cur().st, G.level).then(r => {
-      const wait = Math.max(0, 450 - (Date.now() - t0)); // 너무 빨리 두면 눈이 못 따라가요
+    askAI(cur().st, aiLevel(cur().st.side)).then(r => {
+      const wait = Math.max(0, (AVA() ? G.speed : 450) - (Date.now() - t0)); // 너무 빨리 두면 눈이 못 따라가요
       setTimeout(() => {
         if (!G || G.gameId !== id || G.hist.length !== n) return;
         busy = false;
+        if (AVA() && G.paused) { render(); return; } // 멈춘 사이에 온 답은 버리고, 이어 두기에서 다시 묻는다
         if (r.move == null) { render(); return; }
         push(r.move); save(); render();
+        if (AVA()) aiMove();
       }, wait);
     }).catch(err => {
       if (!G || G.gameId !== id) return;
@@ -182,6 +215,7 @@
   }
   function resign() {
     if (!G || G.end) return;
+    if (AVA()) return;
     const loser = G.opp === "ai" ? G.me : cur().st.side;
     G.gameId = ++gameSeq; busy = false;
     G.end = { winner: AI.other(loser), why: SIDE[loser] + " 기권" }; finish(); save(); render();
@@ -199,10 +233,90 @@
     });
   }
 
+  // ── 형세판단: Fairy-Stockfish 다리가 있으면 그 점수, 없으면 할아버지 AI(3단계)로 읽은 점수 — 초 % 와 유리한 쪽
+  function judge() {
+    if (!G || busy) return;
+    const st = shown().st, id = G.gameId, n = G.hist.length;
+    busy = true; render(); say("판을 읽고 있어요…");
+    const fin = (pct, src, extra) => {
+      busy = false; if (!G || G.gameId !== id || G.hist.length !== n) { render(); return; }
+      const P = AI.points(st.B), d = Math.abs(pct - 50), lead = pct >= 50 ? "초" : "한";
+      const word = d < 5 ? "비슷해요" : d < 15 ? `${j(lead, "이", "가")} 조금 유리해요` : d < 30 ? `${j(lead, "이", "가")} 유리해요` : `${j(lead, "이", "가")} 크게 유리해요`;
+      say(`<b>형세: ${word}</b> — 초 ${Math.round(pct)}% · 한 ${Math.round(100 - pct)}% (${src}${extra ? " · " + extra : ""}). 남은 말 점수 초 ${P.cho} · 한 ${P.han}(덤 포함).`, "ok");
+      speak(word); render();
+    };
+    if (fsf.state === "ready") {
+      getJSON(BRIDGE + "/analyse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fen: AI.toFen(st), movetime: 800 }) }, 8000).then(a => {
+        const p = a.mate != null ? (a.mate > 0 ? 100 : 0) : AI.toPct(a.cp), pct = st.side === "cho" ? p : 100 - p;
+        const bm = AI.fromUci(st, a.move);
+        fin(pct, "Fairy-Stockfish", (a.mate != null ? `${Math.abs(a.mate)}수 안 외통 수가 보임` : `점수 ${(a.cp / 100 * (st.side === "cho" ? 1 : -1)).toFixed(1)}`) + (bm != null && AI.legalMoves(st, G.bik).includes(bm) ? ` · 권하는 수 ${AI.notation(st.B, bm, st.side)}` : ""));
+      }).catch(() => thinkJudge());
+    } else thinkJudge();
+    function thinkJudge() {
+      askAI(st, 3).then(r => { const p = AI.toPct(r.score || 0), pct = st.side === "cho" ? p : 100 - p; fin(pct, "할아버지 AI 3단계", r.move != null && r.move !== -1 ? `권하는 수 ${AI.notation(st.B, r.move, st.side)}` : ""); })
+        .catch(() => { busy = false; say("형세를 못 읽었어요.", "no"); render(); });
+    }
+  }
+
+  // ── 내 대국: 끝난 판(또는 「내 대국에 저장」)을 모아 둔다 — localStorage "bj.janggi.mine" = [{ id, d, title, sets, moves, me, opp, level, bik, result, wr?, best?, notes? }], 30판까지
+  const MINE_KEY = "bj.janggi.mine";
+  function gameTitle() { return AVA() ? `${sideName("cho")} 대 ${sideName("han")}` : G.opp === "ai" ? `나(${SIDE[G.me]}) 대 ${levelName(G.level)}` : "사람끼리"; }
+  // 멈춤 · 이어 두기(AI 대 AI)
+  function togglePause() {
+    if (!AVA() || G.end) return;
+    G.paused = !G.paused;
+    if (G.paused) { G.gameId = ++gameSeq; busy = false; say("멈췄어요. 「형세판단」 · 「엔진 해설」을 보거나 기보를 눌러 지난 판을 볼 수 있어요. 「이어 두기」로 다시 둬요.", "ok"); render(); }
+    else { view = null; say("이어 둡니다."); render(); aiMove(); }
+  }
+  function saveMine(quiet) {
+    if (!G || G.hist.length < 2) return null;
+    const list = store.get(MINE_KEY, []);
+    const moves = G.hist.slice(1).map(x => x.m);
+    const old = G.mineId && list.find(x => x.id === G.mineId);
+    const item = Object.assign(old || { id: "my" + Date.now().toString(36) }, {
+      d: new Date().toISOString().slice(0, 10), title: gameTitle(), sets: G.sets, moves, me: G.me, opp: G.opp, level: G.level, bik: G.bik,
+      result: G.end ? (G.end.winner ? SIDE[G.end.winner] + " 승 — " + G.end.why : "비김 — " + G.end.why) : "두는 중(" + moves.length + "수)"
+    });
+    if (old && old.moves && old.moves.length !== moves.length) { delete item.wr; delete item.best; delete item.notes; }
+    G.mineId = item.id;
+    store.set(MINE_KEY, [item].concat(list.filter(x => x.id !== item.id)).slice(0, 30));
+    if (!quiet && G.end) {} // finish 에서 부르면 조용히
+    return item;
+  }
+  // 엔진 해설: 수마다 형세를 읽어 그래프 · 승부처를 붙이고 기보 서고에서 연다
+  async function review() {
+    if (!G || busy || G.hist.length < 3) { say("두 수 넘게 둔 뒤에 해설을 붙일 수 있어요.", "no"); return; }
+    const item = saveMine(true), id = G.gameId, useF = fsf.state === "ready";
+    busy = true; render();
+    const states = G.hist.map(x => x.st), wr = [], best = [];
+    try {
+      for (let i = 0; i < states.length; i++) {
+        if (!G || G.gameId !== id) return;
+        say(`${useF ? "Fairy-Stockfish" : "할아버지 AI"}가 판을 하나씩 읽는 중… ${i}/${states.length - 1}`);
+        const st = states[i];
+        if (i === states.length - 1 && G.end) { wr.push(G.end.winner === "cho" ? 100 : G.end.winner === "han" ? 0 : 50); best.push(null); break; }
+        let p, bm;
+        if (useF) {
+          const a = await getJSON(BRIDGE + "/analyse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fen: AI.toFen(st), movetime: 250 }) }, 8000);
+          p = a.mate != null ? (a.mate > 0 ? 100 : 0) : AI.toPct(a.cp); bm = AI.fromUci(st, a.move);
+        } else { const r = await askAI(st, 2); p = AI.toPct(r.score || 0); bm = r.move; }
+        wr.push(st.side === "cho" ? p : Math.round((100 - p) * 10) / 10);
+        best.push(bm != null && AI.legalMoves(st, G.bik).includes(bm) ? AI.notation(st.B, bm, st.side) : null);
+      }
+    } catch (e) { busy = false; say("해설을 못 붙였어요: " + e.message, "no"); render(); return; }
+    const moves = item.moves, notes = AI.turningPoints(moves, wr, best, states, useF ? "Fairy-Stockfish" : "할아버지 AI");
+    notes[1] = notes[1] || `첫 수 ${AI.notation(states[0].B, moves[0], "cho")}. 초 ${G.sets.cho} · 한 ${G.sets.han}.`;
+    notes[moves.length] = notes[moves.length] || `마지막 수 — ${item.result}.`;
+    const list = store.get(MINE_KEY, []), it = list.find(x => x.id === item.id);
+    if (it) { Object.assign(it, { wr, best, notes, engine: useF ? "Fairy-Stockfish" : "할아버지 AI(2단계)" }); store.set(MINE_KEY, list); }
+    busy = false; render();
+    say(`해설을 붙였어요(승부처 ${Object.keys(notes).length - 2}곳). <a href="janggi_library.html#${item.id}">기보 서고에서 보기 →</a>`, "ok");
+  }
+
   // ── 기보 글(저장 · 복사)
   function recordText() {
     const lines = [`[장기왕 대국실] ${new Date().toISOString().slice(0, 10)}`, `[상차림] 초 ${G.sets.cho} · 한 ${G.sets.han}`,
-      `[대국] ${G.opp === "ai" ? (G.me === "cho" ? "나(초) 대 " + levelName(G.level) + "(한)" : levelName(G.level) + "(초) 대 나(한)") : "사람끼리"} · 빅장 ${({ score: "점수로", draw: "비김", off: "금지" })[G.bik]}${G.byo ? ` · 초읽기 ${G.byo}초 ${BYO_N}번` : ""}`,
+      `[대국] ${AVA() ? `AI 대 AI — ${levelName(G.levels.cho)}(초) 대 ${levelName(G.levels.han)}(한)` : G.opp === "ai" ? (G.me === "cho" ? "나(초) 대 " + levelName(G.level) + "(한)" : levelName(G.level) + "(초) 대 나(한)") : "사람끼리"} · 빅장 ${({ score: "점수로", draw: "비김", off: "금지" })[G.bik]}${G.byo ? ` · 초읽기 ${G.byo}초 ${BYO_N}번` : ""}`,
       `[결과] ${G.end ? (G.end.winner ? SIDE[G.end.winner] + " 승 — " + G.end.why : "비김 — " + G.end.why) : "두는 중"}`,
       `[표기] 줄(위에서 1~9, 열째 줄 0) + 칸(왼쪽에서 1~9), 초 쪽에서 본 판`, ""];
     const ms = G.hist.slice(1);
@@ -269,11 +383,11 @@
     const p = AI.points(st.B);
     ui.players.innerHTML = (flip() ? ["cho", "han"] : ["han", "cho"]).map(s => {
       const turn = !G.end && st.side === s && live;
-      const who = G.opp === "ai" ? (s === G.me ? "나" : levelName(G.level)) : SIDE[s] + " 차례 사람";
+      const who = AVA() ? levelName(G.levels[s]) : G.opp === "ai" ? (s === G.me ? "나" : levelName(G.level)) : SIDE[s] + " 차례 사람";
       return `<div class="pr-pl jp-pl ${s}${turn ? " turn" : ""}"><i class="jp-mark ${s}">${s === "cho" ? "楚" : "漢"}</i><b>${SIDE[s]} · ${who}${turn && busy && isAiTurn() ? " · 생각 중…" : ""}</b><small>점수 ${p[s]}${s === "han" ? " (덤 1.5 포함)" : ""}${clockOn(s) ? ` · <span class="jp-clock" data-s="${s}"></span>` : ""}</small></div>`;
     }).join("");
     const n = G.hist.length - 1;
-    ui.info.textContent = `초 ${G.sets.cho} · 한 ${G.sets.han} · 빅장 ${({ score: "점수로", draw: "비김", off: "금지" })[G.bik]}${G.byo ? ` · 초읽기 ${G.byo}초 ${BYO_N}번` : ""} · ${live ? n + "수" : view + "/" + n + "수 보는 중"}` + (G.end ? " · 끝" : "");
+    ui.info.textContent = (AVA() ? `AI 대 AI · 수 사이 ${G.speed / 1000}초${G.paused && !G.end ? " · 멈춤" : ""} · ` : "") + `초 ${G.sets.cho} · 한 ${G.sets.han} · 빅장 ${({ score: "점수로", draw: "비김", off: "금지" })[G.bik]}${G.byo ? ` · 초읽기 ${G.byo}초 ${BYO_N}번` : ""} · ${live ? n + "수" : view + "/" + n + "수 보는 중"}` + (G.end ? " · 끝" : "");
     // 단추
     const canMove = live && !G.end && !busy && !isAiTurn();
     ui.pass.disabled = !(canMove && legal.includes(-1));
@@ -281,8 +395,21 @@
     ui.undo.disabled = n < 1 || (G.opp === "ai" && !G.hist.slice(1).some(x => x.side === G.me));
     ui.resign.disabled = !!G.end;
     ui.hint.disabled = !canMove;
-    ui.retry.hidden = !(isAiTurn() && !busy);
+    ui.judge.disabled = busy;
+    ui.review.disabled = busy || G.hist.length < 3;
+    ui.retry.hidden = !(isAiTurn() && !busy && !(AVA() && G.paused));
     ui.back.hidden = live;
+    // AI 대 AI: 사람용 단추(수 추천 · 쉬기 · 무르기 · 기권)는 숨기고 멈춤 · 이어 두기를 보임. 형세판단 · 엔진 해설은 멈췄거나 끝났을 때
+    const ava = AVA();
+    [ui.hint, ui.pass, ui.undo, ui.resign].forEach(b => { b.hidden = ava; });
+    ui.pause.hidden = !ava || !!G.end;
+    if (ava) {
+      ui.pause.textContent = G.paused ? "▶ 이어 두기" : "⏸ 멈춤";
+      ui.pause.disabled = G.paused && busy;
+      if (!G.end && !G.paused) { ui.judge.disabled = true; ui.review.disabled = true; }
+      ui.speedBox.hidden = !!G.end;
+      ui.speedBox.querySelectorAll("button").forEach(b => { const on = +b.dataset.ms === G.speed; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    } else ui.speedBox.hidden = true;
     // 기보
     const ms = G.hist.slice(1);
     ui.rec.innerHTML = ms.length ? ms.map((x, i) => `${i % 2 ? "" : `<span class="jp-no">${i / 2 + 1}.</span>`}<button type="button" class="jp-mv ${x.side}${view === i + 1 ? " on" : ""}" data-v="${i + 1}">${x.note}${x.check ? "+" : ""}</button>`).join("") : `<span class="sub">아직 둔 수가 없어요.</span>`;
@@ -313,8 +440,8 @@
         }
       }
       const r = Math.ceil(rest);
-      if (r <= 5 && c.beeped !== r) { c.beeped = r; beep(r <= 3); }
-      else if (r === 10 && c.beeped !== r) { c.beeped = r; speak("10초"); }
+      if (r <= 5 && c.beeped !== r) { c.beeped = r; if (getVoice().count === false) beep(r <= 3); else speak(["", "하나", "둘", "셋", "넷", "다섯"][r]); }
+      else if ((r === 10 || r === 20 || r === 30) && r < G.byo && c.beeped !== r) { c.beeped = r; speak(r + "초"); }
     }
     root.querySelectorAll(".jp-clock").forEach(el => {
       const s = el.dataset.s, run = clockRunning() && s === side;
@@ -337,9 +464,16 @@
   function renderEngine() {
     const ready = fsf.state === "ready";
     ui.engine.className = "pr-engine " + (ready ? "ready" : "off");
-    ui.engine.innerHTML = ready ? "AI: 브라우저 안 할아버지(네 단계) + Fairy-Stockfish(janggi) 준비됨."
-      : "AI: 브라우저 안 할아버지(네 단계)가 둡니다. " +
-        `<details><summary>더 센 AI(Fairy-Stockfish)</summary>이 PC 에서 <code>python docs/janggi/tools/fsf_bridge.py</code> 를 켜 두면(엔진 파일은 <code>engine/fairy-stockfish</code>) 이 화면이 알아서 찾습니다.${fsf.state === "error" ? " — " + fsf.message : ""}</details>`;
+    ui.engine.innerHTML = (ready ? `AI: 브라우저 안 할아버지(네 단계) + <b>Fairy-Stockfish 준비됨</b>${fsf.version ? " (" + fsf.version + ")" : ""}.`
+      : `AI: 브라우저 안 할아버지(네 단계)가 둡니다. Fairy-Stockfish: ${fsf.state === "error" ? "다리는 켜졌지만 엔진을 못 찾음 — " + fsf.message : "못 찾음(다리가 꺼져 있음)"}.`) +
+      `<details class="jp-eng"><summary>엔진 설정 · Fairy-Stockfish 안내</summary>
+        <p><b>무엇인가요?</b> Fairy-Stockfish 는 체스 프로그램 Stockfish 를 바탕으로 장기 · 상기 · 쇼기 같은 여러 장기류를 두게 만든 무료 프로그램(GPL-3.0)이에요. 장기(janggi)도 아주 세게 둬요. 이 대국실에서는 「FSF 약하게 · 보통 · 최강」 상대, 「형세판단」, 「엔진 해설」에 써요.</p>
+        <p><b>어디서 받나요?</b> 공식 GitHub 릴리스 <a href="https://github.com/fairy-stockfish/Fairy-Stockfish/releases" target="_blank" rel="noopener">github.com/fairy-stockfish/Fairy-Stockfish/releases</a> 에서 <b>largeboard</b> 가 이름에 든 파일을 받아요(장기판이 9×10 이라 꼭 largeboard). 이 집에서 쓰는 것: <code>fairy-stockfish-largeboard_x86-64-bmi2.exe</code>(fairy_sf_14, 약 1.9MB). 오래된 PC 는 <code>…largeboard_x86-64.exe</code>.</p>
+        <p><b>어느 폴더에?</b> 저장소 맨 위의 <code>engine/fairy-stockfish/</code> 폴더에 그대로 둬요(이름은 바꾸지 않아도 돼요 — <code>fairy-stockfish</code> 로 시작하고 <code>largeboard</code> 가 든 파일을 찾아요). 엔진 파일은 저장소에 넣지 않아요.</p>
+        <p><b>다리 켜기</b> — 브라우저는 프로그램을 바로 못 부르니 작은 다리를 켜 둬요. 저장소 맨 위에서 <code>python docs/janggi/tools/fsf_bridge.py</code> → <code>127.0.0.1:8779</code> 에서 기다려요. 다른 주소면 이 페이지 주소 뒤에 <code>?engine=http://127.0.0.1:포트</code>. PC 를 다시 켜면 다리도 다시 켜야 해요. 자세한 것은 <code>docs/janggi/tools/README.md</code>.</p>
+        <p>지금 찾는 주소: <code>${BRIDGE}</code> · 상태: ${ready ? "준비됨" : fsf.state === "error" ? "엔진 없음" : "꺼짐"} <button class="btn" type="button" data-a="probe" style="padding:1px 8px;font-size:12px">다시 찾기</button></p>
+      </details>`;
+    const pb = ui.engine.querySelector("[data-a=probe]"); if (pb) pb.addEventListener("click", () => { pb.textContent = "찾는 중…"; probe(); });
     renderSetup();
   }
   function chips(label, key, opts, note) {
@@ -362,34 +496,99 @@
     const box = ui.setup; if (!box) return;
     box.textContent = "";
     const ready = fsf.state === "ready";
+    // 다리가 꺼져 있으면 FSF 고른 것을 화면에서만 4단계로(저장값은 그대로 — 다리를 켜면 다시 FSF)
+    const lv = k => (FSF_LEVELS[S[k]] && !ready ? 4 : S[k]);
+    const lvOpts = () => { const o = [1, 2, 3, 4].map(l => ({ v: l, t: `${l}단계 ${AI.LEVELS[l].name}` })); if (ready) Object.keys(FSF_LEVELS).forEach(l => o.push({ v: +l, t: FSF_LEVELS[l].name.replace("Fairy-Stockfish ", "FSF ") })); return o; };
+    const lvSay = l => (AI.LEVELS[l] ? AI.LEVELS[l].say : "장기 프로그램 Fairy-Stockfish. 「약하게」는 3단계보다 조금 약하고, 「최강」은 할아버지(진심)도 이겨요.");
     if (FSF_LEVELS[S.level] && !ready) S.level = 4;
-    box.appendChild(chips("상대", "opp", [{ v: "ai", t: "할아버지(AI)" }, { v: "human", t: "사람끼리 <small>한 화면에서 번갈아</small>" }]));
+    box.appendChild(chips("상대", "opp", [{ v: "ai", t: "할아버지(AI)" }, { v: "human", t: "사람끼리 <small>한 화면에서 번갈아</small>" }, { v: "aivai", t: "AI 대 AI <small>구경하기</small>" }]));
     if (S.opp === "ai") {
-      const opts = [1, 2, 3, 4].map(l => ({ v: l, t: `${l}단계 ${AI.LEVELS[l].name}` }));
-      if (ready) Object.keys(FSF_LEVELS).forEach(l => opts.push({ v: +l, t: FSF_LEVELS[l].name.replace("Fairy-Stockfish ", "FSF ") }));
-      box.appendChild(chips("AI 세기", "level", opts, AI.LEVELS[S.level] ? AI.LEVELS[S.level].say : "장기 프로그램 Fairy-Stockfish. 「약하게」는 3단계보다 조금 약하고, 「최강」은 할아버지(진심)도 이겨요."));
+      box.appendChild(chips("AI 세기", "level", lvOpts(), lvSay(S.level)));
       box.appendChild(chips("내 편", "me", [{ v: "cho", t: "초 <small>먼저 둠 · 초록</small>" }, { v: "han", t: "한 <small>나중 · 빨강 · 덤 1.5</small>" }]));
+    }
+    if (S.opp === "aivai") {
+      const c0 = S.choLv, h0 = S.hanLv; S.choLv = lv("choLv"); S.hanLv = lv("hanLv");
+      box.appendChild(chips("초 AI", "choLv", lvOpts(), lvSay(S.choLv)));
+      box.appendChild(chips("한 AI", "hanLv", lvOpts(), lvSay(S.hanLv) + (ready ? "" : " (Fairy-Stockfish 는 다리를 켜면 고를 수 있어요.)")));
+      box.appendChild(chips("빠르기", "speed", [{ v: 300, t: "0.3초" }, { v: 1000, t: "1초" }, { v: 2000, t: "2초" }], "수 사이에 기다리는 시간이에요(생각하는 시간 포함). 두는 중에도 바꿀 수 있고, 「멈춤」 · 「이어 두기」 단추가 있어요."));
+      if (!ready) { S.choLv = c0; S.hanLv = h0; }
     }
     box.appendChild(chips(S.opp === "ai" ? "내 상차림" : "초 상차림", "mySet", SETS.map(n => ({ v: n, t: n })), setPic(S.mySet) + " " + SET_TIP[S.mySet]));
     box.appendChild(chips(S.opp === "ai" ? "상대 상차림" : "한 상차림", "oppSet", [{ v: "random", t: "맡기기" }].concat(SETS.map(n => ({ v: n, t: n })))));
     box.appendChild(chips("빅장", "bik", [{ v: "score", t: "점수로 가리기" }, { v: "draw", t: "비김" }, { v: "off", t: "금지" }],
       "빅장: 두 궁이 같은 줄에서 사이에 아무것도 없이 마주 보는 것. 상대가 풀지 않으면 판이 끝나요."));
-    box.appendChild(chips("초읽기", "byo", [{ v: 0, t: "없음" }, { v: 60, t: "60초" }, { v: 30, t: "30초" }, { v: 20, t: "20초" }],
+    if (S.opp !== "aivai") box.appendChild(chips("초읽기", "byo", [{ v: 0, t: "없음" }, { v: 60, t: "60초" }, { v: 30, t: "30초" }, { v: 20, t: "20초" }],
       S.byo ? `한 수를 ${S.byo}초 안에 둬요. 넘기면 기회를 하나 쓰고 다시 ${S.byo}초 — 기회 ${BYO_N}번을 다 쓰고 또 넘기면 시간패예요.` + (S.opp === "ai" ? " 할아버지가 생각하는 시간은 안 세요." : "") : "시간 걱정 없이 천천히 둬요. 익숙해지면 60초부터 써 봐요."));
     box.appendChild(chips("소리", "sound", [{ v: true, t: "말 소리 · 장군 목소리" }, { v: false, t: "끄기" }]));
+    box.appendChild(voiceRow());
+    box.appendChild(styleRow());
     box.appendChild(h("p", "sub", "되풀이 금지: 같은 판(말 자리와 차례가 모두 같음)이 세 번째로 나오게 하는 수는 둘 수 없어요. 그런 자리는 회색 ×로 보여요."));
     box.appendChild(h("p", "sub", "점수: 차 13 · 포 7 · 마 5 · 상 3 · 사 3 · 졸(병) 2 — 한 편 72점. 나중에 두는 한은 덤 1.5를 받아 73.5점. 빅장이나 200수로 끝나면 점수가 많은 쪽이 이겨요."));
+    const mine = store.get(MINE_KEY, []).slice(0, 5);
+    if (mine.length) {
+      const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", "내 대국"));
+      const col = h("div");
+      mine.forEach(m => {
+        const li = h("p", "sub jp-note", `${m.d.slice(5)} ${m.title} · ${m.result}${m.wr ? " · 해설 있음" : ""} `);
+        const a = h("a", null, "기보 서고에서 보기"); a.href = "janggi_library.html#" + m.id; li.appendChild(a);
+        li.append(" · ");
+        const b = h("button", "btn", "여기서 이어 두기"); b.type = "button"; b.style.cssText = "padding:1px 8px;font-size:12px";
+        b.addEventListener("click", () => { start({ sets: m.sets, opp: "human", me: "cho", level: S.level, bik: m.bik, moves: m.moves }); G.mineId = m.id; say(`내 대국을 불러왔어요(${m.moves.length}수). 사람끼리 두기로 이어 둘 수 있어요.`, "ok"); });
+        li.appendChild(b); col.appendChild(li);
+      });
+      row.appendChild(col); box.appendChild(row);
+    }
     const log = store.get("bj.janggi.log", []).slice(0, 6);
     if (log.length) box.appendChild(h("p", "sub pr-log", "최근 AI 대국: " + log.map(l => `${l.d.slice(5)} ${levelName(l.level)} ${l.r}`).join(" · ")));
     const go = h("div", "row");
     const st = h("button", "btn pr-start", "대국 시작"); st.type = "button"; st.addEventListener("click", newGame); go.appendChild(st);
-    if (G && !G.end) { const b = h("button", "btn", "두던 판으로"); b.type = "button"; b.addEventListener("click", () => showSetup(false)); go.appendChild(b); }
+    if (G && !G.end) { const b = h("button", "btn", AVA() ? "보던 판으로" : "두던 판으로"); b.type = "button"; b.addEventListener("click", () => { showSetup(false); if (AVA() && G.setupPaused) { G.setupPaused = false; togglePause(); } }); go.appendChild(b); }
     const lab = h("label", "btn", '기보 불러오기<input type="file" accept=".txt,text/plain" hidden>');
     lab.querySelector("input").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => loadText(String(rd.result)); rd.readAsText(f, "utf-8"); e.target.value = ""; });
     go.appendChild(lab);
     box.appendChild(go);
   }
-  function showSetup(on) { ui.setup.hidden = !on; ui.game.hidden = on; if (G) G.clock.n = -1; if (on) renderSetup(); else render(); }
+  function voiceRow() {
+    const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", "목소리"));
+    const col = h("div"), sel = h("select"), V = getVoice();
+    sel.setAttribute("aria-label", "목소리 고르기");
+    const fill = () => {
+      sel.textContent = "";
+      const o0 = h("option", null, "브라우저 기본(한국어)"); o0.value = ""; sel.appendChild(o0);
+      koVoices().forEach(v => { const o = h("option", null, voiceLabel(v)); o.value = v.name; sel.appendChild(o); });
+      sel.value = koVoices().some(v => v.name === V.name) ? V.name : "";
+    };
+    fill(); try { if (!koVoices().length) speechSynthesis.addEventListener("voiceschanged", fill, { once: true }); } catch (e) {}
+    const rate = h("select"); rate.setAttribute("aria-label", "말 빠르기");
+    [["0.85", "느리게"], ["1", "보통"], ["1.15", "빠르게"]].forEach(([v, t]) => { const o = h("option", null, t); o.value = v; rate.appendChild(o); });
+    rate.value = String(V.rate || 1) === "1" ? "1" : String(V.rate);
+    const cnt = h("label", null, ""); cnt.innerHTML = '<input type="checkbox"> 초읽기를 목소리로(끄면 삑 소리)'; cnt.querySelector("input").checked = V.count !== false;
+    const saveV = () => { store.set("bj.voice", Object.assign(getVoice(), { name: sel.value, rate: +rate.value, count: cnt.querySelector("input").checked })); };
+    [sel, rate].forEach(x => x.addEventListener("change", saveV)); cnt.addEventListener("change", saveV);
+    const t = h("button", "btn", "미리 듣기"); t.type = "button"; t.addEventListener("click", () => { saveV(); const s0 = S.sound; S.sound = true; speak("대국을 시작합니다. 장군! 다섯, 넷, 셋."); S.sound = s0; });
+    const line = h("div", "row"); line.append(sel, rate, t); col.append(line, cnt);
+    col.appendChild(h("p", "sub jp-note", koVoices().length ? "이 브라우저에 있는 한국어 목소리예요. (여) · (남)은 이름으로 짐작한 것이에요. 바둑 대국실과 같은 설정을 써요." : "한국어 목소리를 아직 못 찾았어요 — 잠시 뒤 다시 열면 나올 수 있어요. 없으면 브라우저 기본 목소리로 말해요."));
+    row.appendChild(col); return row;
+  }
+  function styleRow() {
+    const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", "판 · 말 모양"));
+    const col = h("div"), st = getStyle();
+    const group = (label, key, opts) => {
+      const b = h("div", "levels"); b.setAttribute("role", "group"); b.setAttribute("aria-label", label);
+      opts.forEach(([v, t]) => { const c = h("button", "chip" + (st[key] === v ? " on" : ""), t); c.type = "button"; c.setAttribute("aria-pressed", st[key] === v);
+        c.addEventListener("click", () => { st[key] = v; setStyle(st); renderSetup(); }); b.appendChild(c); });
+      return b;
+    };
+    col.append(group("판 색", "board", [["light", "밝은 나무"], ["dark", "진한 나무"], ["paper", "종이"]]), group("말 모양", "pieces", [["octagon", "팔각"], ["round", "동그라미"]]));
+    // 작은 미리보기
+    const pv = h("div"); pv.style.cssText = "width:120px;margin-top:6px"; col.appendChild(pv);
+    const mini = JBoard.create(pv, st); mini.draw({ pieces: [{ x: 4, y: 1, t: "K", side: "han" }, { x: 1, y: 2, t: "C", side: "han" }, { x: 4, y: 8, t: "K", side: "cho" }, { x: 2, y: 6, t: "P", side: "cho" }, { x: 7, y: 9, t: "H", side: "cho" }] });
+    col.appendChild(h("p", "sub jp-note", "한 번 고르면 다음에도 이 모양으로 열려요."));
+    row.appendChild(col); return row;
+  }
+  function showSetup(on) {
+    if (on && AVA() && !G.end && !G.paused) { togglePause(); G.setupPaused = true; } // 차림 화면을 보는 동안 AI 대 AI 는 쉼
+    ui.setup.hidden = !on; ui.game.hidden = on; if (G) G.clock.n = -1; if (on) renderSetup(); else render(); }
 
   function build() {
     root.innerHTML = `
@@ -409,6 +608,13 @@
               <button class="btn" type="button" data-a="undo">무르기</button>
               <button class="btn" type="button" data-a="resign">기권</button>
               <button class="btn" type="button" data-a="retry" hidden>AI 다시 두기</button>
+              <button class="btn" type="button" data-a="pause" hidden>⏸ 멈춤</button>
+              <span class="levels jp-speed" role="group" aria-label="수 사이 빠르기" hidden><button class="chip" type="button" data-ms="300">0.3초</button><button class="chip" type="button" data-ms="1000">1초</button><button class="chip" type="button" data-ms="2000">2초</button></span>
+            </div>
+            <div class="row">
+              <button class="btn" type="button" data-a="judge">형세판단</button>
+              <button class="btn" type="button" data-a="review">엔진 해설</button>
+              <button class="btn" type="button" data-a="exit">나가기</button>
             </div>
             <h4 class="jp-h">기보 <small>수를 누르면 그때 판을 봐요</small></h4>
             <div class="jp-rec" aria-label="기보"></div>
@@ -416,6 +622,7 @@
               <button class="btn" type="button" data-a="back" hidden>지금 판으로</button>
               <button class="btn" type="button" data-a="save">기보 저장</button>
               <button class="btn" type="button" data-a="copy">기보 복사</button>
+              <button class="btn" type="button" data-a="mine">내 대국에 저장</button>
               <button class="btn" type="button" data-a="new">새 판</button>
             </div>
             <p class="sub jp-note">말을 누르면 갈 수 있는 곳에 초록 점(잡을 수 있으면 동그라미)이 나와요. 장군을 받으면 궁 둘레가 빨개져요. 「무르기」는 몇 번이든 돼요.</p>
@@ -425,8 +632,20 @@
     const q = s => root.querySelector(s);
     ui.engine = q(".pr-engine"); ui.setup = q(".pr-setup"); ui.game = q(".pr-game"); ui.info = q(".pr-info");
     ui.players = q(".pr-players"); ui.msg = q(".jp-msg"); ui.rec = q(".jp-rec");
-    ["hint", "pass", "undo", "resign", "retry", "back", "save", "copy", "new"].forEach(k => { ui[k] = q(`[data-a=${k}]`); });
-    board = JBoard.create(q(".jp-board"));
+    ["hint", "pass", "undo", "resign", "retry", "back", "save", "copy", "new", "judge", "review", "exit", "mine", "pause"].forEach(k => { ui[k] = q(`[data-a=${k}]`); });
+    ui.speedBox = q(".jp-speed");
+    ui.pause.addEventListener("click", togglePause);
+    ui.speedBox.addEventListener("click", e => { const b = e.target.closest("[data-ms]"); if (!b || !AVA()) return; G.speed = S.speed = +b.dataset.ms; store.set("bj.janggi.settings", S); save(); render(); });
+    board = JBoard.create(q(".jp-board"), getStyle());
+    ui.judge.addEventListener("click", judge);
+    ui.review.addEventListener("click", review);
+    ui.mine.addEventListener("click", () => { const it = saveMine(true); if (it) say(`내 대국에 저장했어요(${it.moves.length}수). 차림 화면 「내 대국」이나 <a href="janggi_library.html#${it.id}">기보 서고</a>에서 다시 볼 수 있어요.`, "ok"); });
+    ui.exit.addEventListener("click", () => {
+      save(); if (G && !G.end && G.hist.length > 1) saveMine(true);
+      say("두던 판을 저장했어요. 다음에 오면 이어서 둬요.", "ok");
+      setTimeout(() => { location.href = "janggi.html"; }, 500);
+    });
+    window.addEventListener("pagehide", save);
     ui.hint.addEventListener("click", askHint);
     ui.pass.addEventListener("click", () => act(-1));
     ui.undo.addEventListener("click", undo);
@@ -449,7 +668,7 @@
     mount(r) {
       root = r; build(); renderEngine();
       const saved = store.get("bj.janggi.game", null);
-      if (saved && saved.sets && !saved.end && saved.moves && saved.moves.length) { start(saved); say(`두던 판을 이어 둡니다(${G.hist.length - 1}수). 새로 두려면 「새 판」.`); }
+      if (saved && saved.sets && !saved.end && saved.moves && saved.moves.length) { start(saved); say(AVA() ? `보던 AI 대 AI 판을 이어 봅니다(${G.hist.length - 1}수). 새로 하려면 「새 판」.` : `두던 판을 이어 둡니다(${G.hist.length - 1}수). 새로 두려면 「새 판」.`); }
       else showSetup(true);
       probe(); setInterval(() => { if (fsf.state !== "ready") probe(); }, 20000);
     },

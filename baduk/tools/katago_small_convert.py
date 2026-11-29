@@ -5,7 +5,8 @@
 → docs/hall/play_net.bin  (모든 수를 float16 으로, 파일에 나온 차례 그대로)
   docs/hall/play_net.json (층 모양 · 위치)
 
-몸통(trunk)과 정책 머리(policy head)만 쓴다. 가치 머리는 읽지 않는다(브라우저 AI 는 정책으로만 둔다).
+몸통(trunk) · 정책 머리(policy head) · 가치 머리(value head: 승률 · 집 차이 · 영역)를 모두 싣는다.
+(11-28 가치 머리 더함 — 대국실 형세판단 · AI 조언 · 해설을 KataGo 없이도 하려고.)
 합성곱 수의 차례는 KataGo 텍스트 꼴 그대로 [y][x][입력][출력], 행렬곱은 [입력][출력].
 """
 import gzip
@@ -80,6 +81,11 @@ class Reader:
         ic, oc = self.int(), self.int()
         return {"name": name, "ic": ic, "oc": oc, "off": self.floats(ic * oc)}
 
+    def bias(self, suffix):
+        name = self.expect(suffix)
+        c = self.int()
+        return {"name": name, "c": c, "off": self.floats(c)}
+
 
 def main():
     src = sys.argv[1]
@@ -129,6 +135,18 @@ def main():
     p["p2"] = r.conv("p2/w")
     p["pass"] = r.matmul("matmulpass")
     model["policy"] = p
+    r.expect("valuehead")
+    v = {"v1": r.conv("v1/w"), "v1norm": r.bn("v1/norm")}
+    r.act("v1/actv")
+    v["v2"] = r.matmul("v2/w")
+    v["v2b"] = r.bias("v2/b")
+    r.act("v2/actv")
+    v["v3"] = r.matmul("v3/w")
+    v["v3b"] = r.bias("v3/b")
+    v["sv3"] = r.matmul("sv3/w")
+    v["sv3b"] = r.bias("sv3/b")
+    v["own"] = r.conv("vownership/w")
+    model["value"] = v
     model["count"] = len(r.vals)
 
     with open(os.path.join(OUT, "play_net.bin"), "wb") as f:

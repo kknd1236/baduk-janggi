@@ -4,7 +4,7 @@
      소리는 모두 그 자리에서 만들어 낸다(파일 없음): 빗소리 = 거른 잡음 + 빗방울, 풍경 = 몇 개의 배음이 사그라지는 종소리.
    - 음악(2026-11-28): 엔진은 바깥 틀 shell.html 의 bgm.js(window.BGM) — 방을 옮겨도 끊기지 않는다. 이 막대는 ▶ · ■ · ⏭ 와 이름(누르면 곡 목록)만 그린다.
      바깥 틀 없이 방 하나만 열었으면(?noshell) bgm_data.js · bgm.js 를 이 방에 직접 불러 쓴다.
-   - 막대는 오른쪽 아래. 장면 방(html.stage)에서는 오른쪽 위. */
+   - 막대는 오른쪽 아래. 장면 방(html.stage)에서는 오른쪽 위. 길게 읽는 쪽에서는 ♪ 단추 하나로 접혀 있다(누르면 펴짐). */
 (function () {
   "use strict";
   const store = {
@@ -164,7 +164,14 @@
     timeBtn.addEventListener("click", () => { mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length]; store.set("bj.time", mode); applyTime(); });
     soundBtn = document.createElement("button"); soundBtn.type = "button"; soundBtn.innerHTML = rainLabel("빗소리"); soundBtn.setAttribute("aria-pressed", "false"); soundBtn.setAttribute("aria-label", "빗소리 켜기");
     soundBtn.addEventListener("click", () => setSound(!on));
-    b.append(timeBtn, soundBtn); document.body.appendChild(b);
+    // 길게 읽는 쪽(장면 방 · 영상실이 아닌 쪽, 2026-11-28): 막대를 작은 ♪ 단추 하나로 접어 두어 그 쪽 단추 · 입력 칸을 가리지 않는다.
+    // 누르면 펴지고, 펴진 막대의 › 나 바깥을 누르면 다시 접힌다. 장면 방 · 영상실에서는 이 단추가 안 보인다(stage.css).
+    const fold = document.createElement("button"); fold.type = "button"; fold.className = "amb-fold";
+    const setFold = v => { b.classList.toggle("folded", v); fold.textContent = v ? "♪" : "›"; fold.setAttribute("aria-expanded", String(!v)); fold.setAttribute("aria-label", v ? "낮밤 · 빗소리 · 음악 단추 펴기" : "단추 접기"); };
+    fold.addEventListener("click", e => { e.stopPropagation(); setFold(!b.classList.contains("folded")); });
+    document.addEventListener("click", e => { if (!e.target.closest(".ambient-bar, [data-bgm-ui]")) setFold(true); });
+    setFold(true);
+    b.append(timeBtn, soundBtn, fold); document.body.appendChild(b);
     toastEl = document.createElement("div"); toastEl.className = "amb-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl);
     applyTime();
     music(b);

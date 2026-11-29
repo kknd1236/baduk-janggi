@@ -153,7 +153,7 @@
     ducked = false; applyVol();
     // 방 종류: <html data-bgm> 이 없으면 파일 이름으로(장기 쪽 페이지 · 교재 → 장기 테이프, 대국실 · 서고 · 그 시절 · 바둑 교재 → 바둑 테이프)
     let kind = "";
-    try { kind = w.document.documentElement.dataset.bgm || (/janggi/.test(w.location.pathname) ? "janggi" : /play|library|history|masters|baduk/.test(w.location.pathname) ? "baduk" : ""); } catch (e) {}
+    try { kind = w.document.documentElement.dataset.bgm || (/janggi/.test(w.location.pathname + w.location.search) ? "janggi" : /play|library|history|masters|baduk/.test(w.location.pathname + w.location.search) ? "baduk" : ""); } catch (e) {}
     setRoom(kind);
     if (w !== window) try { ["pointerup", "keydown", "touchend"].forEach(t => w.addEventListener(t, wake, true)); } catch (e) {}
     changed();
