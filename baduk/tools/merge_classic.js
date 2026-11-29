@@ -46,12 +46,16 @@ if (CHECK) process.exit(0);
 const order = Object.keys(BOOKS);
 const num = no => no.split("-").map(Number);
 ok.sort((a, b) => order.indexOf(a.book) - order.indexOf(b.book) || num(a.no)[0] - num(b.no)[0] || (num(a.no)[1] || 0) - (num(b.no)[1] || 0));
+// 이미 있던 문제는 id 를 그대로 둔다(벽 고침 · 이어 풀기 기록이 id 로 묶여 있음), 새 것은 뒤 번호
+let prev = []; try { prev = require(OUT); } catch (e) {}
+const oldId = new Map(prev.map(q => [q.title.split(" — ")[0], q.id]));
+let nextNo = prev.reduce((m, q) => Math.max(m, +q.id.slice(2)), 0);
 const out = ok.map((p, k) => {
   const bk = BOOKS[p.book], [s1, s2] = num(p.no);
   const where = s2 ? `${s1}편 ${s2}번` : `제${s1}문`;
   const what = p.ko ? (p.attacker === "b" ? "패로 잡기" : "패로 버티기") : p.attacker === "b" ? "잡기" : "살기";
   return {
-    id: "cl" + (k + 1), level: "고전", title: `${bk.name} ${where} — ${what}`, attacker: p.attacker, rows: p.rows,
+    id: oldId.get(`${bk.name} ${where}`) || "cl" + (++nextNo), level: "고전", title: `${bk.name} ${where} — ${what}`, attacker: p.attacker, rows: p.rows,
     ko: p.ko || undefined,
     src: `${bk.name}(${bk.han}, ${bk.year}) ${where}${p.swapped ? " · 원래 백 차례라 흑백을 바꿈" : ""}`
   };

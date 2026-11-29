@@ -1,0 +1,81 @@
+후보 73
+문제 아님 xxqj 2 w
+문제 아님 xxqj 209 b
+문제 아님 xxqj 121 b
+문제 아님 xxqj 248 w
+gokyoshumyo 1-74 같음 흑6수 흑8,0 백5,0 흑5,1 백4,0 흑6,0 백9,1 흑9,0 백7,0 흑8,0 백쉼 흑9,0 (60549ms)
+CHECKED {"book":"gokyoshumyo","no":"1-74","swapped":1,"attacker":"w","rows":[",,,O......#",",,OXX.XXO.#",",,,OX.XO,O#",",,,OOXXO,,#",",,,,,OO,,,#","###########"],"ko":1,"moves":6,"region":17}
+문제 아님 xxqj 277 b
+xxqj 14 같음 흑5수 흑0,1 백1,1 흑0,3 백0,0 흑2,2 백3,1 흑1,2 백1,3 흑0,1 (패) (225978ms)
+CHECKED {"book":"xxqj","no":"14","swapped":1,"attacker":"b","rows":[".O..X#","..O.X#","O..OX#",".OOXX#","XXX,,#","######"],"ko":1,"moves":5,"region":15}
+xxqj 11 같음 흑6수 흑1,2 백2,2 흑0,3 백0,2 흑0,4 백1,4 흑0,5 백0,0 흑1,5 백1,0 흑1,2 (312406ms)
+CHECKED {"book":"xxqj","no":"11","swapped":0,"attacker":"b","rows":["..OX#","OOOX#","...X#",".OX,#","..X,#","..X,#","#####"],"ko":1,"moves":6,"region":15}
+xxqj 334 같음 흑3수 흑2,2 백1,2 흑0,3 백2,4 흑0,4 (357508ms)
+CHECKED {"book":"xxqj","no":"334","swapped":1,"attacker":"b","rows":[".X,,,#","OOXX,#","....X#",".OOOX#","....X#","OOOX,#","XXX,X#","######"],"ko":1,"moves":3,"region":18}
+시간 넘음 xxqj 91 빈 점9
+시간 넘음 xxqj 306 빈 점6
+시간 넘음 xxqj 111 빈 점10
+시간 넘음 xxqj 205 빈 점10
+시간 넘음 xxqj 263 빈 점10
+시간 넘음 gokyoshumyo 2-3 빈 점10
+gokyoshumyo 3-81 같음 흑6수 흑1,0 백0,1 흑3,0 백2,1 흑0,3 백0,0 흑4,0 백1,1 흑0,2 백0,4 흑0,3 (303125ms)
+CHECKED {"book":"gokyoshumyo","no":"3-81","swapped":1,"attacker":"b","rows":["..O..#","...OX#",".OOXX#",".OX,,#",".XX,,#","######"],"ko":1,"moves":6,"region":15}
+gokyoshumyo 3-6 같음 흑4수 흑0,1 백1,1 흑0,2 백4,0 흑1,0 백5,0 흑2,1 (417475ms)
+CHECKED {"book":"gokyoshumyo","no":"3-6","swapped":1,"attacker":"b","rows":["..O...#","...OOX#",".OOXXX#",".XX,,,#","#######"],"ko":1,"moves":4,"region":15}
+시간 넘음 xxqj 102 빈 점11
+시간 넘음 xxqj 324 빈 점11
+시간 넘음 xxqj 307 빈 점11
+시간 넘음 xxqj 338 빈 점11
+시간 넘음 gokyoshumyo 3-72 빈 점11
+시간 넘음 xxqj 46 빈 점12
+시간 넘음 xxqj 165 빈 점12
+시간 넘음 xxqj 329 빈 점12
+시간 넘음 gokyoshumyo 2-22 빈 점12
+시간 넘음 gokyoshumyo 3-79 빈 점12
+시간 넘음 xxqj 79 빈 점13
+시간 넘음 xxqj 129 빈 점13
+시간 넘음 gokyoshumyo 1-12 빈 점13
+시간 넘음 gokyoshumyo 1-27 빈 점13
+시간 넘음 gokyoshumyo 2-2 빈 점13
+시간 넘음 gokyoshumyo 3-45 빈 점13
+시간 넘음 xxqj 122 빈 점14
+시간 넘음 xxqj 130 빈 점14
+시간 넘음 gokyoshumyo 2-1 빈 점14
+시간 넘음 gokyoshumyo 2-23 빈 점14
+시간 넘음 gokyoshumyo 3-2 빈 점14
+시간 넘음 gokyoshumyo 3-7 빈 점14
+시간 넘음 xxqj 35 빈 점15
+시간 넘음 gokyoshumyo 2-7 빈 점15
+오류 xxqj 40 Map maximum size exceeded
+시간 넘음 gokyoshumyo 3-69 빈 점15
+시간 넘음 xxqj 45 빈 점16
+시간 넘음 xxqj 75 빈 점16
+시간 넘음 gokyoshumyo 3-37 빈 점16
+시간 넘음 xxqj 134 빈 점17
+오류 xxqj 226 Map maximum size exceeded
+오류 xxqj 160 Map maximum size exceeded
+오류 xxqj 237 Map maximum size exceeded
+오류 xxqj 337 Map maximum size exceeded
+시간 넘음 xxqj 342 빈 점17
+시간 넘음 gokyoshumyo 2-14 빈 점17
+시간 넘음 gokyoshumyo 2-56 빈 점17
+시간 넘음 gokyoshumyo 3-1 빈 점17
+오류 gokyoshumyo 4-11 Map maximum size exceeded
+오류 xxqj 99 Map maximum size exceeded
+시간 넘음 xxqj 158 빈 점18
+오류 xxqj 161 Map maximum size exceeded
+시간 넘음 xxqj 164 빈 점18
+시간 넘음 xxqj 148 빈 점19
+시간 넘음 gokyoshumyo 1-1 빈 점19
+오류 gokyoshumyo 3-50 Map maximum size exceeded
+시간 넘음 gokyoshumyo 1-18 빈 점19
+시간 넘음 gokyoshumyo 4-45 빈 점19
+시간 넘음 xxqj 18 빈 점20
+오류 xxqj 210 Map maximum size exceeded
+오류 xxqj 146 Map maximum size exceeded
+시간 넘음 xxqj 21 빈 점20
+오류 xxqj 64 Map maximum size exceeded
+오류 gokyoshumyo 1-2 Map maximum size exceeded
+오류 gokyoshumyo 4-95 Map maximum size exceeded
+오류 gokyoshumyo 3-19 Map maximum size exceeded
+끝 {"후보":73,"통과":6,"시간넘음":47}

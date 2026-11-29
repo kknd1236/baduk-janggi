@@ -40,7 +40,11 @@ function build(p) {
         if (strict.settled(r.board, USER) || depth >= MAX_USER_MOVES) { n.ok[i] = { end: 1 }; continue; }
         if (p.ko && r.ko !== -1) { n.ok[i] = { end: 1, ko: 1 }; continue; } // 내가 패를 땄다
         const rep = reply(r.board, r.ko, true);
-        if (rep.i == null) { n.ok[i] = { r: null, next: node(r.board, -1, depth + 1) }; continue; }
+        if (rep.i == null) {
+          const next = node(r.board, -1, depth + 1);
+          // 상대가 손을 뺐는데 더 둘 정답이 없으면 이미 끝난 것(손 빼도 이김) — 안 그러면 어디를 두어도 오답이 된다 (2026-11-29)
+          n.ok[i] = Object.keys(next.ok).length ? { r: null, next } : { end: 1 }; continue;
+        }
         if (p.ko && rep.r.ko !== -1) { n.ok[i] = { r: rep.i, end: 1, ko: 1 }; continue; } // 상대가 패를 땄다
         n.ok[i] = { r: rep.i, next: node(rep.r.board, rep.r.ko, depth + 1) };
       } else {

@@ -568,4 +568,5 @@ body { padding-bottom: 56px; }
 .pr-mine { margin-top: 12px; font-size: 14px; }
 .pr-mine summary { cursor: pointer; }
 .pr-opt > * { min-width: 0; }
+.pr-sel { font: inherit; font-size: 14px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; max-width: 100%; }
 .pr-voice select { flex: 1 1 10em; min-width: 0; }

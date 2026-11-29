@@ -1,4 +1,4 @@
-/* 대국실 — 9 · 13 · 19줄 판에서 사람끼리, 또는 KataGo(사람 흉내 5급~2단) · 브라우저 AI(작은 신경망)와 둔다.
+/* 대국실 — 9 · 13 · 19줄 판에서 사람끼리, 또는 KataGo(사람 흉내 9급~5단 · 프로 · 최강) · 브라우저 AI(작은 신경망)와 둔다. AI 대 AI 관전도(11-29).
    (11-28) 설정 창(판 모양 · 색 · 초읽기 목소리 · KataGo 안내) · AI 조언 탭 · 형세판단 · 나가기(자동 저장) · 내 기보 목록 · AI 해설.
    규칙은 goban.js, AI 는 로컬 다리(docs/baduk/tools/katago_bridge.py, 127.0.0.1:8766)를 거친다.
    다리가 없으면 사람끼리 두기만 열고 「AI 준비 중」 이라고 알린다.
@@ -150,7 +150,7 @@
     const b = byo();
     if (!b || !g || g.over || scoring || busy || view !== null) return;
     const side = g.toPlay;
-    if (vsAI() && side !== me) return;
+    if (ava() || (vsAI() && side !== me)) return;
     clk.side = side; clk.left = b.sec;
     if (!clk.announced[side]) { clk.announced[side] = true; if (getVoice().count !== false) speak("삼십 초", true); }
     clk.timer = setInterval(() => {
@@ -264,10 +264,22 @@
 
   function say(t, cls) { msgEl.textContent = t; msgEl.className = "msg " + (cls || ""); }
   const vsAI = () => S.opp === "ai" || S.opp === "web";
-  const RANKS = ["5k", "4k", "3k", "2k", "1k", "1d", "2d"], rankName = r => r.replace("k", "급").replace("d", "단");
-  const aiName = () => (S.opp === "web" ? "브라우저 AI " : "KataGo ") + rankName(S.rank);
-  const isAiTurn = () => vsAI() && g && !g.over && !scoring && g.toPlay !== me;
-  const nameOf = c => vsAI() ? (c === me ? "나" : aiName()) : (g.meta && (c === 1 ? g.meta.black : g.meta.white)) || CNAME(c);
+  // AI 대 AI 관전(2026-11-29): 흑 · 백 AI 를 따로 고른다 — S.aiB · S.aiW = "web:1d"(브라우저 AI) | "ai:pro"(KataGo), S.speed = 수 사이 쉼(ms)
+  const ava = () => S.opp === "aivai";
+  // 세기(2026-11-29): 9급~5단. KataGo 는 다리가 알려 주는 목록(engine.ranks — 새 다리면 프로 · 최강까지), 브라우저 AI 는 9급~5단
+  const RANKS = ["9k", "8k", "7k", "6k", "5k", "4k", "3k", "2k", "1k", "1d", "2d", "3d", "4d", "5d"], KG_ONLY = ["pro", "max"];
+  const rankName = r => r === "pro" ? "프로" : r === "max" ? "최강" : String(r).replace("k", "급").replace("d", "단");
+  const kgRanks = () => (engine.ranks && engine.ranks.length ? engine.ranks : ["5k", "4k", "3k", "2k", "1k", "1d", "2d"]);
+  const fitRank = (eng, r) => eng === "web" ? (RANKS.includes(r) ? r : "5d") : (kgRanks().includes(r) ? r : kgRanks().includes("1d") ? "1d" : kgRanks()[0]);
+  function sideAI(c) {
+    if (!ava()) return { eng: S.opp, rank: fitRank(S.opp, S.rank) };
+    const [e, r] = String((c === 1 ? S.aiB : S.aiW) || "web:1d").split(":"), eng = e === "ai" && aiReady() ? "ai" : "web";
+    return { eng, rank: fitRank(eng, r) };
+  }
+  const aiName = c => { const a = sideAI(c == null ? 3 - me : c); return (a.eng === "web" ? "브라우저 AI " : "KataGo ") + rankName(a.rank); };
+  let paused = false;
+  const isAiTurn = () => !!g && !g.over && !scoring && (ava() ? !paused : vsAI() && g.toPlay !== me);
+  const nameOf = c => ava() ? aiName(c) : vsAI() ? (c === me ? "나" : aiName(c)) : (g.meta && (c === 1 ? g.meta.black : g.meta.white)) || CNAME(c);
 
   // ── 착점
   const ERR = {
@@ -291,6 +303,7 @@
     }
     if (view !== null) { say("지난 수를 보는 중이에요. ⏭ 를 눌러 끝 수로 가면 이어 둘 수 있어요."); return; }
     if (g.over) { say("대국이 끝났어요. 새 판을 열거나 복기해 보세요."); return; }
+    if (ava()) { say("AI 끼리 두는 판이에요. ⏸ 로 멈추고 ◀ ▶ 로 지난 수를 볼 수 있어요."); return; }
     if (busy || isAiTurn()) { say("상대가 생각 중이에요…"); return; }
     const r = g.tryPlay(i, g.toPlay);
     if (r.err) { say(ERR[r.err] || "둘 수 없는 자리예요.", "no"); ghost = -1; drawBoard(); renderConfirm(); return; }
@@ -305,7 +318,7 @@
     afterMove();
   }
   function doPass() {
-    if (!g || g.over || scoring || busy || isAiTurn() || view !== null) return;
+    if (!g || g.over || scoring || busy || isAiTurn() || view !== null || ava()) return;
     const c = g.toPlay, r = g.pass(); ghost = -1;
     say(`${CNAME(c)} 쉼.` + (r.bothPassed ? "" : " 상대도 쉬면 계가로 넘어갑니다."));
     if (r.bothPassed) return enterScoring();
@@ -314,17 +327,22 @@
   function afterMove() {
     judge = null;
     persist(); renderAll();
-    if (isAiTurn()) aiMove(); else startClock();
+    if (isAiTurn()) {
+      if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, +S.speed || 1000); }
+      else aiMove();
+    } else startClock();
   }
 
   // ── AI 차례
   async function aiMove() {
-    if (S.opp === "web") return webMove();
+    if (!g || busy) return;
+    const A = sideAI(g.toPlay);
+    if (A.eng === "web") return webMove();
     if (!aiReady()) { say("AI 가 준비되지 않았어요. 다리를 켜고 [AI 다시 두기]를 누르거나, 사람끼리 이어 두세요.", "no"); renderAll(); return; }
     const id = gameId, c = g.toPlay;
-    busy = true; stopClock(); renderAll(); say(`${nameOf(c)}(${CNAME(c)})가 생각 중…`);
+    busy = true; stopClock(); renderAll(); say(`${nameOf(c)}(${CNAME(c)})가 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
     try {
-      const r = await post("/genmove", payload({ color: c === 1 ? "B" : "W", rank: S.rank }), 120000);
+      const r = await post("/genmove", payload({ color: c === 1 ? "B" : "W", rank: A.rank }), 120000);
       if (id !== gameId || !g || g.over) return;
       busy = false;
       const i = GB.fromGTP(r.move, g.N);
@@ -347,7 +365,7 @@
       if (g.play(i).err) g.play(i, true);
       fresh = i; clack();
       const cap = g.moves[g.moves.length - 1].captured.length;
-      say(`${g.moves.length}수 ${CNAME(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}. 당신 차례.${note || ""}`);
+      say(`${g.moves.length}수 ${CNAME(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}.${ava() ? " " + nameOf(3 - c) + " 차례." : " 당신 차례."}${note || ""}`);
     }
     afterMove();
   }
@@ -358,7 +376,7 @@
   function getWorker() {
     if (workerReady) return workerReady;
     workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=8", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      worker = new Worker(new URL("play_net.js?v=10", location.href)); // v: 바꾸면 옛 사본을 안 씀
       worker.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
@@ -385,7 +403,7 @@
     const N2 = g.N * g.N, cand = [];
     for (let i = 0; i < N2; i++) if (g.legal(i)) cand.push([i, logits[i]]);
     cand.push([-1, passLogit]);
-    return PlayNet.pick(cand, g.moves.length, S.rank);
+    return PlayNet.pick(cand, g.moves.length, sideAI(g.toPlay).rank);
   }
   async function webMove() {
     const id = gameId, c = g.toPlay;
@@ -518,7 +536,7 @@
 
   // ── 내 기보: 둔 판 목록(이 브라우저, 최근 60판) — 끝나거나 나갈 때 저절로 남김
   const GKEY = "bj.play.games";
-  const oppText = r => r.name ? r.name : r.opp === "ai" ? "KataGo " + rankName(r.rank || "1d") : r.opp === "web" ? "브라우저 AI " + rankName(r.rank || "1d") : "사람끼리";
+  const oppText = r => r.name ? r.name : r.opp === "aivai" ? "AI 대 AI" : r.opp === "ai" ? "KataGo " + rankName(r.rank || "1d") : r.opp === "web" ? "브라우저 AI " + rankName(r.rank || "1d") : "사람끼리";
   function saveRec(extra) {
     if (!g || (!g.moves.length && !g.over)) return;
     if (!recId) recId = Date.now();
@@ -592,6 +610,7 @@
         drawBoard(); renderScore();
       } catch (e) { /* 손으로 표시 */ }
     }
+    if (ava() && scoring) setTimeout(() => { if (scoring && ava()) confirmScore(); }, 1500);   // AI 대 AI 는 저절로 계가
   }
   function renderScore() {
     if (!scoring) { ui.scoreBox.hidden = true; return; }
@@ -647,14 +666,16 @@
     gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; recId = Date.now(); pendingCur = null;
     const hc = S.handicap >= 2 && S.size >= 9 ? S.handicap : 0;
     g = new GB.Game({ size: S.size, handicap: hc });
-    if (vsAI()) {
+    paused = false;
+    if (ava()) { me = 1; g.meta = { black: aiName(1), white: aiName(2), event: "바둑왕 대국실 — AI 대 AI" }; }
+    else if (vsAI()) {
       me = hc ? 1 : S.color === "white" ? 2 : S.color === "nigiri" ? (Math.random() < .5 ? 1 : 2) : 1;
       if (!store.get("bj.play.plan", null)) store.set("bj.play.plan", ymd(new Date()));
       g.meta = { black: nameOf(1), white: nameOf(2), event: "바둑왕 대국실" };
     } else { me = 1; g.meta = { black: "흑", white: "백", event: "바둑왕 대국실" }; }
     resetClock();
     const hcText = hc ? `${hc}점 접바둑(덤 ${g.komi}) — 백이 먼저 둡니다.` : `호선(덤 ${g.komi}) — 흑이 먼저 둡니다.`;
-    say(`${S.size}줄 ${hcText}` + (vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
+    say(`${S.size}줄 ${hcText}` + (ava() ? ` 흑 ${aiName(1)} · 백 ${aiName(2)} — 지켜보세요.` : vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
     tab = "play"; showSetup(false); persist(); renderAll();
     window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "baduk" } }));
     speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` + (g.toPlay === me ? "먼저 두세요." : "상대가 먼저 둡니다.") : (hc ? "백이 먼저 둡니다." : "흑이 먼저 둡니다.")) + " 잘 부탁드립니다.");
@@ -662,7 +683,7 @@
   }
 
   // ── 저장(이 브라우저) · SGF
-  function persist() { if (g && !g.over) store.set("bj.play.cur", { sgf: g.toSGF(), S: { opp: S.opp, rank: S.rank, byo: S.byo }, me, recId, n: g.moves.length, size: g.N }); }
+  function persist() { if (g && !g.over) store.set("bj.play.cur", { sgf: g.toSGF(), S: { opp: S.opp, rank: S.rank, byo: S.byo, aiB: S.aiB, aiW: S.aiW, speed: S.speed }, me, recId, n: g.moves.length, size: g.N }); }
   let pendingCur = null; // 다시 왔을 때 「이어 둘까요?」
   function restore() {
     const cur = store.get("bj.play.cur", null); if (!cur) return false;
@@ -698,6 +719,7 @@
     view = k === n ? null : k; ghost = -1; marks = []; judge = null;
     if (view === null) { say(`${n}수 — 끝 수입니다.`); startClock(); } else { stopClock(); say(`${k}수째 판(모두 ${n}수)`); }
     renderAll();
+    if (view === null && ava() && isAiTurn() && !busy) aiMove();
   }
 
   // ── 복기(최강 설정): 승률 그래프 · 큰 손해 수 3개
@@ -718,7 +740,7 @@
         renderReview();
         if (j.done) break;
       }
-      reviewData.busy = false; saveReview(); renderReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
+      reviewData.busy = false; saveReview(); renderReview(); announceReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
     } catch (e) { reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); }
   }
   // 브라우저 AI 해설: 수마다 가치 머리로 승률 · 집 차이, 정책 1위를 「나았던 수」로
@@ -742,8 +764,28 @@
         });
         renderReview();
       }
-      reviewData.busy = false; saveReview(); renderReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
+      reviewData.busy = false; saveReview(); renderReview(); announceReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
     } catch (e) { if (id !== gameId) return; reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); }
+  }
+  // 큰 손해: 둔 쪽의 승률이 가장 많이 떨어진 수(사람 대 AI 면 내 수만), 큰 것부터
+  function bigLosses() {
+    const T = reviewData.turns, n = g.moves.length, loss = [];
+    for (let t = 0; t < n; t++) {
+      if (!T[t] || !T[t + 1] || g.moves[t].i < 0 && !T[t].best) continue;
+      const c = g.moves[t].c, d = c === 1 ? T[t].winrate - T[t + 1].winrate : T[t + 1].winrate - T[t].winrate;
+      const ds = T[t].scoreLead != null && T[t + 1].scoreLead != null ? (c === 1 ? T[t].scoreLead - T[t + 1].scoreLead : T[t + 1].scoreLead - T[t].scoreLead) : null;
+      if (vsAI() && c !== me) continue;
+      if (T[t].best && T[t].best === GB.toGTP(g.moves[t].i, g.N)) continue; // AI 와 같은 수는 실수 아님
+      loss.push({ t, c, d, ds, best: T[t].best, pv: T[t].pv || [] });
+    }
+    loss.sort((a, b) => b.d - a.d);
+    return loss.filter(l => l.d > .02);
+  }
+  // 해설이 끝나면 사범(sabeom.js)에게 가장 큰 손해 수 하나를 — 「오늘 배울 것」에 더한다
+  function announceReview() {
+    const l = vsAI() && g.over ? bigLosses()[0] : null; if (!l || g.moves[l.t].i < 0) return;
+    window.dispatchEvent(new CustomEvent("bj:review", { detail: { game: "baduk", n: l.t + 1, size: g.N, at: GB.label(g.moves[l.t].i, g.N),
+      best: l.best ? GB.label(GB.fromGTP(l.best, g.N), g.N) : "", pct: Math.round(l.d * 100) } }));
   }
   function renderReview() {
     const box = ui.review;
@@ -757,18 +799,7 @@
     const W = 320, H = 110, x = t => 6 + (W - 12) * t / Math.max(1, n), y = w => 6 + (H - 12) * (1 - w);
     let pts = "";
     for (let t = 0; t <= n; t++) if (T[t]) pts += `${x(t).toFixed(1)},${y(T[t].winrate).toFixed(1)} `;
-    // 큰 손해: 둔 쪽의 승률이 가장 많이 떨어진 수
-    const loss = [];
-    for (let t = 0; t < n; t++) {
-      if (!T[t] || !T[t + 1] || g.moves[t].i < 0 && !T[t].best) continue;
-      const c = g.moves[t].c, d = c === 1 ? T[t].winrate - T[t + 1].winrate : T[t + 1].winrate - T[t].winrate;
-      const ds = T[t].scoreLead != null && T[t + 1].scoreLead != null ? (c === 1 ? T[t].scoreLead - T[t + 1].scoreLead : T[t + 1].scoreLead - T[t].scoreLead) : null;
-      if (vsAI() && c !== me) continue;
-      if (T[t].best && T[t].best === GB.toGTP(g.moves[t].i, g.N)) continue; // AI 와 같은 수는 실수 아님
-      loss.push({ t, c, d, ds, best: T[t].best, pv: T[t].pv || [] });
-    }
-    loss.sort((a, b) => b.d - a.d);
-    const top = loss.slice(0, 5).filter(l => l.d > .02);
+    const top = bigLosses().slice(0, 5);
     const cur = view === null ? n : view;
     box.innerHTML = `<h4>AI 해설 — ${reviewData.src || "KataGo"} <small>흑 승률 그래프</small></h4>` +
       `<svg class="pr-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="수마다 흑 승률 그래프">` +
@@ -802,7 +833,7 @@
       : st === "error" ? "KataGo 준비 중 — " + engine.message + " 사람끼리 · 브라우저 AI 는 지금도 됩니다."
       : "KataGo 준비 중 — 다리가 꺼져 있어요. 지금은 사람끼리, 또는 <b>브라우저 AI</b>(작은 신경망)와 둘 수 있어요. " +
         '<button class="btn" type="button" data-kg-help>KataGo 받는 곳 · 켜는 법</button>';
-    if (st === "ready") ui.engine.innerHTML = "AI: KataGo 준비됨 — 사람 흉내 5급~2단, 형세판단 · 조언 · 해설.";
+    if (st === "ready") ui.engine.innerHTML = "AI: KataGo 준비됨 — 사람 흉내 " + rankName(kgRanks()[0]) + "~" + rankName(kgRanks().filter(x => !KG_ONLY.includes(x)).pop()) + (kgRanks().includes("pro") ? " · 프로 · 최강" : "") + ", 형세판단 · 조언 · 해설 · AI 대 AI.";
     const hb = ui.engine.querySelector("[data-kg-help]"); if (hb) hb.addEventListener("click", () => openSettings("katago"));
     renderSetup();
     if (!ui.settings.hidden) renderSettings();
@@ -908,10 +939,35 @@
     }
     const off = aiReady() ? null : "AI 준비 중";
     if (S.opp === "ai" && off && !box.hidden) S.opp = "human";
-    box.appendChild(chips("상대", "opp", [{ v: "human", t: "사람끼리" }, { v: "ai", t: "KataGo <small>5급~2단</small>", off },
-      { v: "web", t: "브라우저 AI <small>작은 신경망</small>", off: window.Worker && location.protocol !== "file:" ? null : "웹 서버로 열어야 해요" }]));
+    const kgSpan = () => { const r = kgRanks(); return rankName(r[0]) + "~" + rankName(r.filter(x => !KG_ONLY.includes(x)).pop()) + (r.includes("pro") ? " · 프로 · 최강" : ""); };
+    box.appendChild(chips("상대", "opp", [{ v: "human", t: "사람끼리" }, { v: "ai", t: `KataGo <small>${kgSpan()}</small>`, off },
+      { v: "web", t: "브라우저 AI <small>작은 신경망</small>", off: webOK() ? null : "웹 서버로 열어야 해요" },
+      { v: "aivai", t: "AI 대 AI <small>관전</small>", off: webOK() || aiReady() ? null : "웹 서버로 열거나 KataGo 다리를 켜야 해요" }]));
     if (S.opp === "web") box.appendChild(h("p", "sub pr-plan", WEB_NOTE));
-    if (vsAI()) box.appendChild(chips("AI 세기", "rank", RANKS.map(r => ({ v: r, t: rankName(r) }))));
+    if (vsAI()) {
+      const list = S.opp === "ai" ? kgRanks() : RANKS;
+      if (!list.includes(S.rank)) S.rank = fitRank(S.opp, S.rank);
+      box.appendChild(chips("AI 세기", "rank", list.map(r => ({ v: r, t: rankName(r) }))));
+      box.appendChild(h("p", "sub pr-plan", S.opp === "ai"
+        ? "9급~5단은 그 급수 사람이 둘 법한 수(KataGo 사람 흉내 모델 — 세기를 잰 것은 5급~2단). <b>프로</b>는 2023년 프로 기보 흉내에 수읽기를 더함, <b>최강</b>은 KataGo 그대로(프로보다 훨씬 셈). 프로 · 최강은 한 수에 몇 초."
+        : "브라우저 AI 는 5급~2단만 KataGo 와 두어 세기를 맞췄어요. 9급~6급 · 3단~5단은 미루어 정한 값이라 실제와 다를 수 있어요(3단 이상은 KataGo 권함)."));
+    }
+    if (ava()) {   // 흑 · 백 AI 고르기(고르기 칸) · 빠르기
+      const opts = [].concat(webOK() ? RANKS.map(r => ["web:" + r, "브라우저 AI " + rankName(r)]) : [], aiReady() ? kgRanks().map(r => ["ai:" + r, "KataGo " + rankName(r)]) : []);
+      const prefer = (re, d) => (opts.find(o => re.test(o[0])) || opts[0] || [d])[0];
+      if (!S.aiB || !opts.some(o => o[0] === S.aiB)) S.aiB = prefer(/:1k$/, "web:1k");
+      if (!S.aiW || !opts.some(o => o[0] === S.aiW)) S.aiW = prefer(/:1d$/, "web:1d");
+      ["aiB", "aiW"].forEach(k => {
+        const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", k === "aiB" ? "흑 AI" : "백 AI"));
+        const sel = document.createElement("select"); sel.className = "pr-sel"; sel.setAttribute("aria-label", k === "aiB" ? "흑 AI" : "백 AI");
+        opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = S[k] === v; sel.appendChild(o); });
+        sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); });
+        row.appendChild(sel); box.appendChild(row);
+      });
+      if (!S.speed) S.speed = 1000;
+      box.appendChild(chips("빠르기", "speed", [{ v: 300, t: "빠르게" }, { v: 1000, t: "보통" }, { v: 2500, t: "천천히" }]));
+      box.appendChild(h("p", "sub pr-plan", "AI 끼리 끝까지 둡니다. 두는 중에 ⏸ 멈춤 · ◀ ▶ 로 지난 수 보기, 계가도 저절로 · 끝나면 「AI 해설」로 승부처."));
+    }
     box.appendChild(chips("판", "size", [19, 13, 9].map(n => ({ v: n, t: n + "줄" }))));
     const maxH = S.size === 9 ? 5 : 9;
     if (S.handicap > maxH) S.handicap = maxH;
@@ -938,7 +994,7 @@
   }
   // 브라우저 AI 안내(세기 맞추기 결과에 따라 고침 — 작업내역 11-28)
   const WEB_NOTE = "브라우저 AI: KataGo 의 옛 작은 신경망(b10c128)을 이 브라우저에서만 돌려, 읽기 없이 첫 느낌(정책)으로 둡니다. 세기는 가끔 「한눈팔기」(가장 좋은 수 대신 그럴듯한 다른 수)를 섞어 같은 급수 KataGo 사람 흉내와 비슷하게 맞췄어요(19줄 6판씩 대국으로 잼). 웹GPU 가 되는 브라우저는 그래픽 칩으로 한 수 순식간, 안 되면 1~2초. 처음 한 번 약 6MB 를 읽습니다.";
-  function showSetup(on) { ui.setup.hidden = !on; ui.game.hidden = on; if (on) { stopClock(); renderSetup(); } else if (g) renderAll(); }
+  function showSetup(on) { if (on && ava() && g && !g.over) paused = true; ui.setup.hidden = !on; ui.game.hidden = on; if (on) { stopClock(); renderSetup(); } else if (g) renderAll(); }
 
   function renderPlayers() {
     if (!g || !ui.players) return;
@@ -967,7 +1023,9 @@
     const can = live && !g.over && !scoring && !busy && !isAiTurn();
     A.pass.disabled = !can; A.undo.disabled = busy || !!scoring || !n; A.resign.disabled = !!g.over || !!scoring;
     A.score.hidden = !!scoring || !!g.over; A.score.disabled = busy;
-    A.retry.hidden = !(vsAI() && isAiTurn() && !busy);
+    A.retry.hidden = !((vsAI() || ava()) && isAiTurn() && !busy);
+    A.pause.hidden = !ava() || !!g.over; A.pause.textContent = paused ? "▶ 이어 보기" : "⏸ 멈춤";
+    A.pass.hidden = A.undo.hidden = A.resign.hidden = ava(); if (ava()) A.score.hidden = true;
     A.review.hidden = !((aiReady() || webOK()) && n >= 2 && (g.over || S.opp === "human"));
     A.judge.disabled = !live || !!scoring || busy || !!(judge && judge.busy) || !(aiReady() || webOK());
     ui.scoreActs.hidden = !scoring;
@@ -1015,6 +1073,7 @@
               <button class="btn" type="button" data-act="resign">기권</button>
               <button class="btn" type="button" data-act="judge">형세판단</button>
               <button class="btn" type="button" data-act="retry" hidden>AI 다시 두기</button>
+              <button class="btn" type="button" data-act="pause" hidden>⏸ 멈춤</button>
             </div>
             <div class="row pr-nav" aria-label="지난 수 보기">
               <button class="btn" type="button" data-nav="first" aria-label="처음">⏮</button>
@@ -1039,7 +1098,7 @@
     ui.settings = q(".pr-settings"); ui.judgeBox = q(".pr-judge"); ui.advice = q(".pr-advice"); ui.gamesBox = q(".pr-gamesbox");
     msgEl = q(".msg");
     const act = k => q(`[data-act=${k}]`);
-    ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review"), judge: act("judge") };
+    ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review"), judge: act("judge"), pause: act("pause") };
     svg = el("svg", { role: "application", "aria-label": "바둑판 — 눌러서 착점. 화살표로 움직이고 Enter 로 둘 수 있어요.", tabindex: 0 });
     q(".pr-board").appendChild(svg);
     svg.addEventListener("click", e => onPoint(pointFromEvent(e)));
@@ -1059,6 +1118,10 @@
     act("score").addEventListener("click", () => { if (!g.over && !busy) { stopClock(); enterScoring(); } });
     act("resign").addEventListener("click", resign);
     act("retry").addEventListener("click", aiMove);
+    act("pause").addEventListener("click", () => {   // AI 대 AI 멈춤 · 이어 보기
+      paused = !paused; say(paused ? "멈췄어요. ▶ 이어 보기로 다시." : "이어 봅니다.");
+      renderAll(); if (!paused && isAiTurn() && !busy && view === null) aiMove();
+    });
     act("scoreok").addEventListener("click", confirmScore);
     act("scoreno").addEventListener("click", cancelScore);
     act("save").addEventListener("click", saveSGF);

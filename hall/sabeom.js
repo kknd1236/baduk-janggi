@@ -18,7 +18,7 @@
   const LIST = [
     { id: "b-yun", game: "baduk", role: "friend", mark: "茶", name: "다실의 윤 선생", place: "정원 · 다실",
       who: "차를 우리며 느긋하게 두는 동네 어른. 이기고 지는 것보다 한 판을 끝까지 두는 것을 좋아합니다.",
-      play: { opp: "web", rank: "5k", size: 9, handicap: 0, color: "black" }, note: "9줄 호선 · 5급",
+      play: { opp: "web", rank: "5k", size: 9, handicap: 0, color: "black" }, note: "9줄 호선 · 5급", bgm: "baduk-garden",
       hi: "차 한 잔 하면서 작은 판으로 가볍게 둬 봅시다.", win: "허허, 오늘은 제가 배웠습니다.", lose: "좋은 판이었어요. 차 한 잔 더 하고 또 둡시다." },
     { id: "b-han", game: "baduk", role: "teach", mark: "韓", name: "한 사범", place: "기원",
       who: "기원 입구 자리를 지키는 꼼꼼한 사범. 급소와 연결을 먼저 봅니다. 5급~3급 상대.",
@@ -36,7 +36,7 @@
 
     { id: "j-dong", game: "janggi", role: "friend", mark: "童", name: "마당의 동수", place: "야외 마당",
       who: "평상 위에서 아무하고나 한 판 두자고 조르는 동네 아이. 공짜 말은 잘 잡지만 함정에 잘 빠집니다.",
-      play: { opp: "ai", level: 2, me: "cho" }, note: "2단계 · 내가 초",
+      play: { opp: "ai", level: 2, me: "cho" }, note: "2단계 · 내가 초", bgm: "janggi-yard",
       hi: "형, 한 판만! 나 요즘 차 잘 잡는다?", win: "에이, 한 판 더 해!", lose: "내가 이겼다! 형도 차를 잘 지켜야 해." },
     { id: "j-grandpa", game: "janggi", role: "teach", mark: "翁", name: "사랑방 할아버지", place: "사랑방",
       who: "장군을 부를 때마다 왜 그 수인지 말해 주는 할아버지. 세 수 앞을 봅니다.",
@@ -44,7 +44,7 @@
       hi: "자, 한 판 두자꾸나. 모르면 물어보렴.", win: "허허, 많이 늘었구나.", lose: "괜찮다. 어디서 말을 잃었는지 같이 보자꾸나." },
     { id: "j-park", game: "janggi", role: "challenge", mark: "市", name: "장터 박 영감", place: "장터",
       who: "장날마다 장기판을 펴는 소문난 고수. 진심으로 깊이 읽습니다.",
-      play: { opp: "ai", level: 4, me: "cho" }, note: "4단계(진심) · 내가 초",
+      play: { opp: "ai", level: 4, me: "cho" }, note: "4단계(진심) · 내가 초", bgm: "janggi-yard",
       goal: "박 영감을 이기기 — 외통이면 더 좋고", hi: "젊은이, 장터 장기는 물리기 없네.",
       win: "허, 내가 졌네! 오늘 막걸리는 내가 사지.", lose: "다음 장날에 또 오게." }
   ];
@@ -114,6 +114,8 @@
       cur = want;
     } else cur = byId((store.get(CUR, {}) || {})[GAME] || "");
     if (cur && cur.game !== GAME) cur = null;
+    // 음악 · 공간 소리(bgm.js · ambient.js): 야외 친선 · 장터 사범이면 정원 · 마당 음악과 바람 · 새소리, 아니면 대국실(명상)
+    if (cur && cur.bgm) document.documentElement.dataset.bgm = cur.bgm;
   }
   // 지금 판 설정이 그 사범의 것인가(사용자가 설정을 바꾸면 사범 대국이 아님)
   function matches(p, d) {
@@ -141,12 +143,27 @@
       <div class="sb-act"><a class="btn" href="sulyeon.html#g=${GAME}">상대 바꾸기</a><button class="btn" type="button" data-sb-off>사범 없이</button></div>`;
     box.querySelector("[data-sb-off]").addEventListener("click", () => { const all = store.get(CUR, {}) || {}; delete all[GAME]; store.set(CUR, all); cur = null; renderBanner(); });
   }
+  // 방금 끝난 판을 복기하면 가장 큰 손해 수를 「오늘 배울 것」과 기록에 더한다(판마다 한 번)
+  let fresh = null; // 방금 끝난 판: { logged }
+  function addReview(d) {
+    const card = document.getElementById("sbLesson"), ol = card && card.querySelector("ol");
+    if (!fresh || !ol) return;
+    const part = d.n <= d.size * 2 ? "포석" : d.n > d.size * 8 ? "끝내기" : "중반";
+    const text = `${d.n}수(${d.at})에서 승률이 ${d.pct}% 떨어졌어요${d.best ? ` — ${d.best} 이(가) 나았습니다` : ""}. 그 장면을 다시 두어 보세요.`;
+    ol.insertAdjacentHTML("beforeend", `<li><span class="sb-tag">${part} 실수</span> ${esc(text)}</li>`);
+    if (fresh.logged) {
+      const all = store.get(COACH, {}) || {}, e = (all.log || [])[0];
+      if (e) { e.tags = (e.tags || []).concat(part + " 실수"); e.lessons = (e.lessons || []).concat(text); store.set(COACH, all); }
+    }
+    card.hidden = false; fresh = null;
+  }
   function showLessons(d) {
     const p = matches(cur, d) ? cur : null;
     const L = d.game === "baduk" ? badukLessons(d) : janggiLessons(d);
     const won = d.game === "baduk" ? d.over && d.over.winner === d.me : d.end && d.end.winner === d.me;
     const draw = d.game === "janggi" && d.end && !d.end.winner;
     if (d.vsAI) addCoach({ d: ymd(new Date()), game: d.game, sabeom: p ? p.id : "", role: p ? p.role : "", won: !!won, draw: !!draw, tags: L.map(x => x.tag), lessons: L.map(x => x.text) });
+    fresh = { logged: !!d.vsAI };
     const card = document.getElementById("sbLesson"); if (!card) return;
     const say = p ? `<p class="sb-say"><i class="sb-mark sm" aria-hidden="true">${esc(p.mark)}</i> ${esc(p.name)}: 「${esc(won ? p.win : p.lose)}」` +
       (p.role === "challenge" ? ` <b class="${won ? "ok" : "no"}">도전 ${won ? "성공" : "실패"}</b>` : "") + "</p>" : "";
@@ -159,7 +176,8 @@
   }
   if (GAME) {
     window.addEventListener("bj:gameover", e => { try { if (e.detail && e.detail.game === GAME) showLessons(e.detail); } catch (x) { console.warn("sabeom", x); } });
-    window.addEventListener("bj:gamestart", () => { const c = document.getElementById("sbLesson"); if (c) c.hidden = true; });
+    window.addEventListener("bj:review", e => { try { if (e.detail && e.detail.game === GAME) addReview(e.detail); } catch (x) { console.warn("sabeom", x); } });
+    window.addEventListener("bj:gamestart", () => { fresh = null; const c = document.getElementById("sbLesson"); if (c) c.hidden = true; });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountBanner); else mountBanner();
   }
 

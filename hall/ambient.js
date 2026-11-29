@@ -34,56 +34,110 @@
   applyTime();
   setInterval(applyTime, 60000);
 
-  // ── 빗소리
-  let ctx, master, on = false, chimeT, dropT;
-  function noiseBuffer(c) {
+  // ── 공간 소리(2026-11-29 음악 콘셉트 — 음악이 주인공이 아니라 장소를 은근히 만드는 소리)
+  //   빗소리(비 오는 날의 기원) · 실내(기원 · 사랑방의 낮은 방 울림과 가끔 풍경) · 바람과 새(정원 · 마당, 아주 약하게) · 물소리(강의 · 문제 풀이)
+  //   「방에 맞게」를 고르면 방마다 어울리는 소리로: 대청 · 바둑방 · 장기방 = 실내, 정원 · 마당 = 바람과 새, 교재 · 수련장 = 물소리, 대국실 = 실내(더 작게).
+  //   bj.sound = "0"(끔) | "auto" | "rain" | "room" | "garden" | "stream" (옛 "1" 은 빗소리). 음량 bj.amb.vol(0~10, 기본 6).
+  //   대국실에서는 음악과 같은 「대국 중」 배율을 따른다(bgm.js focusMul) — 돌 놓는 소리와 겹치지 않게.
+  const SOUNDS = { rain: "빗소리", room: "실내", garden: "바람 · 새", stream: "물소리" };
+  const CYCLE = ["0", "auto", "rain", "room", "garden", "stream"];
+  let ctx, master, on = false, kindNow = "", timers = [];
+  let pick = store.get("bj.sound", "0"); if (pick === "1") pick = "rain"; if (!CYCLE.includes(pick)) pick = "0";
+  let ambVol = +store.get("bj.amb.vol", "6"); if (!(ambVol >= 0 && ambVol <= 10)) ambVol = 6;
+  const pageKind = () => {
+    const p = location.pathname + location.search, k = root.dataset.bgm || "";
+    if (k) return k;
+    return /book\.html|sulyeon\.html/.test(p) ? "study" : /janggi/.test(p) ? "janggi" : "baduk";
+  };
+  const ROOM_SOUND = { hall: "room", baduk: "room", janggi: "room", play: "room", "baduk-garden": "garden", "janggi-yard": "garden", study: "stream", videos: "room" };
+  const resolve = () => (pick === "auto" ? ROOM_SOUND[pageKind()] || "room" : pick);
+  const inGamePage = () => /(^|\/)(play|janggi_play)\.html/.test(location.pathname);
+  function level() {
+    const e = engine(), f = inGamePage() && e && e.focusMul ? Math.max(e.focusMul(), .3) : 1;   // 대국 중 「끄기」여도 공간 소리는 아주 작게 남김
+    return ambVol / 10 * f * (inGamePage() ? .6 : 1);
+  }
+  function noiseBuffer(c, brown) {
     const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0);
-    let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last * 3.5 + w * .15; }
+    let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = brown ? last * 3.5 : last * 3.5 + w * .15; }
     return b;
   }
-  function start() {
+  function noise(chain, gain, brown) {   // 잡음 → 거르개들 → 음량 → master
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, brown); src.loop = true;
+    let n = src;
+    chain.forEach(([type, f, q]) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; n = n.connect(b); });
+    const g = ctx.createGain(); g.gain.value = gain; n.connect(g).connect(master); src.start();
+    master._srcs.push(src); return g;
+  }
+  function lfo(param, rate, depth) {   // 느리게 오르내림(바람 · 물결)
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(param); o.start(); master._srcs.push(o);
+  }
+  const later = (f, a, b) => { const t = setTimeout(() => { if (on) f(); }, a + Math.random() * (b - a)); timers.push(t); };
+  function chime(vol) {   // 풍경
+    const t = ctx.currentTime, f = [1046, 1174, 1318, 1568][Math.floor(Math.random() * 4)];
+    [[1, .22, 4.5], [2.76, .08, 2.2], [5.4, .04, 1.2]].forEach(([m, a, len]) => {
+      const o = ctx.createOscillator(), cg = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f * m;
+      cg.gain.setValueAtTime(0, t); cg.gain.linearRampToValueAtTime(a * vol, t + .01); cg.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(cg).connect(master); o.start(t); o.stop(t + len);
+    });
+  }
+  function blip(f0, f1, len, a, type) {
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .8);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(master); o.start(t); o.stop(t + len + .02);
+  }
+  const LAYERS = {
+    rain() {
+      noise([["highpass", 220], ["lowpass", 1400]], .32);
+      const drop = () => { blip(900 + Math.random() * 1400, 260, .07, .05 + Math.random() * .05); later(drop, 60, 480); }; drop();
+      const ch = () => { chime(1); later(ch, 6000, 15000); }; later(ch, 1500, 1600);
+    },
+    room() {   // 낮은 방 울림 + 아주 가끔 풍경 · 마루
+      noise([["lowpass", 260]], .10, true);
+      const ch = () => { chime(.55); later(ch, 22000, 48000); }; later(ch, 8000, 16000);
+      const creak = () => { blip(180 + Math.random() * 60, 120, .35, .012, "triangle"); later(creak, 30000, 70000); }; later(creak, 15000, 30000);
+    },
+    garden() {   // 바람(느리게 오르내림) + 먼 새소리, 둘 다 아주 약하게
+      const w = noise([["bandpass", 420, .6], ["lowpass", 1200]], .13);
+      lfo(w.gain, .06, .07);
+      const bird = () => {
+        const n = 2 + Math.floor(Math.random() * 4), base = 2600 + Math.random() * 1600;
+        for (let i = 0; i < n; i++) setTimeout(() => { if (on) blip(base, base * (1.2 + Math.random() * .3), .09, .018); }, i * (110 + Math.random() * 60));
+        later(bird, 5000, 14000);
+      };
+      later(bird, 2000, 4000);
+    },
+    stream() {   // 물소리: 거른 잡음의 잔물결 + 작은 방울
+      const s = noise([["bandpass", 900, .5], ["lowpass", 2400]], .16);
+      lfo(s.gain, .35, .04);
+      const bub = () => { blip(380 + Math.random() * 420, 700 + Math.random() * 500, .06, .012); later(bub, 120, 900); }; bub();
+    }
+  };
+  function start(kind) {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") ctx.resume();
-    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    master.gain.linearRampToValueAtTime(.9, ctx.currentTime + 2);
-    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx); src.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
-    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 220;
-    const g = ctx.createGain(); g.gain.value = .32;
-    src.connect(hp).connect(lp).connect(g).connect(master); src.start();
-    master._src = src;
-    const drop = () => {
-      if (!on) return;
-      const t = ctx.currentTime, o = ctx.createOscillator(), dg = ctx.createGain();
-      o.type = "sine"; o.frequency.setValueAtTime(900 + Math.random() * 1400, t); o.frequency.exponentialRampToValueAtTime(260, t + .05);
-      dg.gain.setValueAtTime(.05 + Math.random() * .05, t); dg.gain.exponentialRampToValueAtTime(.0001, t + .07);
-      o.connect(dg).connect(master); o.start(t); o.stop(t + .08);
-      dropT = setTimeout(drop, 60 + Math.random() * 420);
-    };
-    drop();
-    const chime = () => {
-      if (!on) return;
-      const t = ctx.currentTime, f = [1046, 1174, 1318, 1568][Math.floor(Math.random() * 4)];
-      [[1, .22, 4.5], [2.76, .08, 2.2], [5.4, .04, 1.2]].forEach(([m, a, len]) => {
-        const o = ctx.createOscillator(), cg = ctx.createGain();
-        o.type = "sine"; o.frequency.value = f * m;
-        cg.gain.setValueAtTime(0, t); cg.gain.linearRampToValueAtTime(a, t + .01); cg.gain.exponentialRampToValueAtTime(.0001, t + len);
-        o.connect(cg).connect(master); o.start(t); o.stop(t + len);
-      });
-      chimeT = setTimeout(chime, 6000 + Math.random() * 9000);
-    };
-    chimeT = setTimeout(chime, 1500);
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); master._srcs = [];
+    master.gain.linearRampToValueAtTime(.9 * level(), ctx.currentTime + 2);
+    kindNow = kind; LAYERS[kind]();
   }
   function stop() {
-    clearTimeout(chimeT); clearTimeout(dropT);
-    if (master) { const m = master; m.gain.linearRampToValueAtTime(0, ctx.currentTime + .6); setTimeout(() => { try { m._src.stop(); m.disconnect(); } catch (e) {} }, 700); master = null; }
+    timers.forEach(clearTimeout); timers = [];
+    if (master) { const m = master; m.gain.linearRampToValueAtTime(0, ctx.currentTime + .6); setTimeout(() => { try { m._srcs.forEach(s => s.stop()); m.disconnect(); } catch (e) {} }, 700); master = null; }
   }
-  const rainLabel = s => '☂<span class="amb-long"> ' + s + "</span>";
-  function setSound(v) {
-    on = v; store.set("bj.sound", v ? "1" : "0");
-    try { v ? start() : stop(); } catch (e) { on = false; }
-    if (soundBtn) { soundBtn.innerHTML = rainLabel(on ? "빗소리 끄기" : "빗소리"); soundBtn.setAttribute("aria-pressed", on); soundBtn.setAttribute("aria-label", on ? "빗소리 끄기" : "빗소리 켜기"); }
+  function applyAmbVol() { if (master && ctx) try { master.gain.setTargetAtTime(.9 * level(), ctx.currentTime, .3); } catch (e) {} }
+  const soundLabel = () => {
+    const k = resolve(), name = pick === "0" ? "공간 소리" : (pick === "auto" ? "방에 맞게 · " : "") + SOUNDS[k];
+    return (k === "rain" && pick !== "0" ? "☂" : "♒") + '<span class="amb-long"> ' + name + (pick !== "0" && !on ? "(누르면)" : "") + "</span>";
+  };
+  function setSound(v) {   // v: CYCLE 값 하나, 또는 true/false(옛 호출)
+    pick = v === true ? "rain" : v === false ? "0" : v;
+    store.set("bj.sound", pick);
+    stop(); on = false;
+    if (pick !== "0") { on = true; try { start(resolve()); } catch (e) { on = false; } }
+    if (soundBtn) { soundBtn.innerHTML = soundLabel(); soundBtn.setAttribute("aria-pressed", on); soundBtn.setAttribute("aria-label", "공간 소리: " + (pick === "0" ? "끔" : SOUNDS[resolve()]) + ". 눌러서 바꾸기"); }
   }
+  function setAmbVol(v) { ambVol = Math.max(0, Math.min(10, +v)); store.set("bj.amb.vol", String(ambVol)); applyAmbVol(); }
 
   // ── 알림(음악 엔진도 이것을 쓴다)
   let toastEl, toastT;
@@ -106,15 +160,23 @@
     mPP.setAttribute("aria-label", S.playing ? "음악 정지" : "음악 시작");
     mLbl.parentNode.classList.toggle("on", S.playing);
     mLbl.parentNode.classList.toggle("wait", B.blocked && !S.playing);
-    if (list && list.classList.contains("show")) renderList();
+    const dragging = document.activeElement && document.activeElement.matches && document.activeElement.matches(".bgm-list input");   // 음량 막대를 미는 중엔 다시 그리지 않음
+    if (list && list.classList.contains("show") && !dragging) renderList();
   }
   function renderList() {
     const S = B.state, t = B.tape();
-    const roomName = { baduk: "바둑방", janggi: "장기방", hall: "대청", videos: "영상실" }[B.room] || "이 방";
+    const roomName = { baduk: "기원(바둑방)", janggi: "사랑방(장기방)", hall: "대청", videos: "영상실", "baduk-garden": "정원", "janggi-yard": "마당 · 장터", play: "대국실", study: "서재 · 공부" }[B.room] || "이 방";
+    const vol = B.state.vol, fo = B.state.focus || "low";
     list.innerHTML =
       `<h3>${esc(t.name)}<small>${esc(t.about)}</small></h3>` +
       `<div class="bgm-tapes">${B.tapes.map(x => `<button type="button" data-t="${x.key}" class="${x.key === S.tape ? "cur" : ""}">${esc(x.name)}</button>`).join("")}</div>` +
       `<p class="bgm-follow">${S.manual ? `고른 테이프를 틉니다 · <button type="button" data-a="follow">${roomName} 음악 따라가기</button>` : `${roomName}에 어울리는 테이프를 차례로 틉니다. 테이프를 고르면 그것만 틉니다.`}</p>` +
+      `<div class="bgm-mix">` +
+        `<label>음악 <input type="range" min="0" max="10" step="1" value="${vol}" data-r="vol" aria-label="음악 음량"></label>` +
+        `<label>공간 소리 <input type="range" min="0" max="10" step="1" value="${ambVol}" data-r="amb" aria-label="공간 소리 음량"></label>` +
+        `<span class="bgm-focus" role="group" aria-label="대국 중 음악">대국 중 ${[["same", "그대로"], ["low", "줄이기"], ["off", "끄기"]].map(([k, t]) => `<button type="button" data-f="${k}" class="${fo === k ? "cur" : ""}" aria-pressed="${fo === k}">${t}</button>`).join("")}</span>` +
+        `<span class="bgm-amb" role="group" aria-label="공간 소리">공간 소리 ${CYCLE.map(k => `<button type="button" data-s="${k}" class="${pick === k ? "cur" : ""}" aria-pressed="${pick === k}">${k === "0" ? "끔" : k === "auto" ? "방에 맞게" : SOUNDS[k]}</button>`).join("")}</span>` +
+      `</div>` +
       `<ol>${t.songs.map((s, i) => `<li data-i="${i}" class="${S.playing && i === S.ti ? "cur" : ""}"><span class="no">${i + 1}</span><span class="tt"><b>${esc(s.title)}</b><span>${esc(s.note)} · ${esc(s.video.channel)}${s.video.len ? " · " + esc(s.video.len) : ""}</span></span><a href="https://www.youtube.com/watch?v=${s.video.id}" target="_blank" rel="noopener" title="${esc(s.video.title)}">유튜브 ↗</a></li>`).join("")}</ol>` +
       `<div class="bgm-foot"><button type="button" data-a="${S.playing ? "stop" : "play"}">${S.playing ? "■ 정지" : "▶ 시작"}</button><button type="button" data-a="close">닫기 ✕</button></div>` +
       `<p class="bgm-src">${esc(B.src)} 곡 목록은 tools/find_bgm.py 가 만듭니다(${esc(B.made || "")}).</p>`;
@@ -133,11 +195,17 @@
     mLbl.addEventListener("click", e => { e.stopPropagation(); showList(!list.classList.contains("show")); });
     list.addEventListener("click", e => {
       e.stopPropagation();
-      if (e.target.closest("a")) return;
+      if (e.target.closest("a") || e.target.closest("input")) return;
+      const f = e.target.closest("[data-f]"); if (f) { B.setFocus(f.dataset.f); applyAmbVol(); return; }
+      const sd = e.target.closest("[data-s]"); if (sd) { setSound(sd.dataset.s); renderList(); return; }
       const t = e.target.closest("[data-t]"); if (t) { B.setTape(t.dataset.t); return; }
       const li = e.target.closest("li[data-i]"); if (li) { B.playAt(+li.dataset.i, B.state.tape); return; }
       const a = e.target.closest("[data-a]"); if (!a) return;
       ({ close: () => showList(false), play: () => B.play(), stop: () => B.stop(), follow: () => B.follow() })[a.dataset.a]();
+    });
+    list.addEventListener("input", e => {   // 음량 막대: 음악은 엔진에, 공간 소리는 이 방에
+      const r = e.target.closest("[data-r]"); if (!r) return;
+      if (r.dataset.r === "vol") B.setVol(+r.value); else setAmbVol(r.value);
     });
     document.addEventListener("click", e => { if (!e.target.closest("[data-bgm-ui]")) showList(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") showList(false); });
@@ -162,8 +230,11 @@
     const b = document.createElement("div"); b.className = "ambient-bar";
     timeBtn = document.createElement("button"); timeBtn.type = "button";
     timeBtn.addEventListener("click", () => { mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length]; store.set("bj.time", mode); applyTime(); });
-    soundBtn = document.createElement("button"); soundBtn.type = "button"; soundBtn.innerHTML = rainLabel("빗소리"); soundBtn.setAttribute("aria-pressed", "false"); soundBtn.setAttribute("aria-label", "빗소리 켜기");
-    soundBtn.addEventListener("click", () => setSound(!on));
+    soundBtn = document.createElement("button"); soundBtn.type = "button"; soundBtn.innerHTML = soundLabel(); soundBtn.setAttribute("aria-pressed", "false"); soundBtn.setAttribute("aria-label", "공간 소리 켜기");
+    soundBtn.addEventListener("click", () => {   // 끔 → 방에 맞게 → 빗소리 → 실내 → 바람 · 새 → 물소리 → 끔
+      const nx = CYCLE[(CYCLE.indexOf(pick) + 1) % CYCLE.length]; setSound(nx);
+      toast(nx === "0" ? "공간 소리를 껐어요" : "공간 소리: " + (nx === "auto" ? "방에 맞게 — " : "") + SOUNDS[resolve()]);
+    });
     // 길게 읽는 쪽(장면 방 · 영상실이 아닌 쪽, 2026-11-28): 막대를 작은 ♪ 단추 하나로 접어 두어 그 쪽 단추 · 입력 칸을 가리지 않는다.
     // 누르면 펴지고, 펴진 막대의 › 나 바깥을 누르면 다시 접힌다. 장면 방 · 영상실에서는 이 단추가 안 보인다(stage.css).
     const fold = document.createElement("button"); fold.type = "button"; fold.className = "amb-fold";
@@ -176,9 +247,9 @@
     applyTime();
     music(b);
     if (!B) { let n = 0; const t = setInterval(() => { const e = engine(); if (e || ++n > 40) { clearInterval(t); if (e && !B) { B = e; wireMusic(b); } } }, 250); }
-    if (store.get("bj.sound", "0") === "1") {
-      soundBtn.innerHTML = rainLabel("빗소리(누르면)");
-      const resume = e => { if (e.target === soundBtn) return; document.removeEventListener("pointerdown", resume, true); document.removeEventListener("keydown", resume, true); if (!on) setSound(true); };
+    if (pick !== "0") {   // 켜 두었던 공간 소리 — 브라우저가 저절로 소리 내는 것을 막으니 처음 누를 때 다시 켠다
+      soundBtn.innerHTML = soundLabel();
+      const resume = e => { if (e.target === soundBtn) return; document.removeEventListener("pointerdown", resume, true); document.removeEventListener("keydown", resume, true); if (!on) setSound(pick); };
       document.addEventListener("pointerdown", resume, true); document.addEventListener("keydown", resume, true);
     }
   }

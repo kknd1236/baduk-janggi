@@ -9,7 +9,8 @@
 
 요청마다 판 전체(크기 · 덤 · 깔린 돌 · 수순)를 받아 새로 맞추므로, 화면을 새로 고쳐도 어긋나지 않는다.
   GET  /status                         → { state: off|starting|ready|error, message, ranks }
-  POST /genmove {size,komi,setupB,setupW,moves:[["B","D4"],..],color,rank:"5k"…"1k"|"1d"|"2d"} → { move }
+  POST /genmove {size,komi,setupB,setupW,moves:[["B","D4"],..],color,rank:"9k"…"1k"|"1d"…"5d"|"pro"|"max"} → { move }
+                (9급~5단 = 사람 흉내 rank_*, pro = 2023 프로 흉내 + 탐색, max = KataGo 그대로 — 2026-11-29)
   POST /dead    {size,komi,setupB,setupW,moves}                 → { dead: ["D4",..] }
   POST /review  {size,komi,setupB,setupW,moves,visits}          → { id }
   GET  /review?id=..                   → { done, total, turns: { n: { winrate, scoreLead, best } } }
@@ -30,7 +31,22 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ENGINE = os.environ.get("KATAGO_DIR") or os.path.join(ROOT, "engine", "katago")
 PLAY_CFG = os.path.join(HERE, "katago_play.cfg")
 REVIEW_CFG = os.path.join(HERE, "katago_review.cfg")
-RANKS = {r: "rank_" + r for r in ("5k", "4k", "3k", "2k", "1k", "1d", "2d")}
+RANKS = {r: "rank_" + r for r in ("9k", "8k", "7k", "6k", "5k", "4k", "3k", "2k", "1k", "1d", "2d", "3d", "4d", "5d")}
+RANKS["pro"] = "proyear_2023"
+RANKS["max"] = "rank_9d"   # 쓰지 않음(사람 흉내를 끔) — 자리만
+# 세기마다 수 고르는 법(kata-set-param 으로 수마다 다시 맞춘다 — 앞 요청의 값이 남지 않게)
+#   사람 흉내(9급~5단): katago_play.cfg 와 같음 — 그 급의 사람이 둘 법한 수를 그대로(탐색 40 방문은 거의 안 씀)
+#   프로: KataGo gtp_human9d_search_example.cfg 처럼 2023 프로 흉내를 탐색으로 다듬음(400 방문)
+#   최강: 사람 흉내를 끄고 보통 모델로 탐색(800 방문) — RTX 2070 SUPER 에서 한 수 수 초, 프로보다 훨씬 셈
+MODE_BASE = {"maxVisits": 40, "humanSLChosenMoveProp": 1.0, "humanSLChosenMovePiklLambda": 100000000, "humanSLRootExploreProbWeightless": 0.0,
+             "humanSLCpuctPermanent": 0.2, "chosenMoveTemperatureEarly": 0.85, "chosenMoveTemperature": 0.70,
+             "chosenMoveTemperatureHalflife": 80, "chosenMoveTemperatureOnlyBelowProb": 0.01, "numSearchThreads": 1, "maxTime": 1e20}
+MODES = {"pro": dict(MODE_BASE, maxVisits=400, humanSLChosenMovePiklLambda=0.08, humanSLRootExploreProbWeightless=0.8, humanSLCpuctPermanent=2.0,
+                     chosenMoveTemperatureEarly=0.70, chosenMoveTemperature=0.25, chosenMoveTemperatureHalflife=30, chosenMoveTemperatureOnlyBelowProb=1.0,
+                     numSearchThreads=8, maxTime=5),
+         "max": dict(MODE_BASE, maxVisits=800, humanSLChosenMoveProp=0.0, chosenMoveTemperatureEarly=0.5, chosenMoveTemperature=0.1,
+                     chosenMoveTemperatureHalflife=19, chosenMoveTemperatureOnlyBelowProb=1.0,
+                     numSearchThreads=8, maxTime=7)}   # 그래픽이 바쁘면 방문 수 대신 시간에서 끊음
 NOWIN = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
@@ -45,6 +61,41 @@ def find_files():
     human = next((os.path.join(ENGINE, n) for n in sorted(names) if "human" in n and n.endswith(".bin.gz")), None)
     normal = next((os.path.join(ENGINE, n) for n in sorted(names) if n.startswith("kata1-") and n.endswith(".bin.gz")), None)
     return exe, normal, human
+
+
+_GPUS = None
+
+
+def gpu_names():
+    """그래픽 장치 이름(윈도 Win32_VideoController). 한 번만 묻는다."""
+    global _GPUS
+    if _GPUS is None:
+        try:
+            out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "(Get-CimInstance Win32_VideoController).Name"],
+                                 capture_output=True, text=True, timeout=20, creationflags=NOWIN).stdout
+            _GPUS = [l.strip() for l in out.splitlines() if l.strip()]
+        except Exception:
+            _GPUS = []
+    return _GPUS
+
+
+def discrete_gpu():
+    """NVIDIA · AMD 따로 그래픽이면 참(KATAGO_STRONG=1 이면 늘 참). 인텔 내장 그래픽에서 b28 은 너무 느려 쓰지 않는다."""
+    if os.environ.get("KATAGO_STRONG") == "1":
+        return True
+    return any(k in n.lower() for n in gpu_names() for k in ("nvidia", "geforce", "quadro", "radeon rx", "radeon pro"))
+
+
+def strong_model():
+    """복기 · 형세판단용: 따로 그래픽이고 큰 모델(kata1-b28* · b40*)이 있으면 그것, 아니면 보통 모델(2026-11-29 — RTX 2070 SUPER 에 b28 권함)."""
+    if not discrete_gpu():
+        return find_files()[1]
+    names = sorted(os.listdir(ENGINE)) if os.path.isdir(ENGINE) else []
+    for pre in ("kata1-b28", "kata1-b40"):
+        n = [x for x in names if x.startswith(pre) and x.endswith(".bin.gz")]
+        if n:
+            return os.path.join(ENGINE, n[-1])
+    return find_files()[1]
 
 
 class Gtp:
@@ -133,11 +184,14 @@ class Gtp:
             self._cmd("play %s %s" % (c, v))
 
     def genmove(self, q):
-        rank = RANKS.get(q.get("rank", "1d"), "rank_1d")
+        r = q.get("rank", "1d")
+        rank = RANKS.get(r, "rank_1d")
         color = "B" if str(q.get("color", "W")).upper().startswith("B") else "W"
         with self.lock:
             self.sync(q)
             self._cmd("kata-set-param humanSLProfile " + rank)
+            for k, v in MODES.get(r, MODE_BASE).items():
+                self._cmd("kata-set-param %s %s" % (k, v))
             return self._cmd("genmove " + color)
 
     def dead(self, q):
@@ -162,6 +216,8 @@ class Reviewer:
         exe, normal, _ = find_files()
         if not (exe and normal):
             raise RuntimeError("복기용 엔진 · 보통 모델이 없어요")
+        normal = strong_model() or normal
+        sys.stderr.write("[review] 모델 " + os.path.basename(normal) + "\n")
         self.proc = subprocess.Popen([exe, "analysis", "-model", normal, "-config", REVIEW_CFG], cwd=ENGINE,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                      text=True, encoding="utf-8", errors="replace", bufsize=1, creationflags=NOWIN)
@@ -271,7 +327,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path in ("/", "/status"):
             exe, normal, human = find_files()
             return self._send(200, {"state": GTP.state, "message": GTP.message, "version": GTP.version,
-                                    "ranks": list(RANKS), "engineDir": ENGINE,
+                                    "ranks": list(RANKS), "engineDir": ENGINE, "strong": os.path.basename(strong_model() or ""), "gpus": gpu_names(), "discrete": discrete_gpu(),
                                     "files": {"exe": bool(exe), "normal": bool(normal), "human": bool(human)}})
         if u.path == "/review":
             jid = (parse_qs(u.query).get("id") or [""])[0]

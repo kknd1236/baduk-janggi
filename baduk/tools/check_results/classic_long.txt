@@ -5,3 +5,52 @@ xxqj 111 같음 흑6수 흑0,1 백0,2 흑1,2 백2,2 흑0,3 백1,3 흑0,2 백0,0 
 CHECKED {"book":"xxqj","no":"111","swapped":1,"attacker":"b","rows":[".O.X#",".OOX#","...X#","..OX#","O.OX#",".OX,#","XXX,#","#####"],"ko":1,"moves":6,"region":17}
 오류 xxqj 102 Map maximum size exceeded
 오류 xxqj 307 Map maximum size exceeded
+오류 xxqj 338 Map maximum size exceeded
+xxqj 91 같음 흑6수 흑1,3 백2,3 흑1,4 백0,3 흑0,1 백1,0 흑0,2 백0,0 흑0,2 백1,5 흑1,3 (2732704ms)
+CHECKED {"book":"xxqj","no":"91","swapped":0,"attacker":"b","rows":["..X,#",".OX,#",".OX,#","...X#","O.OX#","O.OX#","OOOX#","XXXX#","#####"],"ko":1,"moves":6,"region":18}
+오류 xxqj 46 Map maximum size exceeded
+gokyoshumyo 2-3 같음 흑6수 흑0,0 백0,3 흑0,1 백1,0 흑3,0 백3,3 흑2,3 백0,6 흑0,4 백0,5 흑3,4 (2594434ms)
+CHECKED {"book":"gokyoshumyo","no":"2-3","swapped":1,"attacker":"b","rows":["..O.#",".OOX#",".OXX#",".O..#","xOX.#","OX,X#",".X,,#","#####"],"ko":1,"moves":6,"region":18}
+오류 xxqj 329 Map maximum size exceeded
+xxqj 324 같음 흑4수 흑0,1 백1,2 흑0,2 백0,3 흑1,3 백0,0 흑0,4 (1634980ms)
+CHECKED {"book":"xxqj","no":"324","swapped":1,"attacker":"b","rows":[".O.OX#","..OOX#","..OXX#","..X,,#","..X,,#",".X,,,#","######"],"moves":4,"region":16}
+오류 gokyoshumyo 3-79 Map maximum size exceeded
+오류 xxqj 79 Map maximum size exceeded
+오류 xxqj 129 Map maximum size exceeded
+오류 gokyoshumyo 1-12 Map maximum size exceeded
+오류 gokyoshumyo 1-27 Map maximum size exceeded
+gokyoshumyo 2-22 같음 흑6수 흑0,1 백1,1 흑0,0 백0,4 흑0,2 백0,6 흑3,0 백1,6 흑2,2 백1,0 흑0,5 (1847777ms)
+CHECKED {"book":"gokyoshumyo","no":"2-22","swapped":1,"attacker":"b","rows":["..O.#","..OX#",".O.X#",".OX,#",".OX,#",".X,,#","..X,#","#####"],"ko":1,"moves":6,"region":17}
+gokyoshumyo 3-72 같음 흑2수 흑0,1 백2,0 흑3,0 백0,0 (패) (2597715ms)
+CHECKED {"book":"gokyoshumyo","no":"3-72","swapped":0,"attacker":"w","rows":[".X...#",".o.XO#","...XO#",".XXO,#",".OOO,#","######"],"ko":1,"moves":2,"region":17}
+xxqj 165 같음 흑6수 흑0,1 백0,0 흑1,4 백2,1 흑1,2 백1,3 흑2,2 백0,2 흑3,2 백0,4 흑2,4 (2428198ms)
+CHECKED {"book":"xxqj","no":"165","swapped":1,"attacker":"b","rows":["..OXX#",".O.OX#","....X#","O.OX,#","...X,#","XXX,X#","######"],"ko":1,"moves":6,"region":17}
+오류 xxqj 122 Map maximum size exceeded
+오류 gokyoshumyo 2-1 Map maximum size exceeded
+오류 xxqj 130 Map maximum size exceeded
+오류 gokyoshumyo 3-45 Map maximum size exceeded
+오류 gokyoshumyo 2-23 Map maximum size exceeded
+오류 gokyoshumyo 3-2 Map maximum size exceeded
+오류 gokyoshumyo 3-7 Map maximum size exceeded
+gokyoshumyo 2-2 같음 흑5수 흑1,0 백2,0 흑3,0 백2,1 흑0,2 백0,3 흑0,4 백1,3 흑0,1 백0,5 (패) (1564045ms)
+CHECKED {"book":"gokyoshumyo","no":"2-2","swapped":0,"attacker":"b","rows":["....#",".O.X#","..OX#","..OX#",".O.X#",".XX,#","#####"],"ko":1,"moves":5,"region":17}
+오류 xxqj 35 Map maximum size exceeded
+오류 gokyoshumyo 2-7 Map maximum size exceeded
+오류 gokyoshumyo 3-69 Map maximum size exceeded
+오류 xxqj 45 Map maximum size exceeded
+오류 xxqj 75 Map maximum size exceeded
+오류 gokyoshumyo 3-37 Map maximum size exceeded
+오류 xxqj 134 Map maximum size exceeded
+오류 xxqj 342 Map maximum size exceeded
+오류 gokyoshumyo 2-14 Map maximum size exceeded
+오류 gokyoshumyo 2-56 Map maximum size exceeded
+오류 gokyoshumyo 3-1 Map maximum size exceeded
+오류 xxqj 158 Map maximum size exceeded
+오류 xxqj 164 Map maximum size exceeded
+오류 xxqj 148 Map maximum size exceeded
+오류 gokyoshumyo 1-1 Map maximum size exceeded
+오류 gokyoshumyo 1-18 Map maximum size exceeded
+오류 gokyoshumyo 4-45 Map maximum size exceeded
+오류 xxqj 18 Map maximum size exceeded
+오류 xxqj 21 Map maximum size exceeded
+끝 {"후보":47,"통과":8,"시간넘음":0}

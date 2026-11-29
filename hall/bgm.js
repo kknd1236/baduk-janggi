@@ -31,7 +31,7 @@
   let want = S.playing; S.playing = false;
   let mp = null, ready = false, pending = null, fails = 0, blocked = false, roomKind = "", group = [], nextTape = "";
   const songs = () => tapeOf(S.tape).songs;
-  const save = () => set(KEY, JSON.stringify({ tape: S.tape, ti: S.ti, t: S.t, playing: S.playing || want, vol: S.vol, manual: S.manual }));
+  const save = () => set(KEY, JSON.stringify({ tape: S.tape, ti: S.ti, t: S.t, playing: S.playing || want, vol: S.vol, manual: S.manual, focus: S.focus }));
 
   const subs = new Map();   // 그리는 함수 → 그 함수를 붙인 방 문서(iframe 창은 방이 바뀌어도 같은 객체라 문서로 가린다)
   function changed() { save(); subs.forEach((w, f) => { try { f(S); } catch (e) { subs.delete(f); } }); }
@@ -73,7 +73,12 @@
   (function wait(n) { if (!ensure() && n < 120) setTimeout(() => wait(n + 1), 500); })(0);
 
   let ducked = false;
-  const applyVol = () => { if (mp && ready) try { mp.setVolume(Math.round(S.vol * 10 * (ducked ? .15 : 1))); } catch (e) {} };
+  // 대국 중(대국실 쪽에 있을 때, 2026-11-29): 그대로 · 줄이기(기본, 돌 소리와 겹치지 않게) · 끄기. 대국실을 나가면 되돌린다.
+  const FOCUS = { same: 1, low: .4, off: 0 };
+  if (!(S.focus in FOCUS)) S.focus = "low";
+  let inGame = false;
+  const focusMul = () => (inGame ? FOCUS[S.focus] : 1);
+  const applyVol = () => { if (mp && ready) try { mp.setVolume(Math.round(S.vol * 10 * (ducked ? .15 : 1) * focusMul())); } catch (e) {} };
 
   function load(t) {
     const s = songs()[S.ti];
@@ -120,6 +125,7 @@
     changed();
   }
   function setVol(v) { S.vol = Math.max(0, Math.min(10, v)); applyVol(); changed(); }
+  function setFocus(v) { if (!(v in FOCUS)) return; S.focus = v; applyVol(); changed(); }
 
   /* ---- 방 붙이기: 방 종류 · 영상 소리 줄이기 · 첫 누름에 틀기 ---- */
   function setRoom(kind) {
@@ -150,17 +156,20 @@
     if (!w || attached.has(w.document)) return;
     attached.add(w.document);
     subs.forEach((sw, f) => { if (sw && sw !== w.document) subs.delete(f); });   // 떠난 방의 단추는 이제 없다
+    // 방 종류: <html data-bgm> 이 없으면 파일 이름으로(교재 뷰어 · 수련장 → 공부, 장기 쪽 페이지 → 장기 테이프, 서고 · 그 시절 → 바둑 테이프)
+    // 대국실(play.html · janggi_play.html)은 data-bgm="play"(명상), 야외 친선 사범이면 sabeom.js 가 baduk-garden · janggi-yard 로 바꿔 둔다.
+    let kind = "", path = "";
+    try { path = w.location.pathname + w.location.search; kind = w.document.documentElement.dataset.bgm || (/book\.html|sulyeon\.html/.test(path) ? "study" : /janggi/.test(path) ? "janggi" : /play|library|history|masters|baduk/.test(path) ? "baduk" : ""); } catch (e) {}
+    inGame = /(^|\/)(play|janggi_play)\.html/.test(path);
     ducked = false; applyVol();
-    // 방 종류: <html data-bgm> 이 없으면 파일 이름으로(장기 쪽 페이지 · 교재 → 장기 테이프, 대국실 · 서고 · 그 시절 · 바둑 교재 → 바둑 테이프)
-    let kind = "";
-    try { kind = w.document.documentElement.dataset.bgm || (/janggi/.test(w.location.pathname + w.location.search) ? "janggi" : /play|library|history|masters|baduk/.test(w.location.pathname + w.location.search) ? "baduk" : ""); } catch (e) {}
     setRoom(kind);
     if (w !== window) try { ["pointerup", "keydown", "touchend"].forEach(t => w.addEventListener(t, wake, true)); } catch (e) {}
     changed();
   }
 
   window.BGM = {
-    get state() { return S; }, get blocked() { return blocked; }, get ducked() { return ducked; }, get room() { return roomKind; },
+    get state() { return S; }, get blocked() { return blocked; }, get ducked() { return ducked; }, get room() { return roomKind; }, get inGame() { return inGame; },
+    focusMul, setFocus,
     tapes: TAPES, tape: () => tapeOf(S.tape), songs, src: D.src, made: D.made,
     play, stop: () => stop(), toggle, next: () => { fails = 0; S.manual ? playAt(S.ti + 1) : next(); },
     playAt: (k, tape) => { fails = 0; if (tape && tape !== S.tape) { S.tape = tape; S.manual = true; nextTape = ""; } playAt(k); },
