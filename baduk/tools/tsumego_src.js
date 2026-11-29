@@ -147,7 +147,7 @@ const WALL_FIX = { // 2026-11-28: KataGo 가 걸고 약한 벽이 있던 65문�
   cl4: [[2,0],[8,2]],
 };
 const fixWall = p => {
-  const pts = WALL_FIX[p.id]; if (!pts) return p;
+  const pts = WALL_FIX[p.id]; if (!pts || REVIVE[p.id]) return p; // 되살린 그림에는 벽 고침이 이미 들어 있음
   const rows = p.rows.map(r => [...r]), st = p.attacker === "b" ? "X" : "O";
   for (const [x, y] of pts) { if (rows[y][x] !== ",") throw new Error("벽 고침 자리가 바깥 빈 점이 아님: " + p.id + " " + x + "," + y); rows[y][x] = st; }
   return { ...p, rows: rows.map(r => r.join("")) };
@@ -156,5 +156,9 @@ const fixWall = p => {
    「모형」 백이 먼저 두어도 KataGo 판(바깥을 막은 벽)에서는 지키는 쪽이 죽음 — 우리 답이 바깥 빈 점(,)으로 나가 사는 것에 기대어, 실제 판에서는 틀린 수도 성공할 수 있음.
    「둘째답」 백이 먼저 두면 살지만, 우리가 「틀린 수」라 한 수로도 KataGo 는 흑 성공(소유 0.5 넘음) — 정답이 하나 더 있는 셈.
    「모호」 틀린 수 뒤 소유가 0 위(흑 쪽)로 갈림. */
-const DROP = require("./check_results/tsumego_drop.json");
-module.exports = ALL.filter(p => !DROP[p.id]).filter(p => { const k = p.attacker + (p.ko ? "k" : "") + p.rows.join("/"); if (seenShape.has(k)) return false; seenShape.add(k); return true; }).map(fixWall);
+const DROP = process.env.NO_DROP ? {} : require("./check_results/tsumego_drop.json"); // NO_DROP=1: 뺀 문제도 (되살리기 도구용)
+/* 되살린 문제(2026-11-29, revive_tsumego.js): 뺀 문제의 바깥 빈 점(,)을 공격 쪽 테(#)로 막아 우리 풀이기(깊이 40 · 60)와 KataGo 가 첫 수 · 틀린 수를 똑같이 본 것.
+   { id: 막은 그림 rows } — DROP 보다 앞섬. */
+let REVIVE = {}; try { REVIVE = require("./check_results/tsumego_revive.json"); } catch (e) {}
+for (const id of Object.keys(REVIVE)) delete DROP[id];
+module.exports = ALL.filter(p => !DROP[p.id]).map(p => REVIVE[p.id] && !process.env.NO_DROP ? { ...p, rows: REVIVE[p.id] } : p).filter(p => { const k = p.attacker + (p.ko ? "k" : "") + p.rows.join("/"); if (seenShape.has(k)) return false; seenShape.add(k); return true; }).map(fixWall);

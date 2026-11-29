@@ -132,6 +132,7 @@
     if (o.end) G.end = o.end;
     sel = -1; view = null; hint = null; busy = false;
     showSetup(false); render(); save();
+    if (!(o.moves || []).length) window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "janggi" } }));
     if (isAiTurn()) aiMove();
   }
   // 한 수를 기록에 붙인다. quiet 면 소리 · 말 없이(불러오기)
@@ -176,6 +177,8 @@
     const why = e.why.replace(/\s*—\s*/g, ", ");
     speak((w ? `${SIDE[w]} 승. ${why}입니다.` : `비겼습니다. ${why}.`) + (AVA() ? (w ? ` ${levelName(G.levels[w])} 승리입니다.` : "") : G.opp === "ai" ? (w === G.me ? " 잘 두셨습니다." : w ? " 수고하셨습니다. 복기해 볼까요?" : " 수고하셨습니다.") : " 수고하셨습니다."));
     saveMine();
+    // 수련장 · AI 사범(sabeom.js)에게: 판이 끝났음 — 「오늘 배울 것」을 고른다
+    window.dispatchEvent(new CustomEvent("bj:gameover", { detail: { game: "janggi", vsAI: G.opp === "ai", level: G.level, me: G.me, end: e, hist: G.hist.map(x => ({ cap: x.cap, check: x.check, side: x.side })) } }));
   }
 
   function act(m) {

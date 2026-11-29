@@ -620,6 +620,8 @@
     store.del("bj.play.cur");
     saveRec();
     renderAll();
+    // 수련장 · AI 사범(sabeom.js)에게: 판이 끝났음 — 「오늘 배울 것」을 고른다
+    window.dispatchEvent(new CustomEvent("bj:gameover", { detail: { game: "baduk", vsAI: vsAI(), opp: S.opp, rank: S.rank, me, size: g.N, handicap: g.handicap, over: o, caps: Object.assign({}, g.caps), moves: g.moves.length } }));
   }
 
   // ── 무르기 · 기권
@@ -654,6 +656,7 @@
     const hcText = hc ? `${hc}점 접바둑(덤 ${g.komi}) — 백이 먼저 둡니다.` : `호선(덤 ${g.komi}) — 흑이 먼저 둡니다.`;
     say(`${S.size}줄 ${hcText}` + (vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
     tab = "play"; showSetup(false); persist(); renderAll();
+    window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "baduk" } }));
     speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` + (g.toPlay === me ? "먼저 두세요." : "상대가 먼저 둡니다.") : (hc ? "백이 먼저 둡니다." : "흑이 먼저 둡니다.")) + " 잘 부탁드립니다.");
     if (isAiTurn()) aiMove(); else startClock();
   }

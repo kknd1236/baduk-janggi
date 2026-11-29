@@ -238,7 +238,7 @@
       : prob.attacker === "b" ? "흑 차례 — 백을 잡으세요." : "흑 차례 — 흑이 살아 보세요.";
     const r = rec.p[prob.id];
     titleEl.textContent = `${level === "서랍" ? "오답 서랍" : level} ${idx + 1}/${list.length}${level === "서랍" ? " · " + (prob.ko ? "패 · " : "") + prob.level : prob.ko ? (level === prob.level ? " · 패" : " · 패 · " + prob.level) : ""} · ${prob.title}${solved.has(prob.id) ? " ✓" : ""}${r && r.due && level !== "서랍" ? " · 서랍에 있음" : ""}`;
-    say(kind + (prob.src ? ` · 출처 ${prob.src}${frame.size ? ` · 옅은 띠는 ${prob.attacker === "b" ? "흑" : "백"} 바깥 세력` : ""}` : ""));
+    say(kind + (prob.src ? ` · 출처 ${prob.src}` : "") + (frame.size ? ` · 옅은 띠는 ${prob.attacker === "b" ? "흑" : "백"} 바깥 세력(막힌 쪽)` : ""));
     draw();
   }
 

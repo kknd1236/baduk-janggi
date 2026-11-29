@@ -32,7 +32,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 
 def load_js(name, var):
-    text = open(os.path.join(HALL, name), encoding="utf-8").read()
+    text = open(os.environ.get("CHECK_DATA") or os.path.join(HALL, name), encoding="utf-8").read()  # CHECK_DATA=파일: 다른 자료(되살리기 후보)
     m = re.search(r"window\." + var + r"\s*=\s*(\[.*\]);", text, re.S)
     return json.loads(m.group(1))
 

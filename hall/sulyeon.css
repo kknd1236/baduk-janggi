@@ -1,0 +1,99 @@
+/* 수련장 · AI 사범(2026-11-29) — 바탕은 hall.css 의 종이 · 나무색, 바둑은 쪽빛 · 장기는 주홍을 포인트로만 */
+.g-baduk { --acc: var(--baduk-accent); --tint: var(--baduk-tint); }
+.g-janggi { --acc: var(--janggi-accent); --tint: var(--janggi-tint); }
+
+/* ── 대국실 위 사범 띠(대국 중이니 장식 없이 한 줄) */
+.sb-banner, .sb-lesson { max-width: 1040px; margin: 0 auto 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 8px 12px; }
+.sb-banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-left: 4px solid var(--acc, var(--ink-soft)); }
+.sb-banner.baduk, .sb-lesson.baduk { --acc: var(--baduk-accent); --tint: var(--baduk-tint); }
+.sb-banner.janggi, .sb-lesson.janggi { --acc: var(--janggi-accent); --tint: var(--janggi-tint); }
+.sb-banner.min { border-left-width: 1px; padding: 4px 12px; background: transparent; }
+.sb-banner p { margin: 2px 0 0; font-size: 14px; }
+.sb-txt { flex: 1 1 260px; min-width: 0; }
+.sb-txt small { color: var(--ink-soft); }
+.sb-act { display: flex; gap: 6px; flex-wrap: wrap; }
+.sb-act .btn { text-decoration: none; }
+.sb-mark { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  font-family: var(--brush); font-style: normal; font-size: 22px; color: var(--acc); border: 1.5px solid var(--acc); background: var(--tint); }
+.sb-mark.sm { width: 26px; height: 26px; font-size: 15px; vertical-align: middle; }
+.sb-role { display: inline-block; font-size: 12px; line-height: 1; padding: 3px 7px; border-radius: 10px; color: var(--paper); background: var(--acc, var(--ink-soft)); vertical-align: 2px; }
+.sb-goal { display: inline-block; font-size: 13px; color: var(--acc); }
+.sb-lesson { border-left: 4px solid var(--acc); background: var(--tint); }
+.sb-lesson .sb-head { display: flex; justify-content: space-between; align-items: center; }
+.sb-lesson .sb-head b { font-family: var(--brush); font-weight: 400; font-size: 20px; letter-spacing: .06em; }
+.sb-lesson .win-x { font: inherit; background: none; border: 0; cursor: pointer; color: var(--ink-soft); font-size: 16px; }
+.sb-lesson ol { margin: 6px 0; padding-left: 22px; }
+.sb-lesson li { margin: 4px 0; }
+.sb-lesson .sb-say { margin: 4px 0; }
+.sb-lesson .ok { color: #2e7d32; } .sb-lesson .no { color: var(--seal); }
+.sb-tag { display: inline-block; font-size: 12px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--acc); color: var(--acc); }
+.sb-lesson .sub { margin: 4px 0 0; }
+
+/* ── 수련장 쪽 */
+.sl-wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 64px; }
+.sl-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.sl-top .btn { text-decoration: none; }
+.sl-title { margin: 6px 0 2px; font-family: var(--brush); font-weight: 400; font-size: 30px; letter-spacing: .1em; }
+.sl-lead { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; }
+.sl-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 10px 0 16px; }
+.sl-tabs button { font: inherit; font-size: 16px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 18px; cursor: pointer; color: var(--ink-soft); }
+.sl-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--acc); font-weight: 700; }
+.sl-tabs .tb { --acc: var(--baduk-accent); } .sl-tabs .tj { --acc: var(--janggi-accent); }
+.sl-sec { margin: 22px 0 8px; font-family: var(--brush); font-weight: 400; font-size: 21px; letter-spacing: .06em; }
+.sl-sec small { font-family: var(--serif); font-size: 13px; color: var(--ink-soft); letter-spacing: 0; margin-left: 6px; }
+
+/* 오늘의 학습 · 약점 · 다음 단계(두 놀이 같은 틀) */
+.sl-today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sl-card { border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 12px 14px; min-width: 0; }
+.sl-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--acc); }
+.sl-card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.sl-card li { margin: 3px 0; }
+.sl-card p { margin: 0; font-size: 14px; }
+.sl-card .sub { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+
+/* 수련 과정: 다섯 단계 */
+.sl-path { list-style: none; margin: 0; padding: 0; counter-reset: st; }
+.sl-step { position: relative; border: 1px solid var(--line); border-radius: 6px; background: var(--card); margin: 0 0 10px; padding: 10px 14px 10px 56px; }
+.sl-step::before { counter-increment: st; content: counter(st); position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; color: var(--acc); border: 1.5px solid var(--acc); background: var(--paper); }
+.sl-step.done::before { content: "✓"; color: var(--paper); background: var(--acc); }
+.sl-step.now { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc) inset; }
+.sl-step h4 { margin: 2px 0 2px; font-size: 16px; }
+.sl-step h4 .pct { font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-left: 6px; }
+.sl-step .why { margin: 0 0 6px; font-size: 13px; color: var(--ink-soft); }
+.sl-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; }
+.sl-items li { display: flex; gap: 8px; align-items: baseline; font-size: 14px; min-width: 0; }
+.sl-items .ck { flex: none; width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 3px; display: inline-grid; place-items: center; font-size: 12px; line-height: 1; background: var(--paper); cursor: default; padding: 0; color: var(--paper); }
+.sl-items .ck.on { background: var(--acc); border-color: var(--acc); }
+.sl-items button.ck { cursor: pointer; }
+.sl-items .prog { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+.sl-items a { overflow-wrap: anywhere; }
+.sl-step details { margin-top: 6px; font-size: 13px; }
+.sl-step details ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* 사범 명부 */
+.sl-masters { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.sl-m { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 12px 14px; text-decoration: none; color: inherit; }
+.sl-m:hover { border-color: var(--acc); background: var(--tint); }
+.sl-m .hd { display: flex; gap: 10px; align-items: center; }
+.sl-m b { font-size: 16px; }
+.sl-m p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.sl-m .meta { font-size: 12px; color: var(--ink-soft); }
+.sl-m .rec { font-size: 12px; }
+
+/* 공간 안내 */
+.sl-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.sl-p { border: 1px dashed var(--line); border-radius: 6px; padding: 10px 12px; text-decoration: none; color: inherit; display: block; }
+.sl-p:hover { border-style: solid; border-color: var(--acc); }
+.sl-p b { font-family: var(--brush); font-weight: 400; font-size: 18px; }
+.sl-p .han { color: var(--acc); margin-left: 6px; font-family: var(--brush); }
+.sl-p p { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+.sl-p.later { opacity: .65; }
+.sl-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; }
+
+@media (max-width: 720px) {
+  .sl-today { grid-template-columns: 1fr; }
+  .sl-step { padding-left: 50px; }
+  .sl-title { font-size: 26px; }
+  .sl-tabs button { padding: 8px 12px; }
+}

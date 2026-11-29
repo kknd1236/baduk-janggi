@@ -19,7 +19,13 @@
   --shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 6px 18px rgba(60, 40, 10, .18);
   --serif: "Gowun Batang", "Nanum Myeongjo", "Batang", serif;
   --brush: "Song Myung", "Gowun Batang", serif;
+  /* 포인트 색(2026-11-29 콘셉트): 바둑은 고요한 쪽빛, 장기는 활기찬 주홍 — 바탕은 종이 · 나무색 그대로 */
+  --baduk-accent: #2f5266;
+  --baduk-tint: rgba(47, 82, 102, .10);
+  --janggi-accent: #b4462a;
+  --janggi-tint: rgba(180, 70, 42, .10);
 }
+:root[data-theme="dark"] { --baduk-accent: #8fb8cf; --baduk-tint: rgba(143, 184, 207, .14); --janggi-accent: #f0946f; --janggi-tint: rgba(240, 148, 111, .14); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #1c1915; --paper-2: #24201a; --ink: #ece3cf; --ink-soft: #b8ab92;

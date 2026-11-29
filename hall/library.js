@@ -381,6 +381,9 @@
       const firstTheme = Object.keys(THEMES).find(t => THEMES[t].ids.length);
       const first = ALL.find(g => g.id === want) || (firstTheme && ALL.find(g => g.id === THEMES[firstTheme].ids[0])) || ALL[0];
       groupSel.value = want && ALL.find(g => g.id === want) ? first.group : firstTheme ? "theme:" + firstTheme : first.group; fillShelf(); open(first);
+      // library.html?m=N#판id — 「그 시절」 지면의 「이 수부터 서고에서 보기」: 그 판을 N수까지 놓은 화면으로
+      const m = parseInt(new URLSearchParams(location.search).get("m"), 10);
+      if (want && first.id === want && m > 0) show(m);
     }
   };
 })();

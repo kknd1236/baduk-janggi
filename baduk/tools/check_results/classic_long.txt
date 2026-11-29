@@ -1,0 +1,7 @@
+후보 47
+오류 xxqj 306 Map maximum size exceeded
+오류 xxqj 205 Map maximum size exceeded
+xxqj 111 같음 흑6수 흑0,1 백0,2 흑1,2 백2,2 흑0,3 백1,3 흑0,2 백0,0 흑0,2 백0,3 흑0,5 (1942882ms)
+CHECKED {"book":"xxqj","no":"111","swapped":1,"attacker":"b","rows":[".O.X#",".OOX#","...X#","..OX#","O.OX#",".OX,#","XXX,#","#####"],"ko":1,"moves":6,"region":17}
+오류 xxqj 102 Map maximum size exceeded
+오류 xxqj 307 Map maximum size exceeded
