@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko" data-bgm="nori">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>놀이판</title>
+<meta name="description" content="별채 놀이판 — 양관 카드방(블랙잭 · 바카라 · 포커), 뒷방 화투판(고스톱 · 맞고 · 섯다), 내기 바둑 · 장기. 돈은 놀이 안의 냥뿐입니다.">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="nori.css">
+<script src="ambient.js"></script>
+<style>
+.nl-top { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.nl-view { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.nl-view small { font-size: 12px; color: var(--ink-soft); }
+main .nori-stage { --nori-tilt: 9deg; }   /* 로비는 글을 읽는 곳이라 얕게 */
+html[data-nori-view="25d"] .nl-card { box-shadow: 0 2px 0 #8a6d35, 0 5px 0 #4a3a1c, 0 12px 14px rgba(0,0,0,.4); margin-bottom: 4px; }
+.nl-purse { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 26px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); }
+.nl-purse div { text-align: center; }
+.nl-purse small { display: block; font-size: 12px; color: var(--ink-soft); }
+.nl-purse b { font-size: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nl-purse b.up { color: var(--win); } .nl-purse b.down { color: var(--lose); }
+.nl-room h2 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 26px; letter-spacing: .08em; color: #f3dc9a; }
+.nl-room > p { margin: 0 0 10px; font-size: 13px; }
+.nl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nl-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nl-card { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 12px 8px; text-align: center; text-decoration: none; border-radius: 8px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--brass); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.nl-card i { font-style: normal; display: flex; justify-content: center; align-items: center; height: 62px; font-family: var(--brush); font-size: 46px; line-height: 1; }
+.nl-card i .ncard { --cw: 40px; margin: 0 -7px; }
+.nl-card b { font-family: var(--brush); font-weight: 400; font-size: 21px; letter-spacing: .06em; }
+.nl-card small { font-size: 12px; color: var(--ink-soft); line-height: 1.45; word-break: keep-all; }
+.nl-card .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; line-height: 1.6; }
+a.nl-card:hover, a.nl-card:focus-visible { transform: translateY(-2px); outline: 3px solid var(--gold); outline-offset: 1px; }
+.nl-card.later { opacity: .62; }
+:root[data-theme="dark"] a.nl-card, :root[data-theme="dark"] a.nl-card:visited { color: var(--ink); }
+.nl-hw { width: 30px; height: 48px; border-radius: 4px; background: var(--hwatu-back); border: 2px solid #1d1a16; box-shadow: 0 2px 4px rgba(0,0,0,.3); margin: 0 -6px; display: inline-block; }
+.nl-hw:nth-child(1) { transform: rotate(-12deg); } .nl-hw:nth-child(3) { transform: rotate(12deg); }
+.nl-naegi { margin: 14px 0 0; }
+.nl-naegi h2 { margin: 0 0 8px; font-family: var(--brush); font-weight: 400; font-size: 22px; }
+.nl-fine { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--ink-soft); }
+@media (max-width: 520px) {
+  .nl-cards, .nl-cards.two { grid-template-columns: 1fr; }
+  .nl-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 8px; row-gap: 0; text-align: left; justify-items: start; padding: 10px 8px; }
+  .nl-card i { grid-row: 1 / span 3; justify-self: center; align-self: center; }
+}
+</style>
+</head>
+<body>
+<main class="nori-wrap">
+  <nav class="nl-top"><a class="nbtn" href="index.html">← 대청</a><a class="nbtn" href="ledger.html">치부책</a><a class="nbtn" href="nori_hall.html">기록실</a><a class="nbtn" href="nori_history.html">그 시절</a><span class="nl-view" id="nlView"><small>보기</small></span></nav>
+  <header class="hyeonpan"><h1>놀이판</h1><p>별채 · 노는 방</p></header>
+
+  <section class="nl-purse" aria-label="내 주머니">
+    <div><small>지금 자산</small><b id="nlBal"></b></div>
+    <div><small>오늘 손익</small><b id="nlToday"></b></div>
+    <a class="nbtn main" href="ledger.html">치부책 펴기</a>
+  </section>
+  <div id="nlRelief"></div>
+  <div class="nq-lobby" id="nqLobby"></div><!-- 칭호 · 오늘의 도전(nori_quest.js) -->
+
+  <div class="nori-stage"><section class="nori-felt nl-room" aria-labelledby="hCard">
+    <h2 id="hCard">양관 카드방</h2>
+    <p class="sub">개화기 구락부 — 초록 펠트 위의 서양 카드</p>
+    <div class="nl-cards" id="nlCard"></div>
+  </section></div>
+
+  <div class="nori-stage"><section class="nori-blanket nl-room" aria-labelledby="hHwatu">
+    <h2 id="hHwatu">뒷방 화투판</h2>
+    <p class="sub">담요를 깔고 둘러앉는 자리</p>
+    <div class="nl-cards" id="nlHwatu"></div>
+  </section></div>
+
+  <section class="nl-naegi" aria-labelledby="hNaegi">
+    <h2 id="hNaegi">내기 대국 <small style="font-family:var(--serif);font-size:13px;color:var(--ink-soft)">대국실에서 냥을 걸고 둡니다</small></h2>
+    <div class="nl-cards two" id="nlNaegi"></div>
+  </section>
+
+  <p class="nl-fine"><a class="nbtn" href="nori_school.html">셈 교실 — 규칙 · 셈 · 확률 배우기</a></p>
+  <p class="nl-fine">냥은 놀이 안에서만 쓰는 엽전입니다. 실제 돈이 아니며 결제 · 환전 · 상품은 없습니다.</p>
+  <p class="nl-fine nl-credit">사진: 천 · 나무 Poly Haven(CC0) · 상평통보 Donald Trung, 위키미디어 공용(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 바탕을 따내고 일부 색을 고침)</p>
+</main>
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="cards.js"></script>
+<script>
+(function () {
+  "use strict";
+  const W = window.BJWallet, $ = id => document.getElementById(id);
+
+  // ── 방과 놀이. mark = 그 쪽 글 안에 있어야 「열린 방」으로 보는 낱말(파일이 생기면 저절로 열림)
+  const art = {
+    cards: list => () => list.map(([r, s]) => Cards.el({ r, s })),
+    hwatu: () => [0, 1, 2].map(() => { const e = document.createElement("span"); e.className = "nl-hw"; return e; }),
+    han: c => () => [document.createTextNode(c)]
+  };
+  const ROOMS = {
+    nlCard: [
+      { href: "blackjack.html", name: "블랙잭", note: "스물하나에 가장 가깝게", art: art.cards([[1, "S"], [13, "H"]]) },
+      { href: "baccarat.html", name: "바카라", note: "플레이어 · 뱅커 가운데 고르기", art: art.cards([[9, "D"], [8, "C"]]) },
+      { href: "poker.html", name: "포커", note: "패를 읽고 걸기", art: art.cards([[12, "S"], [11, "D"]]) }
+    ],
+    nlHwatu: [
+      { href: "gostop.html", name: "고스톱", note: "셋이 치는 화투", art: art.hwatu },
+      { href: "gostop.html#matgo", name: "맞고", note: "둘이 치는 고스톱", art: art.hwatu },
+      { href: "seotda.html", name: "섯다", note: "두 장으로 겨루기", art: art.hwatu }
+    ],
+    nlNaegi: [
+      { href: "play.html?naegi=1", name: "내기 바둑", note: "AI 와 한 판, 이기면 따고 지면 잃음", art: art.han("碁"), mark: "naegi.js" },
+      { href: "janggi_play.html?naegi=1", name: "내기 장기", note: "AI 와 한 판, 이기면 따고 지면 잃음", art: art.han("將"), mark: "naegi.js" },
+      { href: "omok_play.html?naegi=1", name: "내기 오목", note: "AI 와 한 판, 이기면 따고 지면 잃음", art: art.han("五"), mark: "naegi.js" }
+    ]
+  };
+  async function open(url, mark) {
+    try {
+      const r = await fetch(url.split(/[?#]/)[0], { cache: "no-cache" });
+      return r.ok && (await r.text()).includes(mark);
+    } catch (e) { return false; }
+  }
+  Object.keys(ROOMS).forEach(box => ROOMS[box].forEach(g => {
+    const card = document.createElement("a");
+    card.className = "nl-card later";
+    card.setAttribute("aria-disabled", "true");
+    const pic = document.createElement("i"); pic.setAttribute("aria-hidden", "true"); pic.append(...g.art());
+    const b = document.createElement("b"); b.textContent = g.name;
+    const s = document.createElement("small"); s.textContent = g.note;
+    const t = document.createElement("span"); t.className = "tag"; t.textContent = "준비 중";
+    card.append(pic, b, s, t);
+    $(box).appendChild(card);
+    open(g.href, g.mark || "nori_table.js").then(ok => {
+      if (!ok) return;
+      card.href = g.href; card.classList.remove("later"); card.removeAttribute("aria-disabled"); t.remove();
+    });
+  }));
+
+  // ── 주머니
+  const today = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+  let shown = null;
+  function draw() {
+    const bal = W.balance(), d = W.days().find(x => x.day === today()), net = d ? d.net : 0;
+    if (shown === null) $("nlBal").textContent = W.fmt(bal); else NoriTable.roll($("nlBal"), shown, bal);
+    shown = bal;
+    $("nlToday").textContent = NoriTable.signed(net);
+    $("nlToday").className = net > 0 ? "up" : net < 0 ? "down" : "";
+  }
+  window.addEventListener("bj:wallet", draw);
+  window.addEventListener("pageshow", draw);
+  $("nlView").appendChild(NoriTable.viewToggle());
+  NoriTable.relief($("nlRelief"));
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko" data-bgm="play">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오목 대국실</title>
+<meta name="description" content="오목 대국실 — 15줄 판에서 사람끼리, 또는 AI 여섯 단계와. 자유룰 · 렌주룰 · 일반룰, 금수 표시, 힌트, 기보와 복기">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="sulyeon.css">
+<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="naegi.css">
+<link rel="stylesheet" href="board25d.css?v=2">
+<link rel="stylesheet" href="omok.css?v=1">
+<script src="ambient.js"></script>
+</head>
+<body>
+<div class="wrap pr-wrap">
+  <nav class="pr-top"><a class="btn" href="omok.html">← 오목방</a><span class="sub">비자나무 판 위에 다섯 알을 먼저 나란히.</span></nav>
+  <section class="panel play-room" id="play"></section>
+  <footer>바둑왕 · 오목 대국실</footer>
+</div>
+<script src="motion.js?v=1"></script>
+<script src="omok_rules.js?v=1"></script>
+<script src="omok_ai.js?v=1"></script>
+<script src="board25d.js?v=1"></script>
+<script src="omok_play.js?v=1"></script>
+<script src="sfx.js"></script>
+<script src="fx.js"></script>
+<script>OmokPlay.mount(document.getElementById("play"));</script>
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="naegi.js?v=omok"></script>
+</body>
+</html>

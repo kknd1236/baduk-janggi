@@ -1,0 +1,88 @@
+/* hwatu.css — 화투 패 모양 · 움직임. 쓰는 법은 hwatu.js 머리 주석.
+   크기는 조상에 --hw-w 를 주면 된다(기본 56px). */
+.hw {
+  --hw-ww: var(--hw-w, 56px);
+  position: relative; display: inline-block; flex: none;
+  width: var(--hw-ww); height: calc(var(--hw-ww) * 1.6);
+  margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit;
+  vertical-align: top; perspective: 600px;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+button.hw { cursor: pointer; }
+.hw:focus-visible { outline: 3px solid #f0c93a; outline-offset: 2px; border-radius: 4px; }
+
+.hw-in {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transition: transform .35s ease, translate .15s ease;
+}
+.hw-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 8% / 5%; box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+.hw-face > svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.hw-back { transform: rotateY(180deg); }
+.hw.is-down .hw-in { transform: rotateY(180deg); }
+
+/* 고른 패 */
+.hw.is-sel .hw-in { translate: 0 -14%; }
+.hw.is-sel .hw-face { box-shadow: 0 0 0 2px #f0c93a, 0 6px 8px rgba(0, 0, 0, .45); }
+.hw.is-sel .hw-n, .hw.is-sel .hw-mark { translate: 0 calc(var(--hw-ww) * -.224); }
+.hw.is-hint .hw-face { box-shadow: 0 0 0 2px #8fd0ff, 0 0 7px 2px rgba(143, 208, 255, .7); }
+.hw.is-dim .hw-face > * { filter: brightness(.55) saturate(.6); }
+
+/* 달 숫자(초보 도움) · 섯다 표시 */
+.hw-n, .hw-mark {
+  position: absolute; z-index: 1; pointer-events: none; line-height: 1.25; font-weight: 700;
+  font-family: "Gowun Batang", "Nanum Myeongjo", Batang, serif;
+  font-size: max(9px, calc(var(--hw-ww) * .24));
+}
+.hw-n {
+  display: none; top: 0; left: 0; min-width: 1.35em; text-align: center;
+  background: #1d1b18; color: #fff; border-radius: 3px 0 4px 0;
+}
+.hw-nums .hw-n:not(:empty), .hw-show-num .hw-n:not(:empty) { display: block; }
+.hw-mark { right: 0; top: 0; padding: 0 .15em; background: #fff3c4; color: #7d1a14; border: 1px solid #7d1a14; border-radius: 0 3px 0 4px; }
+.hw-mark:empty { display: none; }
+.hw.is-down .hw-n, .hw.is-down .hw-mark { display: none; }
+
+/* 패 내기 — Hwatu.move() */
+.hw.hw-moving { z-index: 20; transition: translate .32s cubic-bezier(.25, .8, .3, 1), scale .32s cubic-bezier(.25, .8, .3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw, .hw-in, .hw.hw-moving { transition: none; }
+}
+
+/* ══ 실물 패(2026-11-30, nori-real) ══ 플라스틱 화투: 붉은 옆면 두께 · 광택 · 인쇄 결 */
+.hw-face {
+  border-radius: 9% / 5.6%;
+  box-shadow: 0 1px 0 #a81f17, 0 2px 0 #861710, 0 3px 0 #560d09, 1px 4px 3px rgba(0,0,0,.42), 2px 7px 10px rgba(0,0,0,.3);
+}
+.hw-face > svg, .hw-face > img { border-radius: inherit; }
+.hw-face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    url(real/grain.webp) 0 0 / 96px,
+    linear-gradient(122deg, rgba(255,255,255,.36), rgba(255,255,255,.07) 24%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 66%, rgba(255,255,255,.12) 78%, rgba(40,0,0,.16));
+  /* 모서리 반사와 아래쪽 그늘 */
+  /* 앞면 둘레로 넘어온 붉은 플라스틱 테 · 모서리 반사 · 아래쪽 그늘 */
+  box-shadow: inset 0 0 0 max(1.5px, calc(var(--hw-ww) * .035)) #b0241b, inset 0 0 0 max(2px, calc(var(--hw-ww) * .045)) rgba(90,8,4,.55),
+    inset 0 1px 0 max(1.5px, calc(var(--hw-ww) * .035)) rgba(255,190,170,.35), inset -1px -1px 1px max(1.5px, calc(var(--hw-ww) * .035)) rgba(50,0,0,.3);
+}
+/* 흰 바탕은 상아빛 인쇄지처럼 */
+.hw-front::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; background: rgba(250,236,200,.13); mix-blend-mode: multiply; }
+.hw-front::after { z-index: 2; }
+/* 뒷면: 붉은 플라스틱 */
+.hw-face.hw-back {
+  background:
+    radial-gradient(ellipse 80% 45% at 32% 20%, rgba(255,190,170,.30), rgba(255,190,170,0) 70%),
+    linear-gradient(160deg, #b4251b, #9e1b14 55%, #82130e);
+}
+.hw-face.hw-back > * { visibility: hidden; }
+.hw.is-sel .hw-face { box-shadow: 0 0 0 2px #e6c25e, 0 4px 0 #861710, 1px 11px 13px rgba(0,0,0,.45); }
+.hw.is-hint .hw-face { box-shadow: 0 0 0 2px #9fd3f5, 0 3px 0 #560d09, 0 0 8px 2px rgba(143,208,255,.6); }
+html[data-nori-view="25d"] .nori-blanket .hw-face { box-shadow: 0 1px 0 #b0221a, 0 2px 0 #94190f, 0 3px 0 #76120c, 0 4px 0 #4c0a07, 1px 8px 8px rgba(0,0,0,.5); }
+.hw.is-dim .hw-face::after { opacity: .4; }
+/* 달 숫자 · 섯다 표시는 패에 붙인 쪽지처럼 차분히 */
+.hw-n { background: rgba(24,20,14,.86); }
+.hw-mark { background: #efe3c2; border-color: rgba(125,26,20,.7); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+:root[data-theme="dark"] .hw-face:not(.hw-back) > * { filter: brightness(.88); }

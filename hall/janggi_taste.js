@@ -109,6 +109,7 @@
     function moveTo(x, y) {
       const L = LEVELS[li], from = ps[sel].slice();
       ps[sel] = [x, y]; n++;
+      if (window.Sfx) Sfx.play("piece", { delay: .2 });
       L.stars.forEach((p, i) => { if (p[0] === x && p[1] === y) got.add(i); });
       countEl.textContent = `${n}수 · 별 ${got.size}/${L.stars.length}`;
       if (got.size === L.stars.length) {

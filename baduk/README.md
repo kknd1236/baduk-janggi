@@ -20,3 +20,5 @@
 | [appendix-a-tools](appendix-a-tools/README.md) | 도구 | KataGo · SGF · 문제 검증 도구 |
 
 처음이라면: 00(10분) → 01 → 08의 하루 차림표로 시작해, 주제 주간마다 해당 장을 읽는다.
+
+별채의 카드 · 화투 놀이는 [놀이판 교재](../nori/README.md)에 따로 있다.

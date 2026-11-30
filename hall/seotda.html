@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko" data-bgm="hwatu">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>섯다</title>
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="hwatu.css">
+<link rel="stylesheet" href="seotda.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<main class="nori-wrap">
+  <h1 class="sd-title">섯다 <small>뒷방 화투판 · 두 장 섯다</small></h1>
+  <p class="sd-practice" id="practice-flag" role="status" hidden>연습 중 · 냥이 오가지 않습니다</p>
+  <div class="sd-layout">
+    <div class="nori-stage">
+      <div class="nori-blanket sd-blanket" id="table">
+        <div class="sd-foes" id="foes"></div>
+        <div class="sd-mid">
+          <div class="sd-pile" id="pile"></div>
+          <div class="sd-pot nori-upright">판돈 <b id="pot">0냥</b></div>
+          <p class="sd-status nori-upright" id="status" aria-live="polite"></p>
+        </div>
+        <div class="sd-seat sd-me" id="me"></div>
+      </div>
+    </div>
+    <div class="sd-side">
+      <div class="sd-notes" id="notes" aria-live="polite" hidden></div>
+      <div class="sd-acts" id="acts" role="group" aria-label="걸기" hidden></div>
+      <div class="sd-coach" id="coach" aria-live="polite" hidden></div>
+      <div class="sd-start" id="start">
+        <div class="sd-ask" id="ask" hidden>
+          <p>섯다가 처음이세요? <b>연습</b>으로 먼저 해 볼까요? 냥은 걸리지 않고 차례마다 설명이 나옵니다.</p>
+          <button type="button" class="nbtn main" id="ask-yes">연습해 보기</button>
+          <button type="button" class="nbtn" id="ask-no">괜찮아요</button>
+        </div>
+        <div class="sd-antes sd-modes" role="group" aria-label="판 고르기">
+          <button type="button" class="nbtn" data-mode="real">냥 걸기</button>
+          <button type="button" class="nbtn" data-mode="practice">연습</button>
+        </div>
+        <div class="sd-antes" role="group" aria-label="기본 판돈(삥) 고르기">
+          <span>삥</span>
+          <button type="button" class="nbtn" data-ante="100">100냥</button>
+          <button type="button" class="nbtn" data-ante="500">500냥</button>
+          <button type="button" class="nbtn" data-ante="1000">1,000냥</button>
+        </div>
+        <button type="button" class="nbtn main sd-go" id="go">판 시작</button>
+        <p class="sd-msg" id="msg"></p>
+        <label class="sd-opt"><input type="checkbox" id="peek" checked> 둘째 장 「쪼기」로 까 보기</label>
+      </div>
+    </div>
+  </div>
+
+  <details class="sd-guide">
+    <summary>족보표 · 노는 법</summary>
+    <ol>
+      <li><b>38광땡</b> — 3광 + 8광</li>
+      <li><b>광땡</b> — 18광땡 &gt; 13광땡</li>
+      <li><b>땡</b> — 같은 달 두 장. 장땡(10) &gt; 9땡 … &gt; 삥땡(1)</li>
+      <li><b>알리</b> 1·2 &gt; <b>독사</b> 1·4 &gt; <b>구삥</b> 1·9 &gt; <b>장삥</b> 1·10 &gt; <b>장사</b> 4·10 &gt; <b>세륙</b> 4·6</li>
+      <li><b>끗</b> — 두 달을 더한 끝자리. 갑오(9) &gt; 8끗 … &gt; 망통(0)</li>
+    </ol>
+    <h4>특수패</h4>
+    <ul>
+      <li><b>땡잡이</b> 3·7 — 1~9땡을 잡습니다. 잡을 땡이 없으면 망통.</li>
+      <li><b>암행어사</b> 4·7 열끗 — 13·18광땡을 잡습니다. 아니면 1끗.</li>
+      <li><b>구사</b> 4·9 — 남은 사람의 가장 센 패가 알리 아래(독사부터)면 재경기. 아니면 3끗.</li>
+      <li><b>멍텅구리 구사</b> 4·9 열끗 — 가장 센 패가 장땡 아래(9땡부터)면 재경기. 아니면 3끗.</li>
+    </ul>
+    <h4>노는 법</h4>
+    <ul>
+      <li>모두 삥을 내고 한 장씩 받아 첫 걸기, 둘째 장을 받아 마지막 걸기를 합니다.</li>
+      <li><b>삥</b> 기본 판돈만큼 · <b>따당</b> 받을 돈의 두 배 · <b>쿼터 · 하프</b> 받고 판돈의 4분의 1 · 절반 더 · <b>올인</b> 가진 돈 모두.</li>
+      <li>올리기는 걸기마다 세 번까지. 올인한 사람은 낸 돈만큼의 판돈만 가져갑니다.</li>
+      <li>재경기는 남은 사람만, 판돈은 그대로, 삥 없이 새 패로 다시 합니다.</li>
+      <li>같은 족보면 판돈을 나눕니다. 판 중에 나가거나 새로 고치면 건 돈은 돌려받지 못합니다.</li>
+      <li>냥은 이 놀이 안에서만 쓰는 돈입니다. 실제 돈 · 결제는 없습니다.</li>
+    </ul>
+    <h4>더 배우기</h4>
+    <p class="sd-learn">
+      <a class="nbtn" href="book.html?f=nori/hwatu-basics/README.md">화투가 처음이면</a>
+      <a class="nbtn" href="book.html?f=nori/seotda/README.md#입문">처음부터 배우기(입문)</a>
+      <a class="nbtn" href="book.html?f=nori/seotda/README.md#초급">초급</a>
+      <a class="nbtn" href="book.html?f=nori/seotda/README.md#중급">중급</a>
+    </p>
+    <p class="sd-credit" id="credit" hidden></p>
+  </details>
+</main>
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="hwatu.js"></script>
+<script src="seotda_ai.js"></script>
+<script src="sfx.js"></script>
+<script src="seotda.js"></script>
+</body>
+</html>

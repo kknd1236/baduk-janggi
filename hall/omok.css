@@ -1,0 +1,16 @@
+/* 오목 대국실 · 묘수풀이 · 오목방에서만 쓰는 모양(나머지는 hall.css 의 pr- 를 그대로) */
+.om-status { font-size: 14px; margin: 4px 0; padding: 5px 10px; border-left: 3px solid var(--gold); background: rgba(185, 165, 127, .14); }
+.om-status[hidden] { display: none; }
+.om-helps { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.om-rule-note { font-size: 13px; color: var(--ink-soft); margin: 2px 0 6px; }
+.om-legend { font-size: 13px; color: var(--ink-soft); margin: 2px 0; }
+.om-legend b { color: var(--seal); }
+.om-board { display: flex; justify-content: center; }
+.om-board svg { width: 100%; height: auto; touch-action: manipulation; }
+.om-puzzle .pr-board svg { max-width: 520px; }
+.om-plist { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.om-plist button { min-width: 34px; padding: 3px 6px; }
+.om-plist button.done { background: rgba(47, 107, 47, .22); }
+.om-plist button.due { border-color: var(--seal); color: var(--seal); }
+.om-plist button.on { background: var(--ink); color: var(--paper); }
+@media (max-width: 520px) { .om-puzzle .pr-board { margin: 4px -2px 8px; } }

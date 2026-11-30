@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko" data-bgm="cardroom">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포커</title>
+<meta name="description" content="양관 카드방 포커 — 손님 셋과 치는 텍사스 홀덤(노리밋). 돈은 놀이 안의 냥뿐입니다.">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="poker.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<main class="nori-wrap pk-wrap">
+  <p class="pk-practice" id="pkPractice" hidden><b>연습 중</b> · 냥이 오가지 않습니다(연습용 칩)</p>
+  <div class="pk-ask" id="pkAsk" hidden>
+    <p>포커가 처음이세요? 냥이 걸리지 않는 <b>연습</b>으로 먼저 해 볼까요?</p>
+    <button type="button" class="nbtn main" id="pkAskYes">연습으로 해 보기</button>
+    <button type="button" class="nbtn" id="pkAskNo">바로 내기로</button>
+  </div>
+  <div class="pk-main">
+    <div class="nori-stage">
+      <div class="nori-felt pk-table" id="pkTable" aria-label="포커 판">
+        <div class="pk-mid">
+          <div class="pk-pot"><span class="nori-upright" id="pkPot">팟 0냥</span></div>
+          <div class="pk-board" id="pkBoard" aria-label="바닥 카드"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="pk-side"><span class="nori-upright" id="pkSide"></span></div>
+          <div class="pk-msg" aria-live="polite"><span class="nori-upright" id="pkMsg"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="pk-panel" aria-label="내 차례">
+      <p class="pk-hand" id="pkHand" aria-live="polite"></p>
+      <div class="pk-tip" id="pkTip" aria-live="polite" hidden></div>
+
+      <div id="pkActs" hidden>
+        <div class="pk-buttons">
+          <button type="button" class="nbtn" id="pkFold">폴드</button>
+          <button type="button" class="nbtn" id="pkCall">체크</button>
+          <button type="button" class="nbtn main" id="pkRaise">레이즈</button>
+        </div>
+        <div class="pk-size" id="pkSizeBox">
+          <input type="range" id="pkSize" min="0" max="0" step="1" aria-label="벳 크기">
+          <div class="pk-quick">
+            <button type="button" class="nbtn" data-q="min">최소</button>
+            <button type="button" class="nbtn" data-q="half">½팟</button>
+            <button type="button" class="nbtn" data-q="pot">팟</button>
+            <button type="button" class="nbtn" data-q="all">올인</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pkIdle">
+        <div class="pk-result" id="pkResult" role="status" hidden></div>
+        <div class="pk-buttons"><button type="button" class="nbtn main" id="pkNext">판 시작</button></div>
+        <div class="pk-opts">
+          <span class="pk-mode" role="group" aria-label="놀이 방식">
+            <button type="button" class="nbtn" data-mode="real" aria-pressed="true">내기</button>
+            <button type="button" class="nbtn" data-mode="practice" aria-pressed="false">연습</button>
+          </span>
+          <label>판 크기 <select id="pkBlind"></select></label>
+          <label><input type="checkbox" id="pkAuto"> 다음 판 자동</label>
+        </div>
+      </div>
+      <div class="pk-coach" id="pkCoach" hidden></div>
+    </section>
+  </div>
+
+  <details class="pk-ranks">
+    <summary>규칙 · 족보표 (위가 셈)</summary>
+    <p class="pk-books">
+      <a href="book.html?f=nori/poker/README.md#입문">처음부터 배우기(입문)</a>
+      <a href="book.html?f=nori/poker/README.md#초급">초급</a>
+      <a href="book.html?f=nori/poker/README.md#중급">중급</a>
+    </p>
+    <ol id="pkRanks"></ol>
+    <p>다섯 장으로 겨룹니다. 같은 족보면 높은 끗수, 그다음 남은 장(키커)이 높은 쪽이 이기고, 무늬는 따지지 않습니다. A-2-3-4-5 는 가장 낮은 스트레이트입니다.</p>
+    <p class="pk-words" id="pkWords"><small>낱말 — 누르면 뜻이 나와요</small></p>
+    <p class="pk-credit" id="pkCredit" hidden></p>
+  </details>
+  <p class="pk-fine">냥은 놀이 안에서만 쓰는 엽전입니다. 실제 돈이 아니며 결제 · 환전 · 상품은 없습니다.</p>
+  <div class="pk-def" id="pkDef" role="status" hidden></div>
+</main>
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="cards.js"></script>
+<script src="poker_ai.js"></script>
+<script src="sfx.js"></script>
+<script src="poker.js"></script>
+</body>
+</html>

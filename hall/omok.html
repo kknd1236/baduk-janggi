@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko" data-bgm="baduk">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오목방</title>
+<meta name="description" content="바둑왕 오목방 — 다섯 알 먼저 잇기. 대국실 · 묘수풀이 · 교재">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="stage.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<div class="stage"><div class="scene" id="scene"></div></div>
+<p class="stage-hint swipe">← 옆으로 밀어 둘러보세요 · 오목판은 대국실, 서안 위 문제집은 묘수풀이 →</p>
+
+<div class="win-src" hidden>
+  <section class="panel" id="omokRooms">
+    <h3>오목방<span class="nakgwan" aria-hidden="true">五</span></h3>
+    <p class="sub">돌 <b>다섯 알</b>을 가로 · 세로 · 대각선으로 먼저 나란히 놓으면 이겨요. 바둑판을 그대로 쓰되 15줄이에요. 처음이라면 서재의 「규칙」부터.</p>
+    <nav class="rooms" aria-label="오목방의 방">
+      <a class="room" href="omok_play.html"><span class="tag">열림</span><b>대국실</b><small>AI 여섯 단계 · 사람끼리 · AI 대 AI · 자유룰 · 렌주룰 · 일반룰 · 힌트 · 복기</small></a>
+      <a class="room" href="omok_puzzle.html"><span class="tag">묘수</span><b>묘수풀이</b><small>「다섯 만들기」 — 한 수 승 · 막기 · 사삼 · 사 연속</small></a>
+      <a class="room" href="book.html?f=omok%2FREADME.md"><span class="tag">교재</span><b>서재</b><small>역사 · 규칙과 금수 · 공격 · 방어 · 포석 · VCF · 연습 계획</small></a>
+      <a class="room" href="omok_history.html"><span class="tag">신문</span><b>그 시절</b><small>오목과 렌주의 내력 · 세계 대회 · 컴퓨터가 푼 이야기</small></a>
+      <a class="room" href="omok_play.html?naegi=1"><span class="tag">내기</span><b>내기 오목</b><small>놀이 안의 냥만 걸어요(실제 돈 아님)</small></a>
+    </nav>
+  </section>
+</div>
+<script src="scene.js?v=omok"></script>
+<script src="fx.js"></script>
+<script src="win.js"></script>
+<script>
+Win.setup({
+  title: "五目",
+  wins: { rooms: { title: "오목방", els: ["omokRooms"] } },
+  menu: [
+    { href: "omok_play.html", label: "대국실" }, { href: "omok_puzzle.html", label: "묘수풀이" }, { href: "book.html?f=omok%2FREADME.md", label: "서재" },
+    { href: "omok_play.html?naegi=1", label: "내기" }, { win: "rooms", label: "방 목록" }, { href: "index.html", label: "← 대청" }
+  ]
+});
+Scene.mount(document.getElementById("scene"), "omok", {
+  play: () => { location.href = "omok_play.html"; },
+  puzzle: () => { location.href = "omok_puzzle.html"; },
+  study: () => { location.href = "book.html?f=omok%2FREADME.md"; }
+});
+</script>
+</body>
+</html>

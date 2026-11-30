@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 218" width="340" height="218" role="img" font-family="sans-serif">
+<title>그리기 쉬기 지우기 옮기기</title>
+<rect width="340" height="218" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">움직이는 것의 한 바퀴</text>
+<rect x="110" y="38" width="120" height="40" rx="10" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="170" y="64" font-size="15" text-anchor="middle" fill="#2b2118">① 그리기</text>
+<rect x="210" y="102" width="120" height="40" rx="10" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="270" y="128" font-size="15" text-anchor="middle" fill="#2b2118">② 잠깐 쉬기</text>
+<rect x="110" y="166" width="120" height="40" rx="10" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="170" y="192" font-size="15" text-anchor="middle" fill="#2b2118">③ 지우기</text>
+<rect x="10" y="102" width="120" height="40" rx="10" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="70" y="128" font-size="15" text-anchor="middle" fill="#2b2118">④ 옮기기</text>
+<line x1="232" y1="62" x2="262" y2="98" stroke="#2b2118" stroke-width="1.5"/><polygon points="262,98 259.8,89.3 253.8,94.3" fill="#2b2118"/>
+<line x1="262" y1="146" x2="232" y2="180" stroke="#2b2118" stroke-width="1.5"/><polygon points="232,180 240.3,176.5 234.4,171.3" fill="#2b2118"/>
+<line x1="108" y1="180" x2="72" y2="146" stroke="#2b2118" stroke-width="1.5"/><polygon points="72,146 75.2,154.4 80.6,148.7" fill="#2b2118"/>
+<line x1="72" y1="98" x2="108" y2="62" stroke="#2b2118" stroke-width="1.5"/><polygon points="108,62 99.5,65.0 105.0,70.5" fill="#2b2118"/>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 290" width="290" height="290" role="img" font-family="sans-serif">
+<title>거짓 금수</title>
+<rect width="290" height="290" rx="5" fill="#e3bd6f"/>
+<line x1="34" y1="6.100000000000001" x2="34" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="68" y1="6.100000000000001" x2="68" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="102" y1="6.100000000000001" x2="102" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="136" y1="6.100000000000001" x2="136" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="170" y1="6.100000000000001" x2="170" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="204" y1="6.100000000000001" x2="204" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="238" y1="6.100000000000001" x2="238" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="272" y1="6.100000000000001" x2="272" y2="267.9" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="18" x2="283.9" y2="18" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="52" x2="283.9" y2="52" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="86" x2="283.9" y2="86" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="120" x2="283.9" y2="120" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="154" x2="283.9" y2="154" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="188" x2="283.9" y2="188" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="222" x2="283.9" y2="222" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="22.1" y1="256" x2="283.9" y2="256" stroke="#3a2a12" stroke-width="0.8"/>
+<circle cx="204" cy="120" r="3.5" fill="#3a2a12"/>
+<circle cx="68" cy="256" r="3.5" fill="#3a2a12"/>
+<text x="34" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">C</text>
+<text x="68" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">D</text>
+<text x="102" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">E</text>
+<text x="136" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">F</text>
+<text x="170" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">G</text>
+<text x="204" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">H</text>
+<text x="238" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">J</text>
+<text x="272" y="284" font-size="13" text-anchor="middle" fill="#3a2a12">K</text>
+<text x="12" y="22.5" font-size="13" text-anchor="middle" fill="#3a2a12">11</text>
+<text x="12" y="56.5" font-size="13" text-anchor="middle" fill="#3a2a12">10</text>
+<text x="12" y="90.5" font-size="13" text-anchor="middle" fill="#3a2a12">9</text>
+<text x="12" y="124.5" font-size="13" text-anchor="middle" fill="#3a2a12">8</text>
+<text x="12" y="158.5" font-size="13" text-anchor="middle" fill="#3a2a12">7</text>
+<text x="12" y="192.5" font-size="13" text-anchor="middle" fill="#3a2a12">6</text>
+<text x="12" y="226.5" font-size="13" text-anchor="middle" fill="#3a2a12">5</text>
+<text x="12" y="260.5" font-size="13" text-anchor="middle" fill="#3a2a12">4</text>
+<circle cx="136" cy="120" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="170" cy="120" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="204" cy="188" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="204" cy="154" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="238" cy="222" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="238" cy="188" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="238" cy="154" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="238" cy="86" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="238" cy="52" r="15" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="68" cy="120" r="15" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<path d="M229 111L247 129M247 111L229 129" stroke="#c0281c" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="204" cy="120" r="10" fill="#e3bd6f" stroke="#14663f" stroke-width="3.5"/>
+</svg>

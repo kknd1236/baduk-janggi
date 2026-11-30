@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko" data-bgm="study">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨터 학원</title>
+<meta name="description" content="컴퓨터 학원 — 8비트 기계어 교실. 기계어와 어셈블리로 작은 게임을 직접 만들어 돌려 보기">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="stage.css">
+<style>
+.hk-hex { border-collapse: collapse; font: 15px/1.5 monospace; margin: 0 auto; }
+.hk-hex th, .hk-hex td { border: 1px solid var(--line); padding: 1px 12px; text-align: center; }
+.hk-stamps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.hk-stamps a { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed var(--line); font-size: 12px; text-decoration: none; color: var(--ink-soft); }
+.hk-stamps a.done { border: 2px solid var(--seal); color: var(--seal); font-weight: bold; transform: rotate(-8deg); }
+</style>
+<script src="ambient.js"></script>
+</head>
+<body>
+<div class="stage"><div class="scene" id="scene"></div></div>
+<p class="stage-hint swipe">← 옆으로 밀어 둘러보세요 · 컴퓨터에 앉으면 실습실 →</p>
+
+<div class="win-src" hidden>
+  <section class="panel" id="hkRooms">
+    <h3>컴퓨터 학원<span class="nakgwan" aria-hidden="true">算</span></h3>
+    <p class="sub">80년대 동네 학원의 8비트 컴퓨터 <b>HB-8</b> 앞에 앉아, 숫자(기계어)와 어셈블리로 작은 게임을 직접 만들어 돌려 봐요. 처음이면 「실습실」의 0-1 수업부터.</p>
+    <nav class="rooms" aria-label="학원의 방">
+      <a class="room" href="hakwon_lab.html"><span class="tag">컴퓨터</span><b>실습실</b><small>수업 · 과제 자동 채점 · 편집기 · 모니터 · 눈으로 보는 CPU</small></a>
+      <a class="room" href="hakwon_lab.html#tab=disks"><span class="tag">상자</span><b>디스켓</b><small>숫자 맞히기 · 홀짝 · 주사위 · 뱀 꼬리 · 벽돌 · 판 그리기</small></a>
+      <a class="room" href="hakwon_lab.html#bot=omok"><span class="tag">대결</span><b>기계어로 두는 한 수</b><small>내가 짠 프로그램이 오목 · 블랙잭을 둡니다(냥은 걸지 않아요)</small></a>
+      <a class="room" href="book.html?f=hakwon%2FREADME.md"><span class="tag">교재</span><b>기계어 교본</b><small>2진수부터 게임 만들기까지 · 명령표 · 주소표</small></a>
+      <a class="room" href="hakwon_history.html"><span class="tag">신문</span><b>그 시절</b><small>8비트 컴퓨터 · 컴퓨터 학원 · 잡지의 기계어 리스트</small></a>
+    </nav>
+  </section>
+  <section class="panel" id="hkHex">
+    <h3>16진수 표<span class="nakgwan" aria-hidden="true">數</span></h3>
+    <p class="sub">2진수 네 자리 = 16진수 한 글자. 바이트 하나는 두 글자예요: <code>0010 1010</code> = <code>$2A</code> = 42.</p>
+    <table class="hk-hex" id="hexTable"><tr><th>16진</th><th>2진</th><th>10진</th></tr></table>
+  </section>
+  <section class="panel" id="hkCard">
+    <h3>수강증<span class="nakgwan" aria-hidden="true">印</span></h3>
+    <p class="sub" id="cardText"></p>
+    <div class="hk-stamps" id="stamps"></div>
+    <p class="sub">놀이판 <a href="nori_hall.html">기록실</a>의 업적에도 학원 도장이 올라갑니다.</p>
+  </section>
+</div>
+<script src="hakwon_cpu.js"></script>
+<script src="hakwon_asm.js"></script>
+<script src="hakwon_machine.js"></script>
+<script src="hakwon_bots.js"></script>
+<script src="hakwon_lessons.js"></script>
+<script src="hakwon_scene.js"></script>
+<script src="fx.js"></script>
+<script src="win.js"></script>
+<script>
+(function () {
+  var done = {}; try { done = JSON.parse(localStorage.getItem("bj.hakwon.progress")) || {}; } catch (e) {}
+  var t = document.getElementById("hexTable");
+  for (var i = 0; i < 16; i++) { var r = t.insertRow(); [i.toString(16).toUpperCase(), i.toString(2).padStart(4, "0"), i].forEach(function (v) { r.insertCell().textContent = v; }); }
+  var list = HKLessons.list, n = 0;
+  list.forEach(function (x) {
+    var a = document.createElement("a"), ok = done[x.id] && done[x.id].done;
+    a.href = "hakwon_lab.html#lesson=" + x.id; a.textContent = x.id; a.title = x.title; if (ok) { a.className = "done"; n++; }
+    document.getElementById("stamps").appendChild(a);
+  });
+  document.getElementById("cardText").textContent = "지금까지 도장 " + n + " / " + list.length + "개. 번호를 누르면 그 수업으로 가요.";
+  function go(href) { return function () { location.href = href; }; }
+  Win.setup({
+    title: "學院",
+    wins: { rooms: { title: "컴퓨터 학원", els: ["hkRooms"] }, hex: { title: "칠판", els: ["hkHex"] }, card: { title: "수강증", els: ["hkCard"] } },
+    menu: [
+      { href: "hakwon_lab.html", label: "실습실" }, { href: "hakwon_lab.html#tab=disks", label: "디스켓" }, { href: "hakwon_lab.html#bot=omok", label: "봇 대결" },
+      { href: "book.html?f=hakwon%2FREADME.md", label: "교재" }, { href: "hakwon_history.html", label: "그 시절" },
+      { win: "card", label: "수강증" }, { win: "rooms", label: "방 목록" }, { href: "index.html", label: "← 대청" }
+    ]
+  });
+  HKScene.mount(document.getElementById("scene"), {
+    lab: go("hakwon_lab.html"), disks: go("hakwon_lab.html#tab=disks"), bot: go("hakwon_lab.html#bot=omok"),
+    study: go("book.html?f=hakwon%2FREADME.md"), story: go("hakwon_history.html"),
+    hex: Win.opener("hex"), card: Win.opener("card")
+  });
+})();
+</script>
+</body>
+</html>

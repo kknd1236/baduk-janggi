@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270" width="340" height="270" role="img" font-family="sans-serif">
+<title>주소와 내용이 있는 서랍</title>
+<rect width="340" height="270" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">번호 붙은 서랍</text>
+<text x="96" y="46" font-size="13" text-anchor="middle" fill="#2b2118">주소(번호)</text>
+<text x="232" y="46" font-size="13" text-anchor="middle" fill="#2b2118">내용(바이트)</text>
+<rect x="56" y="56" width="228" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="96" y="82" font-size="15" text-anchor="middle" fill="#2b2118" font-family="monospace">$01FF</text>
+<line x1="140" y1="56" x2="140" y2="96" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="160" cy="76" r="5" fill="#2b2118" stroke="#2b2118" stroke-width="1.5"/>
+<text x="232" y="83" font-size="19" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">··</text>
+<rect x="56" y="102" width="228" height="40" rx="4" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="96" y="128" font-size="15" text-anchor="middle" fill="#2b2118" font-family="monospace">$0200</text>
+<line x1="140" y1="102" x2="140" y2="142" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="160" cy="122" r="5" fill="#2b2118" stroke="#2b2118" stroke-width="1.5"/>
+<text x="232" y="129" font-size="19" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">2A</text>
+<rect x="56" y="148" width="228" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="96" y="174" font-size="15" text-anchor="middle" fill="#2b2118" font-family="monospace">$0201</text>
+<line x1="140" y1="148" x2="140" y2="188" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="160" cy="168" r="5" fill="#2b2118" stroke="#2b2118" stroke-width="1.5"/>
+<text x="232" y="175" font-size="19" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">07</text>
+<rect x="56" y="194" width="228" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="96" y="220" font-size="15" text-anchor="middle" fill="#2b2118" font-family="monospace">$0202</text>
+<line x1="140" y1="194" x2="140" y2="234" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="160" cy="214" r="5" fill="#2b2118" stroke="#2b2118" stroke-width="1.5"/>
+<text x="232" y="221" font-size="19" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">FF</text>
+<text x="170" y="256" font-size="14" text-anchor="middle" fill="#2b2118">$0000 부터 $FFFF 까지 65,536개</text>
+</svg>

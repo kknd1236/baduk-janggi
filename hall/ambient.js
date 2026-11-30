@@ -51,7 +51,7 @@
   };
   const ROOM_SOUND = { hall: "room", baduk: "room", janggi: "room", play: "room", "baduk-garden": "garden", "janggi-yard": "garden", study: "stream", videos: "room" };
   const resolve = () => (pick === "auto" ? ROOM_SOUND[pageKind()] || "room" : pick);
-  const inGamePage = () => /(^|\/)(play|janggi_play)\.html/.test(location.pathname);
+  const inGamePage = () => /(^|\/)(play|janggi_play|omok_play)\.html/.test(location.pathname);
   function level() {
     const e = engine(), f = inGamePage() && e && e.focusMul ? Math.max(e.focusMul(), .3) : 1;   // 대국 중 「끄기」여도 공간 소리는 아주 작게 남김
     return ambVol / 10 * f * (inGamePage() ? .6 : 1);

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko" data-bgm="nori">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>치부책</title>
+<meta name="description" content="놀이판 치부책 — 지금 자산, 잔액 그래프, 날짜별 · 놀이별 손익, 판마다 한 줄">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="nori.css">
+<script src="ambient.js"></script>
+<style>
+:root { --rule: rgba(150, 60, 40, .28); --plot: #8a2a1c; }
+:root[data-theme="dark"] { --rule: rgba(230, 170, 130, .22); --plot: #e2bf63; }
+.lg-top { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.lg-title { margin: 6px 0 2px; text-align: center; font-family: var(--brush); font-weight: 400; font-size: clamp(34px, 8vw, 46px); letter-spacing: .3em; text-indent: .3em; }
+.lg-title span { font-size: .5em; color: var(--seal); letter-spacing: .1em; }
+.lg-lead { margin: 0 0 12px; text-align: center; font-size: 13px; color: var(--ink-soft); }
+/* 옛 장부: 세로줄 괘선 */
+.lg-book { min-width: 0; padding: 14px 12px; border: 2px solid var(--line); border-left: 10px double var(--line); border-radius: 4px; margin: 0 0 14px; box-shadow: var(--shadow);
+  background: repeating-linear-gradient(90deg, transparent 0 39px, var(--rule) 39px 40px), var(--card); }
+.lg-book h2 { margin: 0 0 8px; font-family: var(--brush); font-weight: 400; font-size: 23px; letter-spacing: .1em; border-bottom: 1px solid var(--rule); }
+.lg-book h2 small { font-family: var(--serif); font-size: 12px; letter-spacing: 0; color: var(--ink-soft); margin-left: 8px; display: inline-block; }
+.lg-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.lg-sum div { padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); text-align: center; }
+.lg-sum small { display: block; font-size: 12px; color: var(--ink-soft); }
+.lg-sum b { font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up { color: var(--win); } .down { color: var(--lose); }
+.lg-graph { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.lg-graph svg { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+.lg-graph text { font-size: 11px; fill: var(--ink-soft); font-family: var(--serif); }
+.lg-read { margin: 6px 0 0; min-height: 1.7em; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+.lg-scroll { overflow-x: auto; }
+.lg-book table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--paper); }
+.lg-book th, .lg-book td { padding: 5px 7px; border: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+.lg-book th { font-weight: 700; text-align: center; }
+.lg-book td:first-child, .lg-book td.l { text-align: left; }
+.lg-book td.note { white-space: normal; min-width: 90px; overflow-wrap: anywhere; }
+.lg-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.lg-tools select { font: inherit; font-size: 14px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--brass); border-radius: 6px; background: var(--paper); color: var(--ink); max-width: 100%; }
+.lg-empty { margin: 4px 0; font-size: 14px; color: var(--ink-soft); }
+.lg-dlg { max-width: min(360px, calc(100vw - 32px)); padding: 18px; border: 2px solid var(--brass); border-radius: 10px; background: var(--paper); color: var(--ink); text-align: center; }
+.lg-dlg::backdrop { background: rgba(20, 12, 4, .55); }
+@media (max-width: 640px) {
+  .lg-sum { grid-template-columns: 1fr 1fr; }
+  /* 좁은 화면: 판 목록은 「때 · 놀이 · 손익 · 판 뒤」만(건 돈 · 받은 돈 · 적바림은 CSV 에) */
+  .lg-book .wide { display: none; }
+  .lg-book th, .lg-book td { padding: 5px 4px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<main class="nori-wrap">
+  <nav class="lg-top"><a class="nbtn" href="nori.html">← 놀이판</a><a class="nbtn" href="index.html">대청</a></nav>
+  <h1 class="lg-title">치부책 <span aria-hidden="true">置簿</span></h1>
+  <p class="lg-lead">냥이 드나든 기록입니다(놀이 안의 돈일 뿐 실제 돈이 아닙니다). 이 기기에만 남습니다.</p>
+  <div id="lgRelief"></div>
+
+  <section class="lg-book" aria-labelledby="h1"><h2 id="h1">주머니 형편</h2><div class="lg-sum" id="lgSum"></div></section>
+
+  <section class="lg-book" aria-labelledby="h2">
+    <h2 id="h2">잔액 그래프<small>눌러서 그때 잔액 보기</small></h2>
+    <div class="lg-graph" id="lgGraph"></div>
+    <p class="lg-read" id="lgRead" aria-live="polite"></p>
+  </section>
+
+  <section class="lg-book" aria-labelledby="h3"><h2 id="h3">날짜별 손익</h2><div id="lgDays"></div></section>
+  <section class="lg-book" aria-labelledby="h4"><h2 id="h4">놀이별</h2><div id="lgGames"></div></section>
+
+  <section class="lg-book" aria-labelledby="h5">
+    <h2 id="h5">판마다 한 줄<small>최근 2,000줄까지</small></h2>
+    <div class="lg-tools">
+      <label>놀이 <select id="lgFilter"></select></label>
+      <button type="button" class="nbtn" id="lgCsv">CSV 로 내보내기</button>
+    </div>
+    <div id="lgList"></div>
+  </section>
+
+  <div class="nori-actions"><button type="button" class="nbtn" id="lgReset">새로 시작</button></div>
+  <dialog class="lg-dlg" id="lgDlg" aria-labelledby="lgDlgT">
+    <p id="lgDlgT"></p>
+    <form method="dialog" class="nori-actions"><button class="nbtn" value="no">그만두기</button><button class="nbtn main" value="yes">새로 시작</button></form>
+  </dialog>
+</main>
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="ledger.js"></script>
+</body>
+</html>

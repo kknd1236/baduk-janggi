@@ -128,9 +128,11 @@
   function setFocus(v) { if (!(v in FOCUS)) return; S.focus = v; applyVol(); changed(); }
 
   /* ---- 방 붙이기: 방 종류 · 영상 소리 줄이기 · 첫 누름에 틀기 ---- */
+  // 놀이판 방(2026-11-29) — bgm_data.js(만들어지는 파일)에 없는 방 종류는 있는 테이프에서 고른다: 로비 · 치부책 / 양관 카드방 / 뒷방 화투판
+  const NORI_ROOMS = { nori: ["haegeum", "pungnyu"], cardroom: ["haegeum", "guqin"], hwatu: ["pungnyu", "sanjo"] };
   function setRoom(kind) {
     roomKind = kind || "other";
-    group = (D.rooms[roomKind] || D.rooms.other || []).filter(k => TAPES.some(t => t.key === k));
+    group = (D.rooms[roomKind] || NORI_ROOMS[roomKind] || D.rooms.other || []).filter(k => TAPES.some(t => t.key === k));
     if (S.manual || !group.length || group.includes(S.tape)) { nextTape = ""; return; }
     if (S.playing) nextTape = group[0];
     else { S.tape = group[0]; S.ti = 0; S.t = 0; save(); }
@@ -160,7 +162,7 @@
     // 대국실(play.html · janggi_play.html)은 data-bgm="play"(명상), 야외 친선 사범이면 sabeom.js 가 baduk-garden · janggi-yard 로 바꿔 둔다.
     let kind = "", path = "";
     try { path = w.location.pathname + w.location.search; kind = w.document.documentElement.dataset.bgm || (/book\.html|sulyeon\.html/.test(path) ? "study" : /janggi/.test(path) ? "janggi" : /play|library|history|masters|baduk/.test(path) ? "baduk" : ""); } catch (e) {}
-    inGame = /(^|\/)(play|janggi_play)\.html/.test(path);
+    inGame = /(^|\/)(play|janggi_play|omok_play)\.html/.test(path);
     ducked = false; applyVol();
     setRoom(kind);
     if (w !== window) try { ["pointerup", "keydown", "touchend"].forEach(t => w.addEventListener(t, wake, true)); } catch (e) {}

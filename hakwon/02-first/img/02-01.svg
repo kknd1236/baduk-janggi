@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 236" width="340" height="236" role="img" font-family="sans-serif">
+<title>CPU 의 손 A X Y 와 서랍</title>
+<rect width="340" height="236" rx="6" fill="#f4ecd8"/>
+<rect x="12" y="34" width="136" height="190" rx="10" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="80" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">CPU</text>
+<text x="32" y="74" font-size="20" text-anchor="middle" fill="#2b2118" font-weight="bold">A</text>
+<rect x="52" y="46" width="54" height="40" rx="4" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="79" y="73" font-size="19" text-anchor="middle" fill="#2b2118" font-family="monospace">41</text>
+<text x="80" y="100" font-size="12" text-anchor="middle" fill="#8a7c68">셈하는 손</text>
+<text x="32" y="134" font-size="20" text-anchor="middle" fill="#2b2118" font-weight="bold">X</text>
+<rect x="52" y="106" width="54" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="79" y="133" font-size="19" text-anchor="middle" fill="#2b2118" font-family="monospace">00</text>
+<text x="80" y="160" font-size="12" text-anchor="middle" fill="#8a7c68">세는 손</text>
+<text x="32" y="194" font-size="20" text-anchor="middle" fill="#2b2118" font-weight="bold">Y</text>
+<rect x="52" y="166" width="54" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="79" y="193" font-size="19" text-anchor="middle" fill="#2b2118" font-family="monospace">00</text>
+<text x="80" y="220" font-size="12" text-anchor="middle" fill="#8a7c68">세는 손</text>
+<text x="270" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">서랍(메모리)</text>
+<rect x="214" y="46" width="112" height="40" rx="4" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="246" y="72" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">$0400</text>
+<text x="303" y="73" font-size="18" text-anchor="middle" fill="#2b2118" font-family="monospace">41</text>
+<rect x="214" y="106" width="112" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="246" y="132" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">$0401</text>
+<text x="303" y="133" font-size="18" text-anchor="middle" fill="#2b2118" font-family="monospace">20</text>
+<rect x="214" y="166" width="112" height="40" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="246" y="192" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">$0402</text>
+<text x="303" y="193" font-size="18" text-anchor="middle" fill="#2b2118" font-family="monospace">20</text>
+<line x1="110" y1="58" x2="212" y2="58" stroke="#a8321f" stroke-width="2"/><polygon points="212,58 203.9,54.1 203.9,61.9" fill="#a8321f"/>
+<text x="181" y="50" font-size="14" text-anchor="middle" fill="#a8321f" font-weight="bold" font-family="monospace">STA</text>
+<line x1="212" y1="76" x2="112" y2="76" stroke="#245a8d" stroke-width="2"/><polygon points="112,76 120.1,79.9 120.1,72.1" fill="#245a8d"/>
+<text x="181" y="94" font-size="14" text-anchor="middle" fill="#245a8d" font-weight="bold" font-family="monospace">LDA</text>
+</svg>

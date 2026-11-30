@@ -1,0 +1,85 @@
+/* 블랙잭 화면 — nori.css 다음에 읽는다 */
+.bj-title { margin: 0 0 6px; text-align: center; font-family: var(--brush); font-weight: 400; font-size: 26px; letter-spacing: .12em; line-height: 1.3; }
+.bj-title small { font-family: var(--serif); font-size: 12px; letter-spacing: .05em; color: var(--ink-soft); }
+.bj-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.bj-layout > * { min-width: 0; }
+
+.bj-table { --bj-cw: 76px; text-align: center; overflow: hidden; }
+.bj-table .ncard { --cw: var(--bj-cw); }
+.bj-table p { margin: 0; }
+.bj-shoe { position: absolute; top: 6px; right: 10px; font-size: 11px; color: var(--on-felt-soft); }
+.bj-cards { display: flex; justify-content: center; width: 100%; min-height: calc(var(--bj-cw) * 1.4); }
+.bj-tag { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 8px; min-height: 26px; font-size: 13px; color: var(--on-felt-soft); line-height: 1.6; }
+.bj-total { font-size: 17px; color: var(--on-felt); font-variant-numeric: tabular-nums; }
+.bj-dealer { margin-top: 4px; }
+.bj-dealer .bj-tag { margin-bottom: 4px; }
+.bj-print { margin: 10px 0 2px !important; font-size: 12px; letter-spacing: .12em; color: var(--brass); }
+.bj-say { min-height: 1.7em; margin-bottom: 8px !important; font-size: 15px; }
+.bj-hands { display: flex; justify-content: center; align-items: flex-start; gap: 8px; min-height: calc(var(--bj-cw) * 1.4 + 36px); }
+.bj-hand { flex: 1 1 0; min-width: 0; max-width: 360px; padding: 5px 4px 2px; border: 2px solid transparent; border-radius: 10px; }
+.bj-hand.on { border-color: var(--gold); background: rgba(0,0,0,.18); }
+.bj-hand .bj-tag { margin-top: 4px; }
+.bj-money { font-variant-numeric: tabular-nums; }
+.bj-hand.r-win .bj-money { color: #c4f0ae; font-weight: 700; }
+.bj-hand.r-lose .bj-money { color: #ffb4a8; font-weight: 700; }
+
+.bj-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bj-acts .nbtn { min-height: 48px; padding: 8px 2px; }
+.bj-acts .nbtn.advised { outline: 3px dashed var(--gold); outline-offset: 2px; }
+.bj-insure { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--brass); border-radius: 8px; background: var(--card); text-align: center; }
+.bj-insure p { margin: 0; font-size: 14px; word-break: keep-all; }
+.bj-insure .nori-actions { margin: 8px 0 0; }
+.bj-help { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; margin: 8px 0; font-size: 14px; }
+.bj-help label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; }
+.bj-help input { width: 18px; height: 18px; accent-color: var(--lacquer); }
+.bj-help p { margin: 0; min-height: 1.7em; font-weight: 700; }
+.bj-rules { margin: 8px 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; }
+.bj-rules summary { cursor: pointer; min-height: 32px; line-height: 32px; }
+.bj-rules ul { margin: 4px 0 6px; padding-left: 18px; word-break: keep-all; overflow-wrap: anywhere; }
+.bj-fine { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--ink-soft); }
+
+/* 연습 모드 · 교재 링크 */
+.bj-practice-banner { margin: 0 0 4px; padding: 4px 8px; border: 2px dashed var(--brass); border-radius: 8px; background: var(--card); text-align: center; font-size: 14px; font-weight: 700; }
+.bj-coach { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--brass); border-radius: 8px; background: var(--card); font-size: 14px; word-break: keep-all; overflow-wrap: anywhere; }
+.bj-coach p { margin: 3px 0; }
+.bj-coach ul { margin: 3px 0; padding-left: 18px; }
+.bj-coach .bj-last { color: var(--ink-soft); }
+.bj-coach .bj-best { font-weight: 700; font-size: 15px; }
+#b-noins.advised { outline: 3px dashed var(--gold); outline-offset: 2px; }
+.bj-books { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; }
+.bj-books a { display: inline-block; min-height: 32px; line-height: 32px; }
+.bj-credit { margin: 4px 0; font-size: 11px; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* 결과 알림은 패를 가리지 않게 아래쪽에 */
+.bj-page .nt-result { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); animation: bjPop .25s ease-out; max-height: 60dvh; overflow: auto; padding-top: 10px; }
+@keyframes bjPop { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translateX(-50%); } }
+
+@media (max-width: 420px) {
+  .bj-table { --bj-cw: 62px; }
+  .bj-print { letter-spacing: 0; }
+  .bj-hands { gap: 4px; }
+  .bj-tag { gap: 0 5px; }
+  .bj-shoe { top: 3px; right: 6px; }
+}
+@media (min-width: 760px) and (min-height: 501px) {
+  .bj-side { width: 100%; max-width: 560px; margin: 0 auto; }
+}
+/* 가로로 눕힌 휴대폰: 왼쪽 판, 오른쪽 단추 */
+@media (max-height: 500px) and (min-width: 560px) {
+  .bj-title { display: none; }
+  .bj-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, 38%); gap: 12px; align-items: start; }
+  .bj-table { --bj-cw: 50px; }
+  .bj-print { display: none; }
+  .bj-say { margin: 4px 0 !important; font-size: 13px; }
+  .bj-shoe { top: 2px; }
+  .bj-side .nt-bet { margin-top: 6px; }
+  .bj-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bj-page .nt-result { left: auto; right: 10px; bottom: 8px; transform: none; animation: none; width: min(300px, 38vw); max-height: calc(100dvh - 16px); }
+  .bj-page .nt-result h3 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .bj-page .nt-result { animation: none; } }
+
+/* 실사(nori-real) */
+.bj-hand { border-width: 1.5px; }
+.bj-hand.on { border-color: rgba(226,205,150,.75); background: rgba(0,0,0,.10); }
+.bj-print { color: rgba(222,196,128,.85); }

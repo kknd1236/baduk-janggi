@@ -78,6 +78,7 @@
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
   function sound() {
+    if (window.Sfx && Sfx.play("stone")) return; // 녹음(sfx.js), 못 쓰면 아래 합성음
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
@@ -110,10 +111,16 @@
       const cx = PAD + x * CELL, cy = PAD + y * CELL;
       // 고전 문제의 테(#): 공격 쪽 바깥 세력 — 돌 대신 옅은 띠
       if (frame.has(y * N + x)) { svg.appendChild(el("rect", { x: cx - CELL / 2, y: cy - CELL / 2, width: CELL, height: CELL, fill: c === 1 ? "rgba(25,20,15,.30)" : "rgba(255,252,245,.55)" })); continue; }
-      svg.appendChild(el("circle", { cx: cx + 1.5, cy: cy + 2.5, r: CELL * .46, fill: "rgba(0,0,0,.25)" }));
-      svg.appendChild(el("circle", { cx, cy, r: CELL * .46, fill: c === 1 ? "url(#tgB)" : "url(#tgW)", class: last === y * N + x && fresh ? "drop" : "" }));
-      if (last === y * N + x) svg.appendChild(el("circle", { cx, cy, r: 7, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 2 }));
+      const A = mot && window.BJMotion.live(mot.r) && last === mot.i && mot.i === y * N + x && c === mot.c ? mot.r : null, stone = el("g", {});
+      stone.appendChild(el("circle", { cx: cx + 1.5, cy: cy + 2.5, r: CELL * .46, fill: "rgba(0,0,0,.25)" }));
+      stone.appendChild(el("circle", { cx, cy, r: CELL * .46, fill: c === 1 ? "url(#tgB)" : "url(#tgW)" }));
+      svg.appendChild(stone); if (A) BJMotion.drop(stone, A);
+      if (last === y * N + x) { const mk = el("circle", { cx, cy, r: 7, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 2 }); svg.appendChild(mk); if (A) BJMotion.after(mk, A); }
     }
+    if (mot && window.BJMotion.live(mot.r) && last === mot.i) mot.cap.forEach((i, k) => { // 따낸 돌
+      const gone = el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: CELL * .46, fill: mot.c === 2 ? "url(#tgB)" : "url(#tgW)", "pointer-events": "none" });
+      svg.appendChild(gone); BJMotion.lift(gone, k, mot.r);
+    });
     (marks || []).forEach(i => {
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       svg.appendChild(el("circle", { cx, cy, r: 13, fill: "none", stroke: "#b8322a", "stroke-width": 3, "stroke-dasharray": "4 3" }));
@@ -131,10 +138,16 @@
 
   function say(t, cls) { msgEl.textContent = t; msgEl.className = "msg " + (cls || ""); }
 
+  let mot = null; // 착점 움직임(motion.js)
   function place(i, c) {
     const r = LD.play(board, i, c, ko);
     if (!r) return false;
-    board = r.board; ko = r.ko; last = i; sound(); fresh = true;
+    const before = board; board = r.board; ko = r.ko; last = i; fresh = true;
+    const BM = window.BJMotion; // 「딱」은 닿는 순간에
+    if (BM) { mot = { r: BM.start(BM.STONE.land, BM.STONE.total), i, c, cap: Array.from(before, (v, k) => v && !r.board[k] ? k : -1).filter(k => k >= 0) }; BM.sound(sound, BM.STONE.land); }
+    else sound();
+    const taken = before.reduce((a, v, k) => a + (v && !r.board[k] ? 1 : 0), 0);
+    if (taken && window.Sfx) Sfx.play(taken > 1 ? "capture-many" : "capture-one", { delay: .3 });
     setTimeout(() => { fresh = false; }, 50);
     return true;
   }

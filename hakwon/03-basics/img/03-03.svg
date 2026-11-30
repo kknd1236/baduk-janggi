@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 200" width="340" height="200" role="img" font-family="sans-serif">
+<title>스택 접시</title>
+<rect width="340" height="200" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">스택 = 접시 쌓기</text>
+<ellipse cx="90" cy="150" rx="52" ry="15" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/><text x="90" y="155" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">1</text>
+<ellipse cx="90" cy="122" rx="52" ry="15" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/><text x="90" y="127" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">2</text>
+<ellipse cx="90" cy="94" rx="52" ry="15" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/><text x="90" y="99" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">3</text>
+<ellipse cx="250" cy="150" rx="52" ry="15" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/><text x="250" y="155" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">1</text>
+<ellipse cx="250" cy="122" rx="52" ry="15" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/><text x="250" y="127" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">2</text>
+<ellipse cx="250" cy="66" rx="52" ry="15" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/><text x="250" y="71" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">3</text>
+<line x1="28" y1="50" x2="64" y2="76" stroke="#245a8d" stroke-width="2"/><polygon points="64,76 59.7,68.1 55.1,74.4" fill="#245a8d"/>
+<text x="66" y="50" font-size="14" text-anchor="middle" fill="#245a8d">PHA 쌓기</text>
+<line x1="286" y1="66" x2="322" y2="44" stroke="#a8321f" stroke-width="2"/><polygon points="322,44 313.0,44.9 317.1,51.6" fill="#a8321f"/>
+<text x="266" y="40" font-size="14" text-anchor="middle" fill="#a8321f">PLA 꺼내기</text>
+<text x="90" y="186" font-size="13" text-anchor="middle" fill="#2b2118">1, 2, 3 순서로 쌓고</text>
+<text x="250" y="186" font-size="13" text-anchor="middle" fill="#2b2118">3 부터 나와요</text>
+</svg>

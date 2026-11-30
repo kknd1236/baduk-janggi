@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 180" width="340" height="180" role="img" font-family="sans-serif">
+<title>0쪽에 담은 주소 따라가기</title>
+<rect width="340" height="180" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">STA ($00),Y</text>
+<text x="66" y="50" font-size="13" text-anchor="middle" fill="#2b2118">0쪽 서랍</text>
+<rect x="16" y="60" width="100" height="36" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="42" y="84" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">$00</text>
+<text x="88" y="85" font-size="18" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">50</text>
+<rect x="16" y="102" width="100" height="36" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="42" y="126" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">$01</text>
+<text x="88" y="127" font-size="18" text-anchor="middle" fill="#2b2118" font-weight="bold" font-family="monospace">04</text>
+<text x="66" y="164" font-size="14" text-anchor="middle" fill="#245a8d">주소 $0450</text>
+<line x1="118" y1="82" x2="152" y2="82" stroke="#245a8d" stroke-width="2"/><polygon points="152,82 143.9,78.1 143.9,85.9" fill="#245a8d"/>
+<text x="242" y="50" font-size="13" text-anchor="middle" fill="#2b2118">화면 2번 줄</text>
+<rect x="154" y="66" width="30" height="34" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="169" y="88" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="169" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">0</text>
+<rect x="184" y="66" width="30" height="34" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="199" y="88" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="199" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">1</text>
+<rect x="214" y="66" width="30" height="34" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="229" y="88" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="229" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">2</text>
+<rect x="244" y="66" width="30" height="34" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="259" y="88" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="259" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">3</text>
+<rect x="274" y="66" width="30" height="34" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="289" y="88" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="289" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">4</text>
+<rect x="304" y="66" width="30" height="34" rx="0" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="319" y="88" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">@</text>
+<text x="319" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">5</text>
+<text x="242" y="142" font-size="14" text-anchor="middle" fill="#a8321f">Y = 5 칸 뒤에 넣기</text>
+</svg>

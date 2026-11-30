@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko" data-bgm="hwatu">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고스톱 · 맞고</title>
+<meta name="description" content="뒷방 화투판 — 셋이 치는 고스톱과 둘이 치는 맞고. 돈은 놀이 안의 냥뿐입니다.">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="hwatu.css">
+<link rel="stylesheet" href="gostop.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<main class="nori-wrap gs">
+  <div class="gs-head">
+    <h1 id="title">고스톱</h1>
+    <span class="gs-tabs" role="group" aria-label="놀이 고르기">
+      <button type="button" class="nbtn" data-mode="gostop">고스톱 (3인)</button>
+      <button type="button" class="nbtn" data-mode="matgo">맞고 (2인)</button>
+    </span>
+    <button type="button" class="nbtn" id="numBtn" aria-pressed="false">달 숫자</button>
+  </div>
+
+  <form class="gs-setup" id="setup">
+    <label>점당 <select id="rate"><option value="10">10냥</option><option value="50">50냥</option><option value="100">100냥</option><option value="500">500냥</option></select></label>
+    <label id="oppWrap">상대 <select id="opp"></select></label>
+    <label><input type="checkbox" id="bonus"> 보너스 패 3장</label>
+    <label><input type="checkbox" id="practice"> 연습(냥이 안 걸림)</label>
+    <button type="submit" class="nbtn main" id="start">판 시작</button>
+    <p class="gs-setup-msg" id="setupMsg" aria-live="polite"></p>
+  </form>
+
+  <p class="gs-practice" id="practiceBar" role="status" hidden>연습 중 · 냥이 오가지 않습니다</p>
+
+  <div class="nori-stage">
+    <div class="nori-blanket gs-table" id="table">
+      <div class="gs-opps" id="opps"></div>
+      <div class="gs-mid">
+        <div class="gs-floor" id="floor" aria-label="바닥패"></div>
+        <div class="gs-deck"><div id="deck" aria-label="더미"></div><span class="nori-upright gs-count" id="deckN"></span></div>
+      </div>
+      <div class="gs-me" id="me">
+        <div class="gs-bar"><span class="nori-upright gs-info" id="meInfo"></span></div>
+        <div class="gs-caps" id="meCaps" aria-label="내가 먹은 패"></div>
+        <p class="gs-status nori-upright" id="status" aria-live="polite">「판 시작」을 누르면 패를 돌립니다.</p>
+        <div class="gs-coach" id="coach" aria-live="polite" hidden></div>
+        <div class="gs-hand" id="hand" aria-label="내 손패"></div>
+        <div class="gs-handbtns" id="handBtns"></div>
+      </div>
+      <div class="gs-shout nori-upright" id="shout" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <details class="gs-rules">
+    <summary>규칙 · 족보</summary>
+    <p class="gs-books">화투가 처음이면 <a href="book.html?f=nori/hwatu-basics/README.md">화투 첫걸음</a> · 처음부터 배우기
+      <a href="book.html?f=nori/gostop/README.md#입문">입문</a> ·
+      <a href="book.html?f=nori/gostop/README.md#초급">초급</a> ·
+      <a href="book.html?f=nori/gostop/README.md#중급">중급</a></p>
+    <h3>치는 법</h3>
+    <ul>
+      <li>맞고(2인)는 손 10장 · 바닥 8장, 고스톱(3인)은 손 7장 · 바닥 6장. 첫 판 선은 뽑기, 다음 판은 이긴 사람.</li>
+      <li>손패 한 장을 내고 더미에서 한 장을 뒤집습니다. 같은 달끼리 먹습니다.</li>
+      <li><b>쪽</b> 낸 패를 뒤집은 패로 먹음 · <b>따닥</b> 바닥 두 장 달을 넉 장 다 먹음 · <b>싹쓸이</b> 바닥을 비움 → 상대마다 피 한 장.</li>
+      <li><b>뻑</b> 먹으려던 석 장이 그대로 깔림. 남의 뻑을 먹으면 피 한 장, 내 뻑(자뻑)은 두 장.</li>
+      <li><b>폭탄</b> 손에 같은 달 석 장 + 바닥 한 장 → 한꺼번에 먹고 피 한 장, 뒤에 「뒤집기만」 두 번. 2배.</li>
+      <li><b>흔들기</b> 손에 같은 달 석 장(바닥에 없음)을 보이고 내면 2배. <b>총통</b> 손에 넉 장이면 바로 승(맞고 10점 · 고스톱 5점).</li>
+      <li>마지막 차례에는 쪽 · 따닥 · 싹쓸이로 피를 뺏지 않습니다.</li>
+      <li>보너스 패(켰을 때): 손에서 내면 내 피가 되고 더미에서 한 장을 받아 이어 칩니다. 뒤집혀 나오면 내 피가 되고 한 장 더 뒤집습니다.</li>
+    </ul>
+    <h3>점수</h3>
+    <ul>
+      <li>광: 삼광 3 (비광 낀 삼광 2) · 사광 4 · 오광 15</li>
+      <li>열끗: 5장 1점, 한 장마다 +1 · 고도리(2·4·8월 열끗) 5</li>
+      <li>띠: 5장 1점, 한 장마다 +1 · 홍단(1·2·3월) · 청단(6·9·10월) · 초단(4·5·7월) 각 3</li>
+      <li>피: 10장 1점, 한 장마다 +1 (쌍피는 2장) · 9월 국진은 먹을 때 열끗/쌍피를 고릅니다.</li>
+    </ul>
+    <h3>고 · 스톱 · 배수</h3>
+    <ul>
+      <li>맞고 7점, 고스톱 3점이 나면 고 또는 스톱. 고를 부른 뒤에는 점수가 더 늘어야 다시 고릅니다.</li>
+      <li>1고 +1점 · 2고 +2점 · 3고부터 (점수+2)의 2배, 4배, 8배 …</li>
+      <li><b>피박</b> 이긴 사람이 피로 점수를 냈고 진 사람 피가 맞고 7장 · 고스톱 5장 이하(0장은 면함) 2배</li>
+      <li><b>광박</b> 이긴 사람이 광 점수를 냈고 진 사람 광이 없으면 2배 · <b>멍박</b> 이긴 사람 열끗 7장 이상 2배</li>
+      <li><b>고박</b> 고를 부르고 지면: 맞고는 2배, 고스톱은 다른 사람 몫까지 혼자 냄</li>
+      <li><b>나가리</b> 아무도 스톱하지 못하면 비기고 다음 판 2배(거듭되면 최대 8배). 한 사람이 내는 점수는 500점까지.</li>
+    </ul>
+    <h3>돈</h3>
+    <ul>
+      <li>잔액이 점당의 10배 이상이어야 시작합니다. 그만큼을 보증금으로 걸어 두고 끝나면 손익만 정산합니다.</li>
+      <li>판 중에 화면을 닫거나 새로 고치면 보증금을 잃습니다. 지는 돈은 가진 만큼까지입니다.</li>
+      <li>냥은 놀이 안에서만 쓰는 엽전입니다. 실제 돈이 아닙니다.</li>
+      <li>「연습」은 냥이 오가지 않고 치부책에도 남지 않으며, 차례마다 쉬운 말로 풀어 줍니다.</li>
+    </ul>
+    <p class="gs-credit" id="credit" hidden></p>
+  </details>
+</main>
+<div class="gs-sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" hidden></div>
+
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="hwatu.js"></script>
+<script src="gostop_rules.js"></script>
+<script src="gostop_ai.js"></script>
+<script src="sfx.js"></script>
+<script src="gostop_coach.js"></script>
+<script src="gostop.js"></script>
+</body>
+</html>

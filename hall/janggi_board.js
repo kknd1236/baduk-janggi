@@ -1,6 +1,7 @@
 /* 장기판 그리기 — 맛보기 · 박보 · 대국실 · 기보 서고가 같이 쓴다.
    JBoard.create(상자, 모양?) → { svg, draw({ pieces, stars, dots, moved, pick }), setStyle(모양) }
-   pieces: [{ x, y, t, side, sel, id }]  dots: [{ x, y, on, label, cap }]  moved: { id, from:[x,y] } 이면 그 말이 미끄러져 온다
+   pieces: [{ x, y, t, side, sel, id }]  dots: [{ x, y, on, label, cap }]  moved: { id, from:[x,y] } 이면 그 말이 들려 와 내려앉는다(motion.js), check: 장군 받은 궁의 id
+   depth: true 면 입체 보기용 말 두께(대국실만, board25d.js)
    모양(대국실에서 고름, localStorage "bj.boardStyle".janggi): { board: "light" 밝은 나무 | "dark" 진한 나무 | "paper" 종이, pieces: "octagon" 팔각 | "round" 동그라미 } */
 (function (root) {
   "use strict";
@@ -8,7 +9,6 @@
   const X = i => P + i * C, Y = j => P + j * C;
   const CHO = { R: "車", C: "包", H: "馬", E: "象", A: "士", K: "楚", P: "卒" };
   const HAN = { R: "車", C: "包", H: "馬", E: "象", A: "士", K: "漢", P: "兵" };
-  const reduce = () => root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const BOARDS = {
     light: { a: "#ecca8a", b: "#d3a45d", grain: .16, line: "#3b2a14" },
     dark: { a: "#c1904f", b: "#8f6230", grain: .22, line: "#21160a" },
@@ -38,6 +38,10 @@
       shadow = `<polygon points="${pts}" transform="translate(1.5 2.5)" fill="rgba(0,0,0,.25)"/>`;
       face = `<polygon points="${pts}" fill="#f7efdc" stroke="${col}" stroke-width="${p.sel ? 3.2 : 1.6}"/>`;
     }
+    if (st.depth) { // 입체: 바닥 그림자 → 옆면(아래로 겹쳐 두께) → 윗면
+      const shape = (dx, dy, fill) => st.pieces === "round" ? `<circle r="${r}" cx="${dx}" cy="${dy}" fill="${fill}"/>` : shadow.replace('translate(1.5 2.5)', `translate(${dx} ${dy})`).replace('rgba(0,0,0,.25)', fill);
+      shadow = shape(2.5, 7, "rgba(0,0,0,.3)") + shape(0, 4.5, "#7d5c2c") + shape(0, 3, "#a98547") + shape(0, 1.5, "#c4a266");
+    }
     return `<g class="jp${p.sel ? " sel" : ""}" data-id="${p.id ?? ""}" transform="translate(${X(p.x)} ${Y(p.y)})"><g class="jpi">` + shadow + face +
       `<text text-anchor="middle" dominant-baseline="central" font-family="Song Myung, Gowun Batang, serif" font-size="${r * 1.15}" fill="${col}">${(p.side === "han" ? HAN : CHO)[p.t]}</text></g></g>`;
   }
@@ -50,12 +54,24 @@
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 440 490"); svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "장기판");
     box.appendChild(svg);
+    let prev = [], anim = null; // 착점 움직임(motion.js) — 다시 그려도 이어서
+    const live = () => anim && root.BJMotion.live(anim.r) ? anim : null;
     return {
       svg,
+      // 덧그림(지난 수 표시 등)은 말이 내려앉은 뒤에
+      after(el) { const a = live(); if (a) root.BJMotion.after(el, a.r); },
       setStyle(x) { st = Object.assign({}, DEF, x || {}); },
       draw(o) {
+        const BM = root.BJMotion, before = prev; prev = o.pieces || [];
+        if (o.moved && BM) {
+          const p = prev.find(q => q.id === o.moved.id); anim = null;
+          if (p) {
+            const T = BM.janggi(p.t), r = BM.start(T.land, Math.max(T.dur, T.land + 320));
+            if (r) anim = { r, p, from: o.moved.from, check: o.check, cap: before.find(q => q.x === p.x && q.y === p.y && q.side !== p.side) };
+          }
+        }
         let s = grid(uid, st) + (o.stars || []).map(star).join("") + (o.pieces || []).map(p => piece(p, st)).join("");
-        svg.innerHTML = s;
+        svg.innerHTML = s; svg.setAttribute("data-board", st.board);
         (o.dots || []).forEach(d => {
           const g = document.createElementNS(NS, "g");
           g.setAttribute("class", "jdot"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", d.label);
@@ -71,13 +87,18 @@
           g.addEventListener("click", p.on);
           g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.on(); } });
         });
-        if (o.moved && !reduce()) {
-          const g = svg.querySelector(`.jp[data-id="${o.moved.id}"] .jpi`), p = (o.pieces || []).find(q => q.id === o.moved.id);
-          if (g && p) {
-            g.style.transform = `translate(${(o.moved.from[0] - p.x) * C}px, ${(o.moved.from[1] - p.y) * C}px)`;
-            g.getBoundingClientRect();
-            g.style.transition = "transform .32s cubic-bezier(.3,.7,.3,1)"; g.style.transform = "translate(0,0)";
+        const a = live(), p = a && prev.find(q => q.id === a.p.id && q.x === a.p.x && q.y === a.p.y && q.t === a.p.t);
+        const g = p && svg.querySelector(`.jp[data-id="${p.id}"]`);
+        if (g) {
+          const { r, from, cap } = a;
+          if (cap) { // 잡힌 말: 밀려나며 사라짐
+            const gone = document.createElementNS(NS, "g"); gone.setAttribute("pointer-events", "none");
+            gone.innerHTML = piece(Object.assign({}, cap, { id: "", sel: false }), st); svg.appendChild(gone);
+            BM.push(gone.querySelector(".jpi"), X(p.x) - X(from[0]), Y(p.y) - Y(from[1]), r.land, r);
           }
+          svg.insertBefore(g, svg.querySelector(".jdot")); // 움직이는 말이 맨 위로(넘어갈 때)
+          BM.slide(g.querySelector(".jpi"), p.t, [X(from[0]), Y(from[1])], [X(p.x), Y(p.y)], r);
+          if (a.check != null) BM.shake(svg.querySelector(`.jp[data-id="${a.check}"] .jpi`), r.land, r);
         }
       }
     };

@@ -65,7 +65,8 @@
   const jget = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) || d; } catch (e) { return d; } };
   const STYLE_DEF = { board: "light", pieces: "octagon" };
   const getStyle = () => Object.assign({}, STYLE_DEF, (jget("bj.boardStyle", {}).janggi) || {});
-  function setStyle(st) { const all = jget("bj.boardStyle", {}); all.janggi = st; store.set("bj.boardStyle", all); if (board) { board.setStyle(st); if (G) render(); } }
+  function setStyle(st) { const all = jget("bj.boardStyle", {}); all.janggi = st; store.set("bj.boardStyle", all); if (board) { board.setStyle(look3d(st)); if (G) render(); } }
+  const look3d = st => window.Board25D ? Board25D.style(st) : st; // 입체 보기(board25d.js)
   const getVoice = () => Object.assign({ name: "", rate: 1 }, jget("bj.voice", {}));
   // 목소리 이름으로 여자 · 남자를 짐작(브라우저가 알려 주지 않아서) — 모르면 표시 안 함
   const FEMALE = /heami|sunhi|sun-hi|yuna|sora|jimin|seoyeon|seo-yeon|female|여성|google 한국의|nara|hyeryun/i, MALE = /injoon|in-joon|hyunsu|bongjin|gookmin|minsu|jungsoo|male|남성/i;
@@ -74,8 +75,12 @@
 
   // ── 소리: 나무판에 말 놓는 「딱」, 장군 · 멍군 목소리
   let audio;
-  function tock(cap) {
+  function sfx(name, o) { return !!(S.sound && window.Sfx && Sfx.play(name, o)); }
+  // t: 움직인 말(P 졸·병 / A 사는 작은 말), check: 장군
+  function tock(cap, t, check) {
     if (!S.sound) return;
+    if (check) sfx("check", { delay: .22 });
+    if (sfx(cap ? "piece-capture" : t === "P" || t === "A" ? "piece-small" : "piece")) return; // 녹음, 못 쓰면 아래 합성음
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === "suspended") audio.resume();
@@ -109,7 +114,7 @@
   const flip = () => G && G.opp === "ai" && G.me === "han";
   const dx = i => (flip() ? 8 - (i % 9) : i % 9), dy = i => (flip() ? 9 - ((i / 9) | 0) : (i / 9) | 0);
   function say(t, cls) { ui.msg.innerHTML = t; ui.msg.className = "msg jp-msg" + (cls ? " " + cls : ""); }
-  function save() { if (!G) return; store.set("bj.janggi.game", { sets: G.sets, opp: G.opp, me: G.me, level: G.level, levels: G.levels, speed: G.speed, bik: G.bik, byo: G.byo, left: G.clock && G.clock.left, moves: G.hist.slice(1).map(x => x.m), end: G.end, mineId: G.mineId }); }
+  function save() { if (!G) return; store.set("bj.janggi.game", { uid: G.uid, sets: G.sets, opp: G.opp, me: G.me, level: G.level, levels: G.levels, speed: G.speed, bik: G.bik, byo: G.byo, left: G.clock && G.clock.left, moves: G.hist.slice(1).map(x => x.m), end: G.end, mineId: G.mineId }); }
 
   function newGame() {
     const rnd = () => SETS[(Math.random() * 4) | 0];
@@ -119,11 +124,12 @@
     const ava = S.opp === "aivai", eff = l => (FSF_LEVELS[l] && fsf.state !== "ready" ? 4 : l);
     start({ sets, opp: S.opp, me, level: S.level, levels: ava ? { cho: eff(S.choLv), han: eff(S.hanLv) } : null, speed: S.speed, bik: S.bik, byo: ava ? 0 : S.byo, moves: [] });
     say(`${SIDE.cho} ${sets.cho} · ${SIDE.han} ${sets.han}. 초가 먼저 둡니다.` + (G.opp === "ai" ? ` 상대: ${levelName(G.level)}.` : ava ? ` ${sideName("cho")} 대 ${sideName("han")} — 지켜보세요.` : ""));
+    sfx("janggi-start");
     speak(G.opp === "ai" ? `대국을 시작합니다. ${G.me === "cho" ? "초를 잡으셨으니 먼저 두세요" : "한을 잡으셨어요. 할아버지가 먼저 둡니다"}. 잘 부탁합니다.`
       : ava ? `대국을 시작합니다. 초 ${levelName(G.levels.cho)}, 한 ${levelName(G.levels.han)}. 초가 먼저 둡니다.` : "대국을 시작합니다. 초가 먼저 둡니다.");
   }
   function start(o) {
-    G = { sets: o.sets, opp: o.opp, me: o.me, level: o.level, bik: o.bik || "score", byo: o.byo || 0, end: null, gameId: ++gameSeq };
+    G = { uid: o.uid || "j" + Date.now().toString(36), sets: o.sets, opp: o.opp, me: o.me, level: o.level, bik: o.bik || "score", byo: o.byo || 0, end: null, gameId: ++gameSeq };
     if (o.mineId) G.mineId = o.mineId; // 나갔다 와도 「내 대국」의 같은 칸에 이어 저장
     if (o.opp === "aivai") { G.levels = Object.assign({ cho: 1, han: 3 }, o.levels || {}); G.speed = +o.speed || 1000; G.paused = false; G.byo = 0; }
     G.clock = { left: Object.assign({ cho: BYO_N, han: BYO_N }, o.left || {}), t0: 0, n: -1 };
@@ -131,6 +137,7 @@
     for (const m of o.moves || []) { if (!push(m, true)) break; }
     if (o.end) G.end = o.end;
     sel = -1; view = null; hint = null; busy = false;
+    ui.lastDrawn = G.hist.length; // 이어 두기 · 불러오기는 움직임 없이
     showSetup(false); render(); save();
     if (!(o.moves || []).length) window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "janggi" } }));
     if (isAiTurn()) aiMove();
@@ -147,7 +154,11 @@
     hint = null;
     if (r.end) { G.end = r.end; if (!quiet) finish(); }
     if (!quiet) {
-      tock(!!r.cap);
+      const t = m > 0 ? c.st.B[(m / 100) | 0].t : "";
+      if (window.BJMotion) { // 「탁」은 말이 내려앉는 순간에
+        BJMotion.fast = AVA() && G.speed <= 400;
+        BJMotion.sound(() => tock(!!r.cap, t, check), m > 0 ? BJMotion.janggi(t).land : 0);
+      } else tock(!!r.cap, t, check);
       const who = SIDE[c.st.side];
       if (r.end) {}
       else if (check) { speak("장군"); say(`<b>장군!</b> ${j(who, "이", "가")} ${SIDE[r.st.side]} 궁을 노려요. ${j(SIDE[r.st.side], "은", "는")} 궁을 피하거나, 막거나, 노리는 말을 잡아야 해요.`, "no"); }
@@ -162,6 +173,7 @@
   function finish() {
     const e = G.end, w = e.winner;
     const res = w ? `${SIDE[w]} 승 — ${e.why}` : `비김 — ${e.why}`;
+    sfx("game-end", { delay: .4 });
     let extra = "";
     if (AVA()) extra = w ? ` ${j(levelName(G.levels[w]), "이", "가")} 이겼어요. 「엔진 해설」로 승부처를 볼 수 있어요.` : " 「엔진 해설」로 승부처를 볼 수 있어요.";
     if (G.opp === "ai") {
@@ -213,6 +225,7 @@
     G.end = null; view = null; sel = -1; hint = null;
     G.hist.pop();
     if (G.opp === "ai") while (G.hist.length > 1 && cur().st.side !== G.me) G.hist.pop();
+    ui.lastDrawn = G.hist.length; // 무른 판은 움직임 없이
     save(); say("한 수 물렀어요. 이번에는 다르게 둬 볼까요?"); render();
     if (isAiTurn()) aiMove();
   }
@@ -359,7 +372,9 @@
     const movers = mine ? [...new Set(legal.filter(m => m > 0).map(m => (m / 100) | 0))] : [];
     const pick = movers.map(i => ({ id: i, label: AI.sqName(i) + " " + SIDE[st.side] + " 말 고르기", on: () => { sel = sel === i ? -1 : i; render(); } }));
     const last = H.m != null && H.m !== -1 ? H.m : null;
-    board.draw({ pieces, dots, pick, moved: live && last != null && ui.lastDrawn !== G.hist.length ? { id: last % 100, from: [dx((last / 100) | 0), dy((last / 100) | 0)] } : null });
+    if (window.BJMotion) BJMotion.fast = AVA() && G.speed <= 400;
+    const ck = AI.inCheck(st.B, st.side) ? AI.kingSq(st.B, st.side) : -1;
+    board.draw({ pieces, dots, pick, check: ck >= 0 ? ck : null, moved: live && last != null && ui.lastDrawn !== G.hist.length ? { id: last % 100, from: [dx((last / 100) | 0), dy((last / 100) | 0)] } : null });
     ui.lastDrawn = G.hist.length;
     // 덧그림: 지난 수 · 장군 · 수 추천 (눌리지 않게)
     const over = document.createElementNS(NS, "g"); over.setAttribute("pointer-events", "none");
@@ -379,7 +394,8 @@
         `<line x1="${X(f)}" y1="${Y(f)}" x2="${X(t)}" y2="${Y(t)}" stroke="#d8a21a" stroke-width="3" stroke-dasharray="6 5" opacity=".8"/>`;
     }
     banHere.forEach(m => { const t = m % 100; over.innerHTML += `<g stroke="#8a7a66" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="${X(t) - 8}" y1="${Y(t) - 8}" x2="${X(t) + 8}" y2="${Y(t) + 8}"/><line x1="${X(t) + 8}" y1="${Y(t) - 8}" x2="${X(t) - 8}" y2="${Y(t) + 8}"/></g>`; });
-    board.svg.appendChild(over);
+    board.svg.appendChild(over); board.after(over);
+    if (window.Board25D) Board25D.fit(board.svg);
     board.svg.setAttribute("aria-label", `장기판 — ${G.hist.length - 1}수째, ${SIDE[st.side]} 차례` + (flip() ? " (한 쪽에서 본 판)" : ""));
 
     // 선수 칸
@@ -456,6 +472,7 @@
   setInterval(tickClock, 250);
   function beep(hi) {
     if (!S.sound) return;
+    if (sfx(hi ? "tick-last" : "tick")) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
@@ -523,6 +540,7 @@
     if (S.opp !== "aivai") box.appendChild(chips("초읽기", "byo", [{ v: 0, t: "없음" }, { v: 60, t: "60초" }, { v: 30, t: "30초" }, { v: 20, t: "20초" }],
       S.byo ? `한 수를 ${S.byo}초 안에 둬요. 넘기면 기회를 하나 쓰고 다시 ${S.byo}초 — 기회 ${BYO_N}번을 다 쓰고 또 넘기면 시간패예요.` + (S.opp === "ai" ? " 할아버지가 생각하는 시간은 안 세요." : "") : "시간 걱정 없이 천천히 둬요. 익숙해지면 60초부터 써 봐요."));
     box.appendChild(chips("소리", "sound", [{ v: true, t: "말 소리 · 장군 목소리" }, { v: false, t: "끄기" }]));
+    if (window.Sfx) { const r = h("div", "pr-opt"); r.appendChild(h("span", "pr-lab", "효과음 음량")); r.appendChild(Sfx.control("")); box.appendChild(r); }
     box.appendChild(voiceRow());
     box.appendChild(styleRow());
     box.appendChild(h("p", "sub", "되풀이 금지: 같은 판(말 자리와 차례가 모두 같음)이 세 번째로 나오게 하는 수는 둘 수 없어요. 그런 자리는 회색 ×로 보여요."));
@@ -585,7 +603,19 @@
     col.append(group("판 색", "board", [["light", "밝은 나무"], ["dark", "진한 나무"], ["paper", "종이"]]), group("말 모양", "pieces", [["octagon", "팔각"], ["round", "동그라미"]]));
     // 작은 미리보기
     const pv = h("div"); pv.style.cssText = "width:120px;margin-top:6px"; col.appendChild(pv);
-    const mini = JBoard.create(pv, st); mini.draw({ pieces: [{ x: 4, y: 1, t: "K", side: "han" }, { x: 1, y: 2, t: "C", side: "han" }, { x: 4, y: 8, t: "K", side: "cho" }, { x: 2, y: 6, t: "P", side: "cho" }, { x: 7, y: 9, t: "H", side: "cho" }] });
+    if (window.Board25D) { // 보기(bj.board.view)
+      const b = h("div", "levels"); b.setAttribute("role", "group"); b.setAttribute("aria-label", "보기");
+      [["2d", "평면"], ["25d", "입체 <small>뒤로 눕힌 판</small>"]].forEach(([v, t]) => { const on = Board25D.view() === v, c = h("button", "chip" + (on ? " on" : ""), t); c.type = "button"; c.setAttribute("aria-pressed", on); c.addEventListener("click", () => { Board25D.set(v); setStyle(getStyle()); renderSetup(); }); b.appendChild(c); });
+      col.prepend(b);
+    }
+    pv.className = "jp-pv";
+    const mini = JBoard.create(pv, look3d(st)); mini.draw({ pieces: [{ x: 4, y: 1, t: "K", side: "han" }, { x: 1, y: 2, t: "C", side: "han" }, { x: 4, y: 8, t: "K", side: "cho" }, { x: 2, y: 6, t: "P", side: "cho" }, { x: 7, y: 9, t: "H", side: "cho" }] });
+    if (window.Board25D) Board25D.fit(mini.svg);
+    if (window.BJMotion) { // 착점 움직임(bj.move.anim)
+      const b = h("div", "levels"); b.setAttribute("role", "group"); b.setAttribute("aria-label", "착점 움직임");
+      [[true, "착점 움직임 켜기"], [false, "끄기"]].forEach(([v, t]) => { const on = BJMotion.on() === v, c = h("button", "chip" + (on ? " on" : ""), t); c.type = "button"; c.setAttribute("aria-pressed", on); c.addEventListener("click", () => { BJMotion.set(v); renderSetup(); }); b.appendChild(c); });
+      col.appendChild(b);
+    }
     col.appendChild(h("p", "sub jp-note", "한 번 고르면 다음에도 이 모양으로 열려요."));
     row.appendChild(col); return row;
   }
@@ -639,7 +669,7 @@
     ui.speedBox = q(".jp-speed");
     ui.pause.addEventListener("click", togglePause);
     ui.speedBox.addEventListener("click", e => { const b = e.target.closest("[data-ms]"); if (!b || !AVA()) return; G.speed = S.speed = +b.dataset.ms; store.set("bj.janggi.settings", S); save(); render(); });
-    board = JBoard.create(q(".jp-board"), getStyle());
+    board = JBoard.create(q(".jp-board"), look3d(getStyle()));
     ui.judge.addEventListener("click", judge);
     ui.review.addEventListener("click", review);
     ui.mine.addEventListener("click", () => { const it = saveMine(true); if (it) say(`내 대국에 저장했어요(${it.moves.length}수). 차림 화면 「내 대국」이나 <a href="janggi_library.html#${it.id}">기보 서고</a>에서 다시 볼 수 있어요.`, "ok"); });

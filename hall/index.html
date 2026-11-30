@@ -29,11 +29,14 @@
     <nav class="rooms hall-rooms" aria-label="대청에 이어진 방">
       <a class="room" href="baduk.html"><span class="tag">왼쪽 문</span><b>바둑왕</b><small>대국실 · 사활 · 서재 · 기보 서고 — 5급에서 초단으로</small></a>
       <a class="room" href="janggi.html"><span class="tag">오른쪽 문</span><b>장기왕</b><small>말 맛보기 · 박보 · 할아버지와 한 판</small></a>
+      <a class="room" href="omok.html"><span class="tag">작은 판</span><b>오목방</b><small>다섯 알 먼저 잇기 — 대국실 · 묘수풀이 · 교재 · 내기</small></a>
       <a class="room" href="masters.html"><span class="tag">액자</span><b>기사 전당</b><small>조훈현부터 신진서, 오청원부터 커제 · 장기 고수 · 그 시절 신문</small></a>
+      <a class="room" href="hakwon.html"><span class="tag">작은 컴퓨터</span><b>컴퓨터 학원</b><small>8비트 컴퓨터에서 기계어로 작은 게임 만들기 — 내 프로그램이 오목 · 블랙잭을 둡니다</small></a>
       <a class="room" href="sulyeon.html"><span class="tag">수련</span><b>수련장</b><small>규칙과 예절 → 문제 풀이 → 실전 → 복기 · 오늘의 학습 · 약점 · AI 사범 명부</small></a>
       <a class="room" href="history.html"><span class="tag">족자</span><b>그 시절</b><small>옛 신문 지면 — 응씨배 · 귀가 붉어진 수 · 78수 · 장기 명국</small></a>
       <a class="room" href="library.html"><span class="tag">서가</span><b>기보 서고</b><small>귀가 붉어진 수 · 신포석 · 명인의 은퇴기 · 78수를 한 수씩</small></a>
       <a class="room" href="versions.html" id="verRoom"><span class="tag">게시판</span><b>버전업</b><small>판마다 새로 들어온 것 — v0.1.0 부터</small></a>
+      <a class="room" href="nori.html"><span class="tag">별채</span><b>놀이판</b><small>카드방 · 화투판 · 내기 대국 — 놀이 안의 냥만 씁니다(실제 돈 아님)</small></a>
       <a class="room" href="videos.html"><span class="tag">텔레비전</span><b>영상실</b><small>EBS 바둑교실 · KBS 바둑왕전 · 바둑 · 장기 채널 — 그 자리에서 봅니다</small></a>
     </nav>
   </section>
@@ -97,12 +100,13 @@
 </div>
 
 
+<script src="motion.js?v=1"></script>
 <script src="lifedeath.js"></script>
 <script src="tsumego_data.js"></script>
-<script src="tsumego.js"></script>
+<script src="tsumego.js?v=2"></script>
 <script src="yose_data.js"></script>
-<script src="yose.js"></script>
-<script src="scene.js"></script>
+<script src="yose.js?v=2"></script>
+<script src="scene.js?v=hakwon"></script>
 <script src="fx.js"></script>
 <script src="videos_data.js"></script>
 <script src="tv.js"></script>
@@ -220,8 +224,8 @@
       rooms: { title: "대청에 이어진 방", els: ["roomsPanel"] }
     },
     menu: [
-      { href: "sulyeon.html", label: "수련장" }, { win: "tsumego", label: "사활" }, { win: "yose", label: "끝내기" }, { win: "calendar", label: "달력 · 기록" },
-      { href: "history.html", label: "그 시절" }, { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }, { href: "versions.html", label: "버전업" }
+      { href: "sulyeon.html", label: "수련장" }, { href: "omok.html", label: "오목" }, { href: "hakwon.html", label: "학원" }, { win: "tsumego", label: "사활" }, { win: "yose", label: "끝내기" }, { win: "calendar", label: "달력 · 기록" },
+      { href: "history.html", label: "그 시절" }, { href: "nori.html", label: "놀이판" }, { win: "video", label: "영상" }, { win: "rooms", label: "방 목록" }, { href: "versions.html", label: "버전업" }
     ]
   });
   const statsTab = () => { const b = document.querySelectorAll("#win-calendar .win-tabs button")[1]; if (b) b.click(); };

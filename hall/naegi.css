@@ -1,0 +1,14 @@
+/* 내기 대국(naegi.js) — 설정의 「내기」 칸 · 판 위 한 줄 띠 · 대국실 위 자산 줄. 엽전 모양은 nori.css */
+.ng-purse { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.ng-purse b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.ng-purse a { color: inherit; }
+.ng-col { min-width: 0; }
+.ng-on { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; cursor: pointer; }
+.ng-coins { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.ng-coins .nt-coin { width: 46px; height: 46px; }
+.ng-sum, .ng-msg, .ng-warn { margin: 4px 0; }
+.ng-msg { font-size: 13px; }
+.ng-warn { color: var(--han, #b3261e); font-weight: 700; }
+.ng-strip { margin: 0 0 8px; padding: 5px 10px; border: 1px solid var(--gold, #c9a24a); border-radius: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ng-strip.win { font-weight: 700; }
+.ng-strip.lose { color: var(--han, #b3261e); }

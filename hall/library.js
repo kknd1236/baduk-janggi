@@ -57,7 +57,7 @@
   }
 
   const CELL = 30, PAD = 28;
-  function drawBoard(svg, N, f, note) {
+  function drawBoard(svg, N, f, note, mot) { // mot: 한 수 앞으로 갈 때의 착점 움직임 { r, cap: [[자리, 색]] }
     const W = PAD * 2 + CELL * (N - 1);
     svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
     svg.textContent = "";
@@ -79,14 +79,18 @@
     for (let i = 0; i < N * N; i++) {
       const c = f.board[i]; if (!c) continue;
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
-      el("circle", { cx: cx + 1.2, cy: cy + 2, r: CELL * .47, fill: "rgba(0,0,0,.22)" }, svg);
-      el("circle", { cx, cy, r: CELL * .47, fill: c === 1 ? "url(#lbB)" : "url(#lbW)" }, svg);
+      const stone = el("g", {}, svg);
+      el("circle", { cx: cx + 1.2, cy: cy + 2, r: CELL * .47, fill: "rgba(0,0,0,.22)" }, stone);
+      el("circle", { cx, cy, r: CELL * .47, fill: c === 1 ? "url(#lbB)" : "url(#lbW)" }, stone);
+      if (mot && i === f.last) BJMotion.drop(stone, mot.r);
     }
     if (f.last >= 0) {
       const cx = PAD + (f.last % N) * CELL, cy = PAD + ((f.last / N) | 0) * CELL;
-      el("circle", { cx, cy, r: 6.5, fill: "none", stroke: f.c === 1 ? "#fff" : "#111", "stroke-width": 2 }, svg);
+      const mk = el("circle", { cx, cy, r: 6.5, fill: "none", stroke: f.c === 1 ? "#fff" : "#111", "stroke-width": 2 }, svg);
+      if (mot) BJMotion.after(mk, mot.r);
       if (note) el("circle", { cx, cy, r: CELL * .62, fill: "none", stroke: "#b8322a", "stroke-width": 2.5, "stroke-dasharray": "4 3" }, svg);
     }
+    if (mot) mot.cap.forEach(([i, c], k) => BJMotion.lift(el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: CELL * .47, fill: c === 1 ? "url(#lbB)" : "url(#lbW)", "pointer-events": "none" }, svg), k, mot.r));
   }
 
   // ── 07장 SGF 폴더에서 묶은 판(LIBRARY_LIST) — 머리 정보(EV · RO · DT · PB · PW · RE · KM · PC)와 확인된 결승 결과만 쓴다
@@ -262,9 +266,19 @@
 
       let game, rep, n = 0;
       function show(k) {
-        n = Math.max(0, Math.min(rep.frames.length - 1, k));
+        const was = n; n = Math.max(0, Math.min(rep.frames.length - 1, k));
         const f = rep.frames[n], note = game.notes[n];
-        drawBoard(svg, rep.N, f, note);
+        let mot = null;
+        if (window.BJMotion && n === was + 1 && f.last >= 0) {
+          const r = BJMotion.start(BJMotion.STONE.land, BJMotion.STONE.total), before = rep.frames[was].board;
+          if (r) mot = { r, cap: Array.from(before, (c, i) => c && !f.board[i] ? [i, c] : null).filter(Boolean) };
+        }
+        drawBoard(svg, rep.N, f, note, mot);
+        if (window.Sfx && n === was + 1 && f.last >= 0) { // 한 수 앞으로 갈 때만 돌 소리
+          Sfx.play("stone", { delay: mot ? .1 : 0 });
+          const taken = rep.frames[was].board.reduce((a, c, i) => a + (c && !f.board[i] ? 1 : 0), 0);
+          if (taken) Sfx.play(taken > 1 ? "capture-many" : "capture-one", { delay: .35 });
+        }
         const cols = "ABCDEFGHJKLMNOPQRST";
         const where = f.last >= 0 ? `${cols[f.last % rep.N]}${rep.N - ((f.last / rep.N) | 0)}` : n ? "쉼" : "";
         pos.textContent = n ? `${n} / ${rep.frames.length - 1}수 · ${f.c === 1 ? "흑" : "백"} ${where}` : `0 / ${rep.frames.length - 1}수 · 빈 판`;

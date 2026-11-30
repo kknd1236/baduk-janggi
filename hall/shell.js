@@ -4,7 +4,7 @@
   "use strict";
   const fr = document.getElementById("room");
   let p = new URLSearchParams(location.search).get("p") || "index.html";
-  if (!(/^[A-Za-z0-9_-]+\.html(\?[^#]*)?$/.test(p) || /^\.\.\/(baduk|janggi)\/[\w\/.-]+\.md$/.test(p)) || /^shell\.html/.test(p)) p = "index.html";   // 이 폴더의 방과 교재 글(.md)만
+  if (!(/^[A-Za-z0-9_-]+\.html(\?[^#]*)?$/.test(p) || /^\.\.\/(baduk|janggi|omok|hakwon)\/[\w\/.-]+\.md$/.test(p)) || /^shell\.html/.test(p)) p = "index.html";   // 이 폴더의 방과 교재 글(.md)만
   const W = () => { try { const w = fr.contentWindow; if (w && w.document) return w; } catch (e) {} return null; };
 
   // 주소 · 제목: 방이 바뀌거나 방이 #칸 을 바꾸면 바깥 주소도 바꾼다(새로 고침 · 즐겨찾기가 그 방 · 그 칸으로)

@@ -1,0 +1,21 @@
+/* 대국실 입체(2.5D) 보기 — <html data-board-view="25d">. 기울기(transform)는 board25d.js 가 판 크기에 맞춰 넣는다. */
+html[data-board-view="25d"] :is(.pr-board, .jp-board, .jp-pv) > svg {
+  --b25-edge: #9c6b2e;
+  transform-origin: 50% 100%;
+  border-radius: 5px;
+  filter: none;
+  /* 나무 옆면(두께) → 바닥 그림자 */
+  box-shadow:
+    0 2px 0 var(--b25-edge), 0 4px 0 var(--b25-edge),
+    0 6px 0 color-mix(in srgb, var(--b25-edge) 85%, #000), 0 8px 0 color-mix(in srgb, var(--b25-edge) 70%, #000),
+    0 10px 0 color-mix(in srgb, var(--b25-edge) 55%, #000), 0 12px 0 color-mix(in srgb, var(--b25-edge) 42%, #000),
+    0 18px 16px rgba(25, 14, 4, .45);
+}
+html[data-board-view="25d"] .pr-board > svg:focus-visible { box-shadow: 0 0 0 2px var(--seal), 0 6px 0 var(--b25-edge), 0 12px 0 #4a3216, 0 18px 16px rgba(25,14,4,.45); }
+html[data-board-view="25d"] :is(.jp-board, .jp-pv) > svg[data-board="light"] { --b25-edge: #a8762f; }
+html[data-board-view="25d"] :is(.jp-board, .jp-pv) > svg[data-board="dark"] { --b25-edge: #6b4520; }
+html[data-board-view="25d"] :is(.jp-board, .jp-pv) > svg[data-board="paper"] { --b25-edge: #b7a780; }
+/* 좁은 화면: 바둑판 칸의 음수 여백 때문에 옆면이 넘치지 않게 */
+@media (max-width: 520px) { html[data-board-view="25d"] .pr-board { margin-left: 0; margin-right: 0; } }
+
+.b25-hits rect { cursor: pointer; }

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko" data-bgm="cardroom">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블랙잭</title>
+<meta name="description" content="놀이판 양관 카드방의 블랙잭 — 돈은 놀이 안의 냥뿐입니다.">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="blackjack.css">
+<script src="ambient.js"></script>
+</head>
+<body class="bj-page">
+<main class="nori-wrap">
+  <h1 class="bj-title">블랙잭 <small>양관 카드방</small></h1>
+  <p class="bj-practice-banner" id="pracBanner" role="status" hidden>연습 중 · 냥이 오가지 않습니다</p>
+  <div class="bj-layout">
+    <div class="nori-stage">
+      <div class="nori-felt bj-table" id="table">
+        <div class="bj-shoe nori-upright" id="shoe"></div>
+        <section class="bj-dealer" aria-label="딜러">
+          <div class="bj-tag nori-upright"><span>딜러</span><b id="dealerTotal" class="bj-total"></b></div>
+          <div class="bj-cards" id="dealerCards"></div>
+        </section>
+        <p class="bj-print" aria-hidden="true">블랙잭 3 : 2 · 딜러는 17 에서 멈춤</p>
+        <p class="bj-say nori-upright" id="say" aria-live="polite">돈을 걸어 주세요.</p>
+        <section class="bj-hands" id="hands" aria-label="내 손"></section>
+      </div>
+    </div>
+
+    <div class="bj-side">
+      <div class="nori-actions bj-acts" id="acts" hidden>
+        <button type="button" class="nbtn main" id="b-hit">히트</button>
+        <button type="button" class="nbtn main" id="b-stand">스탠드</button>
+        <button type="button" class="nbtn" id="b-double">더블</button>
+        <button type="button" class="nbtn" id="b-split">스플릿</button>
+      </div>
+      <div class="bj-insure" id="insure" hidden>
+        <p id="insureText"></p>
+        <div class="nori-actions">
+          <button type="button" class="nbtn" id="b-ins">인슈어런스 들기</button>
+          <button type="button" class="nbtn main" id="b-noins">안 들기</button>
+        </div>
+      </div>
+      <div class="nori-actions" id="prac" hidden>
+        <button type="button" class="nbtn main" id="b-more">연습 한 판 더</button>
+        <button type="button" class="nbtn" id="b-real">연습 그만 · 냥 걸고 하기</button>
+      </div>
+      <div class="bj-coach" id="coach" aria-live="polite" hidden></div>
+      <div class="bj-insure" id="offer" hidden>
+        <p>처음이시네요. 냥이 걸리지 않는 <b>연습으로 먼저 해 볼까요?</b> 한 수마다 쉬운 말로 알려 드립니다.</p>
+        <div class="nori-actions">
+          <button type="button" class="nbtn main" id="b-offer">연습해 보기</button>
+          <button type="button" class="nbtn" id="b-nooffer">괜찮아요</button>
+        </div>
+      </div>
+      <div class="nori-actions" id="again" hidden>
+        <button type="button" class="nbtn main" id="b-again">같은 돈으로 다시</button>
+        <button type="button" class="nbtn" id="b-change">돈 바꿔 걸기</button>
+      </div>
+      <div id="bet"></div>
+      <div class="nori-actions"><button type="button" class="nbtn" id="b-practice">연습하기 (냥 안 걸림)</button></div>
+
+      <div class="bj-help">
+        <label id="hintLabel"><input type="checkbox" id="hintOn"> 기본 전략 힌트</label>
+        <p id="hint" aria-live="polite" hidden></p>
+      </div>
+      <details class="bj-rules" id="rules">
+        <summary>처음이세요? 블랙잭 규칙</summary>
+        <p class="bj-books">교재:
+          <a href="book.html?f=nori/blackjack/README.md#입문">처음부터 배우기(입문)</a>
+          <a href="book.html?f=nori/blackjack/README.md#초급">초급</a>
+          <a href="book.html?f=nori/blackjack/README.md#중급">중급</a>
+        </p>
+        <ul>
+          <li>패의 합이 <b>21 을 넘지 않으면서</b> 딜러보다 크면 이깁니다. 넘으면(버스트) 바로 집니다.</li>
+          <li>2~10 은 숫자대로, J · Q · K 는 10, A 는 1 또는 11. A 를 11 로 세고 있으면 「소프트」라고 씁니다.</li>
+          <li>처음 두 장이 A 와 10 끗이면 <b>블랙잭</b> — 건 돈의 1.5배를 땁니다(3:2). 그 밖의 승리는 1배.</li>
+          <li><b>히트</b> 한 장 더 · <b>스탠드</b> 그만 · <b>더블</b> 처음 두 장에서 돈을 두 배로 하고 한 장만 더.</li>
+          <li><b>스플릿</b> 같은 숫자(그림) 두 장을 두 손으로 나눕니다. 판에 한 번. A 는 한 장씩만 받고 끝나며, 나눈 손의 21 은 블랙잭이 아닙니다. 나눈 뒤에도 더블할 수 있습니다.</li>
+          <li><b>인슈어런스</b> 딜러 앞장이 A 일 때 건 돈의 절반으로 드는 보험. 딜러가 블랙잭이면 2:1.</li>
+          <li>딜러 앞장이 A 나 10 끗이면 딜러 블랙잭부터 확인합니다. 딜러는 16 이하면 받고 17 이상(소프트 17 포함)이면 멈춥니다.</li>
+          <li>패는 6벌, 4분의 1 남으면 다시 섞습니다. 최소 100냥. 서렌더(포기)는 없습니다.</li>
+          <li>판 중에 화면을 닫거나 새로 고치면 「중단」으로 닫히고 건 돈은 돌려받지 못합니다.</li>
+        </ul>
+      </details>
+      <p class="bj-fine">냥은 놀이 안에서만 쓰는 엽전입니다. 실제 돈 · 결제는 없습니다.</p>
+    </div>
+  </div>
+</main>
+<script src="wallet.js"></script>
+<script src="nori_table.js"></script>
+<script src="cards.js"></script>
+<script src="sfx.js"></script>
+<script src="blackjack.js"></script>
+</body>
+</html>

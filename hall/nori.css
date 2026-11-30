@@ -1,0 +1,329 @@
+/* 놀이판 — 디자인 토큰과 공용 모양(2026-11-29). hall.css 다음에 읽는다.
+   종이 · 먹 · 글꼴은 hall.css 것 그대로, 새로 더한 것은 판 바닥(펠트 · 담요) · 패 · 엽전.
+   클래스 이름: 쪽 틀 .nori-wrap · 판 바닥 .nori-felt(양관 카드방) / .nori-blanket(뒷방 화투판) · 단추 .nbtn
+   잔액 띠 .nt-strip · 걸기 막대 .nt-bet · 엽전 .nt-coin · 결과 .nt-result · 밑천 .nt-relief (마크업은 nori_table.js) · 카드 .ncard (cards.js) */
+:root {
+  --felt: #1f4d3a;
+  --felt-2: #173a2c;
+  --brass: #b08d4a;
+  --mahogany: #4a2418;
+  --blanket: #56633f;
+  --blanket-line: #3d4a2c;
+  --hwatu-back: #b3261e;      /* = --han */
+  --on-felt: #f3ead2;         /* 판 바닥 위 글 */
+  --on-felt-soft: #d5caa8;
+  --win: #2f6b2f;
+  --lose: #a8322a;
+}
+:root[data-theme="dark"] {
+  --felt: #183b2d;
+  --felt-2: #0f2a20;
+  --brass: #c4a05a;
+  --mahogany: #33180f;
+  --blanket: #3f4a2f;
+  --blanket-line: #2a3320;
+  --hwatu-back: #9c231c;
+  --on-felt: #ece1c4;
+  --on-felt-soft: #c3b795;
+  --win: #9fe09f;
+  --lose: #ff8f84;
+}
+
+.nori-wrap { max-width: 960px; margin: 0 auto; padding: 10px 12px 64px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+.nori-wrap [hidden] { display: none !important; }
+
+/* ── 판 바닥 ─────────────────────────────── */
+.nori-felt, .nori-blanket {
+  position: relative; min-width: 0; margin: 10px 0; padding: 16px 12px; border-radius: 14px; color: var(--on-felt);
+}
+/* 실물 사진 질감(real/, 출처 real/LICENSE.md) 위에 방 등불(가운데 밝고 가장자리 어둠) */
+.nori-felt {
+  border: 14px solid transparent; border-radius: 20px; margin-left: 0; margin-right: 0;
+  background:
+    radial-gradient(ellipse 105% 75% at 50% 28%, rgba(255,240,200,.15), rgba(255,240,200,0) 45%, rgba(0,8,4,.46) 100%) padding-box,
+    url(real/felt.webp) 0 0 / 384px padding-box,
+    linear-gradient(178deg, rgba(255,226,180,.30), rgba(255,226,180,.04) 9%, rgba(0,0,0,.05) 70%, rgba(0,0,0,.45)) border-box,
+    url(real/wood.webp) center / 480px border-box,
+    #3a1a0e;
+  /* 레일 안쪽 턱: 펠트가 한 단 꺼져 보이게 */
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 5px 9px rgba(0,0,0,.55), inset 0 0 14px rgba(0,0,0,.4),
+    0 0 0 1px #1c0b05, 0 2px 0 #241008, 0 12px 24px rgba(20,8,2,.45);
+}
+.nori-blanket {
+  border: 0; border-radius: 9px;
+  background:
+    url(real/folds.webp) center / cover,   /* 펴다 남은 주름 */
+    radial-gradient(ellipse 110% 80% at 46% 30%, rgba(255,238,190,.14), rgba(255,238,190,0) 46%, rgba(10,8,0,.44) 100%),
+    url(real/blanket.webp) 0 0 / 360px,
+    var(--blanket);
+  /* 감친 가장자리 */
+  outline: 2px dashed rgba(24,22,10,.55); outline-offset: -7px;
+  box-shadow: inset 0 0 0 4px rgba(40,40,18,.45), inset 0 0 10px rgba(0,0,0,.35), 0 1px 0 #2c2f1a, 0 3px 0 #22240f, 0 12px 22px rgba(20,16,4,.42);
+}
+:root[data-theme="dark"] :is(.nori-felt, .nori-blanket) { background-blend-mode: normal; }
+:root[data-theme="dark"] .nori-felt {
+  background:
+    radial-gradient(ellipse 90% 65% at 50% 28%, rgba(255,220,150,.10), rgba(0,0,0,.28) 45%, rgba(0,0,0,.66) 100%) padding-box,
+    url(real/felt.webp) 0 0 / 384px padding-box,
+    linear-gradient(178deg, rgba(255,210,150,.18), rgba(0,0,0,.35) 12%, rgba(0,0,0,.62)) border-box,
+    url(real/wood.webp) center / 480px border-box,
+    #1c0c06;
+}
+:root[data-theme="dark"] .nori-blanket {
+  background:
+    url(real/folds.webp) center / cover,
+    radial-gradient(ellipse 95% 70% at 46% 30%, rgba(255,215,140,.09), rgba(0,0,0,.26) 46%, rgba(0,0,0,.64) 100%),
+    url(real/blanket.webp) 0 0 / 360px,
+    var(--blanket);
+}
+.nori-felt .sub, .nori-blanket .sub { color: var(--on-felt-soft); }
+
+/* ── 단추 ─────────────────────────────── */
+.nbtn {
+  font: inherit; font-size: 15px; line-height: 1.2; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 40px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--brass); background: var(--card); color: var(--ink); white-space: nowrap;
+  touch-action: manipulation;
+}
+.nbtn:hover { background: rgba(176,141,74,.25); }
+.nbtn:focus-visible, .nt-coin:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.nbtn.main { background: #5a1f14; color: #f1dfb0; border-color: var(--brass); font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,220,180,.14), 0 1px 2px rgba(0,0,0,.35); }
+.nbtn.main:hover { filter: brightness(1.15); }
+.nbtn:disabled { opacity: .42; cursor: default; filter: none; }
+.nbtn:disabled:hover { background: var(--card); }
+.nbtn.main:disabled:hover { background: #5a1f14; }
+.nori-felt .nbtn:not(.main), .nori-blanket .nbtn:not(.main) { background: rgba(0,0,0,.28); color: var(--on-felt); }
+a.nbtn:visited { color: var(--ink); }
+:root[data-theme="dark"] a.nbtn, :root[data-theme="dark"] a.nbtn:visited { color: var(--ink); }
+:root[data-theme="dark"] a.nbtn.main { color: #f3dc9a; }
+.nori-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+
+/* ── 잔액 띠 ─────────────────────────────── */
+.nt-strip {
+  position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 7px 10px; margin: 0 0 8px; border-radius: 8px; color: #f3e6c8;
+  background: #231a12; border: 1px solid #6d5a35; box-shadow: inset 0 1px 0 rgba(255,235,200,.08), 0 3px 8px rgba(0,0,0,.25);
+}
+.nt-num { display: flex; align-items: baseline; gap: 6px; min-width: 0; line-height: 1.3; }
+.nt-num small { font-size: 12px; color: #cbb89a; white-space: nowrap; }
+.nt-num b { font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #ffe29a; }
+.nt-num.stake b { color: #f3e6c8; font-size: 16px; }
+.nt-num b.up { color: #a8e8a0; }
+.nt-num b.down { color: #ffab9e; }
+.nt-links { margin-left: auto; display: flex; gap: 6px; }
+.nt-strip .nbtn, .nt-strip a.nbtn:visited { min-height: 34px; padding: 4px 10px; font-size: 13px; background: rgba(255,240,210,.08); color: #f3dc9a; border-color: rgba(201,162,74,.65); }
+
+/* ── 엽전(가운데 네모 구멍) ─────────────────── */
+.nt-coin { width: 56px; height: 56px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; display: inline-block; line-height: 0; touch-action: manipulation; flex: none; }
+.nt-coin svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+span.nt-coin { cursor: default; }
+button.nt-coin:active:not(:disabled) { transform: translateY(2px); }
+button.nt-coin:disabled { opacity: .35; cursor: default; }
+.nt-coin[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--gold); }
+.nt-stack { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 34px; padding-left: 14px; }
+.nt-stack .nt-coin { width: 34px; height: 34px; margin-left: -14px; }
+
+/* ── 걸기 막대 ─────────────────────────────── */
+.nt-bet { margin: 8px 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: center; }
+.nori-felt .nt-bet, .nori-blanket .nt-bet { background: rgba(0,0,0,.25); border-color: var(--brass); }
+.nt-bet-sum { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; }
+.nt-bet-sum b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.nt-bet-sum small { font-size: 12px; opacity: .8; }
+.nt-coins { display: flex; justify-content: center; gap: clamp(6px, 3vw, 18px); margin: 8px 0; }
+.nt-bet-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nt-bet-btns .main { min-width: 110px; }
+.nt-bet-msg { margin: 6px 0 0; font-size: 13px; min-height: 1.4em; }
+
+/* ── 결과 알림 ─────────────────────────────── */
+.nt-result {
+  position: fixed; left: 50%; top: 42%; z-index: 60; transform: translate(-50%, -50%); width: min(330px, calc(100vw - 32px));
+  padding: 16px 18px 14px; text-align: center; border-radius: 10px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--brass); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(176,141,74,.5), 0 18px 40px rgba(0,0,0,.5); animation: ntPop .25s ease-out;
+}
+.nt-result h3 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 28px; letter-spacing: .08em; }
+.nt-result.r-win h3, .nt-result.r-win .nt-net { color: var(--win); }
+.nt-result.r-lose h3, .nt-result.r-lose .nt-net { color: var(--lose); }
+.nt-result .nt-net { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nt-result p { margin: 4px 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.nt-result .nori-actions { margin: 10px 0 0; }
+@keyframes ntPop { from { opacity: 0; transform: translate(-50%, -44%) scale(.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+/* ── 밑천 · 알림 ─────────────────────────────── */
+.nt-relief, .nt-note { margin: 8px 0; padding: 10px 12px; border: 1px dashed var(--brass); border-radius: 8px; background: var(--card); color: var(--ink); text-align: center; font-size: 14px; }
+.nt-relief .nbtn { margin-top: 6px; }
+
+/* ── 카드(cards.js) ─────────────────────────── */
+.ncard { --cw: 64px; display: inline-block; width: var(--cw); aspect-ratio: 5 / 7; perspective: 600px; flex: none; vertical-align: middle; }
+.ncard-in { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .35s ease; }
+.ncard.down .ncard-in { transform: rotateY(180deg); }
+/* 그림(cards/*.svg)은 2:3 — 칸(5:7)은 그대로 두고 앞 · 뒷면만 좌우를 3.33% 들여 그림을 늘이지 않는다 */
+.ncard-face { position: absolute; inset: 0 3.333%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8.3% / 5.6%; box-shadow: 0 1px 4px rgba(0,0,0,.45); line-height: 0; container-type: inline-size; background: #fff; }
+.ncard-face > img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.ncard-idx { display: none; position: absolute; left: 3cqw; top: 3cqw; width: 29cqw; padding: 1cqw 0 2cqw; flex-direction: column; align-items: center; gap: 1cqw; background: #fff; border-radius: 0 0 6cqw 0; line-height: 1; }
+.ncard-idx b { font-family: Georgia, "Times New Roman", serif; font-size: 30cqw; font-weight: 700; line-height: .95; font-variant-numeric: lining-nums; }
+.ncard-idx.ten b { letter-spacing: -.12em; margin-left: -.12em; }
+.ncard-idx svg { width: 23cqw; height: 23cqw; display: block; }
+@container (max-width: 84px) { .ncard-idx { display: flex; } }
+/* 그림 파일이 없을 때의 글자 카드 */
+.ncard-face.noimg { border: 1px solid #8a7a58; }
+.ncard-face.noimg .ncard-idx { display: flex; }
+.ncard-mid { position: absolute; left: 30%; top: 38%; width: 50%; }
+.ncard-back.noimg { border: 3px solid #fbf6e9; background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(201,162,74,.55) 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, rgba(201,162,74,.55) 5px 6px), #5a1f14; }
+.ncard-back { transform: rotateY(180deg); }
+:root[data-theme="dark"] .ncard-face { filter: brightness(.9); }
+.ncard.deal { animation: ncardDeal .32s ease-out backwards; }
+@keyframes ncardDeal { from { opacity: 0; transform: translate(var(--dx, 60px), var(--dy, -70px)) rotate(14deg); } to { opacity: 1; transform: none; } }
+.ncard.dim { opacity: .5; }
+.ncard.hi .ncard-face { box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0,0,0,.45); }
+button.ncard { padding: 0; border: 0; background: none; cursor: pointer; }
+.ncards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ncards.fan { flex-wrap: nowrap; gap: 0; }
+.ncards.fan .ncard + .ncard { margin-left: calc(var(--cw, 64px) * -.45); }
+
+/* ── 보기 전환 단추 ───────────────────────── */
+.nt-view { display: inline-flex; flex: none; }
+.nt-view .nbtn { border-radius: 0; }
+.nt-view .nbtn:first-child { border-radius: 6px 0 0 6px; }
+.nt-view .nbtn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.nt-view .nbtn[aria-pressed="true"], .nt-strip .nt-view .nbtn[aria-pressed="true"] { background: var(--brass); color: #22160a; font-weight: 700; }
+.nt-pile { display: contents; }
+span.nori-upright { display: inline-block; }
+
+/* ── 입체(2.5D): <html data-nori-view="25d"> ─────────────
+   판(.nori-stage 안의 바닥)을 아래 변을 축으로 뒤로 눕힌다 — 아래 폭은 그대로라 옆으로 넘치지 않는다. */
+.nori-stage { --nori-tilt: 24deg; min-width: 0; }
+@media (max-width: 520px), (max-height: 500px) { .nori-stage { --nori-tilt: 15deg; } }
+html[data-nori-view="25d"] .nori-stage { perspective: 1000px; perspective-origin: 50% 40%; }
+html[data-nori-view="25d"] .nori-stage :is(.nori-felt, .nori-blanket) { transform: rotateX(var(--nori-tilt)); transform-origin: 50% 100%; margin-bottom: 26px; }
+html[data-nori-anim] .nori-stage :is(.nori-felt, .nori-blanket) { transition: transform .4s ease; }
+/* 똑바로 세울 것이 있는 판만 3차원 자리를 이어 준다 */
+html[data-nori-view="25d"] .nori-stage :is(.nori-felt, .nori-blanket):has(.nori-upright),
+html[data-nori-view="25d"] .nori-stage :is(.nori-felt, .nori-blanket) :has(.nori-upright) { transform-style: preserve-3d; }
+html[data-nori-view="25d"] .nori-stage .nori-upright { rotate: x calc(-1 * var(--nori-tilt)); transform-origin: 50% 100%; }
+/* 레일 · 담요 가장자리의 두께 */
+html[data-nori-view="25d"] .nori-felt {
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 7px 12px rgba(0,0,0,.6), inset 0 0 14px rgba(0,0,0,.4),
+    0 0 0 1px #1c0b05, 0 5px 0 0 #3a1b10, 0 11px 0 0 #200e06, 0 22px 24px rgba(30,14,6,.5);
+}
+html[data-nori-view="25d"] .nori-blanket {
+  box-shadow: inset 0 0 0 4px rgba(40,40,18,.45), inset 0 0 12px rgba(0,0,0,.35),
+    0 3px 0 #3b3f24, 0 7px 0 #262914, 0 18px 22px rgba(30,24,6,.48);
+}
+/* 카드: 두께 · 바닥 그림자 · 살짝 뜸 */
+html[data-nori-view="25d"] .ncard-face { box-shadow: 0 1px 0 #d8ccaa, 0 2px 0 #b3a478, 0 3px 0 #7d6e4c, 0 8px 9px rgba(0,0,0,.42); }
+html[data-nori-view="25d"] .ncard { translate: 0 -2px; transition: translate .18s ease; }
+html[data-nori-view="25d"] button.ncard:hover:not(:disabled), html[data-nori-view="25d"] .ncard.hi { translate: 0 -8px; }
+html[data-nori-view="25d"] .ncard.hi .ncard-face { box-shadow: 0 0 0 3px var(--gold), 0 4px 0 #7d6e4c, 0 12px 12px rgba(0,0,0,.45); }
+html[data-nori-view="25d"] .ncard.deal { animation-name: ncardDrop; }
+@keyframes ncardDrop { from { opacity: 0; transform: translate(var(--dx, 60px), var(--dy, -70px)) rotate(14deg) scale(1.25); } 70% { opacity: 1; transform: translate(0, -9px) scale(1.07); } to { transform: none; } }
+/* 화투(hwatu.css 의 .hw): 담요 위에서 두께 */
+html[data-nori-view="25d"] .nori-blanket .hw-face { box-shadow: 0 1px 0 #8e1e18, 0 2px 0 #66130f, 0 3px 0 #430c09, 0 7px 8px rgba(0,0,0,.45); }
+html[data-nori-view="25d"] .nori-blanket .hw.is-sel .hw-face { box-shadow: 0 0 0 2px #f0c93a, 0 4px 0 #66130f, 0 11px 11px rgba(0,0,0,.45); }
+html[data-nori-view="25d"] .nori-blanket .hw.is-hint .hw-face { box-shadow: 0 0 0 2px #8fd0ff, 0 3px 0 #66130f, 0 0 7px 2px rgba(143,208,255,.7); }
+/* 엽전: 두께 · 쌓인 높이 */
+html[data-nori-view="25d"] .nt-coin svg { filter: drop-shadow(0 2px 0 #4a3016) drop-shadow(0 1px 0 #2e1d0c) drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
+html[data-nori-view="25d"] .nt-stack { align-items: flex-end; gap: 4px; padding-left: 0; }
+html[data-nori-view="25d"] .nt-pile { display: flex; flex-direction: column-reverse; }
+/* 눕힌 엽전 하나는 높이 24px, 위의 것은 18px 를 겹쳐 6px 씩 쌓인다 */
+html[data-nori-view="25d"] .nt-stack .nt-coin { margin: 0; width: 34px; height: 24px; }
+html[data-nori-view="25d"] .nt-stack .nt-coin svg { width: 34px; height: 34px; transform: scaleY(.7); transform-origin: 50% 0; }
+html[data-nori-view="25d"] .nt-stack .nt-coin + .nt-coin { margin-bottom: -18px; position: relative; }
+
+@media (max-width: 420px) {
+  .nt-strip { gap: 4px 10px; padding: 6px 8px; }
+  .nt-num b { font-size: 17px; }
+  .nt-num.stake b { font-size: 15px; }
+  .nt-links { width: 100%; margin-left: 0; }
+  .nt-links > .nbtn { flex: 1; }
+  .ncard { --cw: 56px; }
+  .nt-bet-btns .nbtn { padding: 8px 10px; }
+  .nori-felt { border-width: 5px; padding: 12px 8px; }
+  .nori-blanket { padding: 12px 8px; }
+}
+/* 가로로 눕힌 휴대폰: 세로가 짧으니 띠 · 막대를 낮게 */
+@media (max-height: 500px) {
+  .nt-strip { position: static; }
+  .nt-coin { width: 46px; height: 46px; }
+  .nt-coins { margin: 4px 0; }
+  .nori-felt, .nori-blanket { margin: 6px 0; padding-top: 8px; padding-bottom: 8px; }
+  .nt-bet { padding: 6px; }
+  .nt-result { top: 50%; max-height: calc(100dvh - 24px); overflow: auto; padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ncard-in { transition: none; }
+  .ncard.deal, .nt-result, html[data-nori-view="25d"] .ncard.deal { animation: none; }
+  html[data-nori-anim] .nori-stage :is(.nori-felt, .nori-blanket), html[data-nori-view="25d"] .ncard { transition: none; }
+}
+
+/* ══ 실사 겉모습(2026-11-30, nori-real) ══ 모양만 — 마크업 · 동작은 위 그대로 */
+/* 인쇄 카드: 종이 결 · 등불 반사 · 얇은 두께 · 바닥 그림자 */
+.ncard-face { background: #fbfaf5; box-shadow: 0 .5px 0 #e4e0d4, 0 1px 0 #aaa394, 1px 2px 2px rgba(0,0,0,.42), 2px 5px 9px rgba(0,0,0,.28); }
+.ncard-face > img { border-radius: inherit; }
+.ncard-idx { background: #fbfaf5; }
+.ncard-face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: url(real/grain-fine.webp) 0 0 / 128px, linear-gradient(118deg, rgba(255,255,255,.20), rgba(255,255,255,0) 30%, rgba(120,96,48,.05) 62%, rgba(60,44,12,.17));
+  box-shadow: inset 0 0 0 1px rgba(70,58,32,.16), inset .5px .5px 0 1px rgba(255,255,255,.55), inset 0 0 7px rgba(120,96,48,.14);
+}
+.ncard.hi .ncard-face { box-shadow: 0 0 0 2px #e0bd62, 0 3px 10px rgba(0,0,0,.55); }
+/* 손으로 놓은 것처럼 1~2도씩 어긋나게 */
+:is(.nori-felt, .nori-blanket) :is(.ncard, .hw):nth-child(4n+1) { rotate: -1.3deg; }
+:is(.nori-felt, .nori-blanket) :is(.ncard, .hw):nth-child(4n+2) { rotate: .8deg; }
+:is(.nori-felt, .nori-blanket) :is(.ncard, .hw):nth-child(4n+3) { rotate: -.5deg; }
+:is(.nori-felt, .nori-blanket) :is(.ncard, .hw):nth-child(4n+4) { rotate: 1.5deg; }
+.ncards.fan .ncard + .ncard .ncard-face { box-shadow: 0 .5px 0 #e4e0d4, 0 1px 0 #aaa394, -2px 1px 4px rgba(0,0,0,.35), 2px 5px 9px rgba(0,0,0,.28); }
+
+/* 엽전: 실제 상평통보 사진(real/coin-*.webp). 값은 구멍에 꿴 색끈과 한지 꼬리표로 */
+.nt-coin { position: relative; --cord: #9a7a4a; }
+.nt-coin svg { display: none; }
+.nt-coin::before { content: ""; display: block; width: 100%; height: 100%; background: center / 100% 100% no-repeat; filter: drop-shadow(0 1px 0 #3a2a12) drop-shadow(1px 3px 2px rgba(0,0,0,.5)); }
+.nt-coin[data-v="100"]::before { background-image: url(real/coin-100.webp); }
+.nt-coin[data-v="500"]::before { background-image: url(real/coin-500.webp); }
+.nt-coin[data-v="1000"]::before { background-image: url(real/coin-1000.webp); }
+.nt-coin[data-v="5000"]::before { background-image: url(real/coin-5000.webp); }
+.nt-coin[data-v="500"] { --cord: #2c567f; }
+.nt-coin[data-v="1000"] { --cord: #9d2a20; }
+.nt-coin[data-v="5000"] { --cord: #5d2c6c; }
+.nt-coin::after {
+  position: absolute; left: 50%; bottom: -5px; translate: -50% 0; z-index: 1; white-space: nowrap; pointer-events: none;
+  font: 700 12px/1.15 var(--serif, serif); color: #2a1d0e; background: #efe3c2 url(real/grain.webp) 0 0 / 96px;
+  padding: 1px 5px 1px; border-radius: 1px; border-top: 3px solid var(--cord); box-shadow: 0 1px 3px rgba(0,0,0,.55); rotate: -2deg;
+}
+.nt-coin[data-v="100"]::after { content: "1백"; }
+.nt-coin[data-v="500"]::after { content: "5백"; }
+.nt-coin[data-v="1000"]::after { content: "1천"; }
+.nt-coin[data-v="5000"]::after { content: "5천"; }
+.nt-coins { padding-bottom: 6px; }
+.nt-coin[aria-pressed="true"] { box-shadow: 0 0 0 3px #d9b45c; background: rgba(217,180,92,.25); }
+/* 쌓은 엽전: 꼬리표 없이 색끈만, 제각각 돌아간 채로 */
+.nt-stack .nt-coin::after {
+  content: ""; padding: 0; border: 0; border-radius: 1px; bottom: auto; top: 3%; width: 9%; height: 30%; rotate: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.35) 45%, rgba(0,0,0,.5)), var(--cord);
+  box-shadow: 0 1px 1px rgba(0,0,0,.4);
+}
+.nt-stack .nt-coin[data-v="100"]::after { display: none; }
+html:not([data-nori-view="25d"]) .nt-stack .nt-coin:nth-child(3n+1) { rotate: -11deg; }
+html:not([data-nori-view="25d"]) .nt-stack .nt-coin:nth-child(3n+2) { rotate: 14deg; }
+html:not([data-nori-view="25d"]) .nt-stack .nt-coin:nth-child(3n+3) { rotate: 4deg; }
+html[data-nori-view="25d"] .nt-stack .nt-coin::before { filter: drop-shadow(0 2px 0 #4a3618) drop-shadow(0 1px 0 #251a0a) drop-shadow(0 3px 2px rgba(0,0,0,.45)); }
+html[data-nori-view="25d"] .nt-stack .nt-coin::after { display: none; }
+:root[data-theme="dark"] .nt-coin { opacity: .92; }
+:root[data-theme="dark"] .ncard-face > img { filter: brightness(.88); }
+:root[data-theme="dark"] .ncard-face { filter: none; }
+
+/* 판 위 글자판: 먹빛 반투명 · 황동 실선 */
+:is(.nori-felt, .nori-blanket) .nt-bet { border-color: rgba(190,160,96,.45); background: rgba(12,10,6,.34); }
+:is(.nori-felt, .nori-blanket) .nbtn:not(.main) { border-color: rgba(190,160,96,.6); box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+
+/* 로비의 화투 뒷면 · 카드 자리 */
+.nori-blanket .nl-hw {
+  border: 0; border-radius: 3px; rotate: none;
+  background: url(real/grain.webp) 0 0 / 64px, linear-gradient(122deg, rgba(255,255,255,.42), rgba(255,255,255,.04) 28%, rgba(0,0,0,0) 60%, rgba(0,0,0,.28)), #a81f17;
+  box-shadow: inset 0 0 0 1px rgba(255,190,170,.28), inset -1px -2px 3px rgba(60,0,0,.5), 0 1px 0 #6e130e, 0 2px 0 #4a0c09, 1px 5px 6px rgba(0,0,0,.45);
+}
+.nt-stack .nt-coin { width: 38px; height: 38px; margin-left: -9px; }
+.nt-stack .nt-coin::before { filter: brightness(1.12) drop-shadow(0 1px 0 #3a2a12) drop-shadow(2px 3px 2px rgba(0,0,0,.55)); }
+html[data-nori-view="25d"] .nt-stack .nt-coin { width: 36px; height: 25px; margin-left: 0; }
+html[data-nori-view="25d"] .nt-stack .nt-coin + .nt-coin { margin-bottom: -19px; }
+/* 미리 받기: 처음 엽전을 놓을 때 비어 보이지 않게 */
+.nori-wrap::after { content: ""; position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+  background: url(real/coin-100.webp), url(real/coin-500.webp), url(real/coin-1000.webp), url(real/coin-5000.webp), url(real/grain.webp); background-size: 1px 1px; }

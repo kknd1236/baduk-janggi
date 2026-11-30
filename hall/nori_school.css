@@ -1,0 +1,93 @@
+/* 셈 교실 — hall.css · nori.css 다음에 읽는다 */
+.ns-wrap { max-width: 760px; }
+.ns-top { display: flex; flex-wrap: wrap; gap: 6px; }
+.ns-top .nbtn { font-size: 14px; padding: 8px 10px; }
+.ns-top .nbtn[aria-current="page"] { background: #5a1f14; color: #f1dfb0; }
+.ns-title { margin: 10px 0 8px; text-align: center; font-family: var(--brush); font-weight: 400; font-size: clamp(32px, 8vw, 44px); letter-spacing: .2em; }
+.ns-title span { font-size: .45em; color: var(--seal); letter-spacing: .1em; }
+.ns-box { min-width: 0; margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); }
+.ns-box h2 { margin: 0 0 8px; font-family: var(--brush); font-weight: 400; font-size: 23px; letter-spacing: .06em; }
+.ns-box h3 { margin: 14px 0 6px; font-size: 15px; }
+.ns-box p { margin: 6px 0; line-height: 1.65; }
+.ns-box li { line-height: 1.65; }
+.ns-soft { color: var(--ink-soft); font-size: 13px; }
+.ns-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.ns-row > .ns-soft { margin-right: 2px; }
+.ns-row .nbtn[aria-pressed="true"] { background: #5a1f14; color: #f1dfb0; font-weight: 700; }
+.nbtn:disabled { opacity: .45; cursor: default; }
+
+/* 진도 */
+.ns-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ns-game { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.ns-game b { font-size: 16px; }
+.ns-game small { display: block; color: var(--ink-soft); font-size: 12px; margin: 2px 0 6px; }
+.ns-lv { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ns-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; }
+.ns-bar i { display: block; height: 100%; background: var(--brass); }
+@media (max-width: 460px) { .ns-games { grid-template-columns: minmax(0, 1fr); } }
+
+/* 문제 */
+.ns-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 13px; color: var(--ink-soft); }
+.ns-q { margin: 8px 0 10px; font-size: 18px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.ns-table { margin: 0 0 10px; padding: 10px 8px; }
+.ns-hand { margin: 4px 0 10px; text-align: center; }
+.ns-hand:last-child { margin-bottom: 0; }
+.ns-hand > span.t { display: block; margin-bottom: 4px; font-size: 13px; color: var(--on-felt-soft); }
+.ns-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; --hw-w: 50px; --cw: 56px; }
+.ns-cards.many { --hw-w: 36px; --cw: 46px; gap: 3px; }
+.ns-cards.big { --hw-w: 68px; --cw: 64px; }
+.ns-nonum .hw-n { display: none !important; }
+.ns-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ns-opts.one { grid-template-columns: minmax(0, 1fr); }
+.ns-opt { min-width: 0; min-height: 48px; white-space: normal; word-break: keep-all; font-size: 16px; }
+.ns-opt.pic { padding: 8px 4px; }
+.ns-opt .ns-cards { --hw-w: 46px; --cw: 34px; gap: 2px; flex-wrap: nowrap; pointer-events: none; }
+.ns-opt.ok, .ns-opt.ok:hover { border: 3px solid var(--win); color: var(--win); font-weight: 700; opacity: 1; }
+.ns-opt.no, .ns-opt.no:hover { border: 3px dashed var(--lose); color: var(--lose); opacity: 1; }
+.ns-opt { flex-direction: column; }
+.ns-opt.ok::after { content: "정답"; font-size: 12px; }
+.ns-opt.no::after { content: "고른 답"; font-size: 12px; }
+.ns-why { margin-top: 10px; padding: 10px 12px; border-left: 4px solid var(--brass); background: var(--paper); line-height: 1.65; word-break: keep-all; }
+.ns-why b.ok { color: var(--win); } .ns-why b.no { color: var(--lose); }
+
+/* 표 · 그래프 */
+.ns-scroll { overflow-x: auto; }
+.ns-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--paper); }
+.ns-tbl th, .ns-tbl td { padding: 5px 7px; border: 1px solid var(--line); text-align: right; }
+.ns-tbl th:first-child, .ns-tbl td:first-child { text-align: left; }
+.ns-graph { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.ns-graph text { font-size: 12px; fill: var(--ink-soft); font-family: var(--serif); }
+.ns-graph .grid { stroke: var(--line); stroke-width: 1; opacity: .5; }
+.ns-graph .zero { stroke: var(--ink-soft); stroke-width: 1.2; }
+.ns-graph .one { fill: none; stroke: var(--ink-soft); stroke-width: 1; opacity: .45; }
+.ns-graph .avg { fill: none; stroke: var(--ns-hot); stroke-width: 2.6; }
+.ns-graph .theory { fill: none; stroke: var(--ns-cool); stroke-width: 2; stroke-dasharray: 7 4; }
+.ns-graph .col { fill: var(--brass); }
+:root { --ns-hot: #a8322a; --ns-cool: #1f5f7a; }
+:root[data-theme="dark"] { --ns-hot: #ff8f84; --ns-cool: #8fd0ef; }
+.ns-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; font-size: 12px; color: var(--ink-soft); }
+.ns-key i { display: inline-block; width: 18px; margin-right: 5px; vertical-align: middle; border-top: 3px solid var(--ink-soft); }
+.ns-key i.avg { border-color: var(--ns-hot); } .ns-key i.theory { border-top: 3px dashed var(--ns-cool); } .ns-key i.one { border-top-width: 1px; }
+.ns-big { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+.ns-big div { flex: 1 1 130px; padding: 8px; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.ns-big small { display: block; font-size: 12px; color: var(--ink-soft); }
+.ns-big b { font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up { color: var(--win); } .down { color: var(--lose); }
+/* 딜러 몫 그림: 100냥 가운데 돌아오는 것 · 남는 것 */
+.ns-edge { margin: 8px 0; }
+.ns-edge .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.ns-edge .bar { display: flex; height: 16px; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: var(--paper); }
+.ns-edge .bar i { background: var(--brass); } .ns-edge .bar b { flex: 1; background: var(--ns-hot); }
+.ns-share { display: flex; height: 22px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.ns-share i { display: block; }
+.ns-share .w { background: var(--win); } .ns-share .t { background: var(--line); } .ns-share .l { background: var(--ns-hot); }
+
+/* 패 고르기 */
+.ns-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; --hw-w: 40px; }
+.ns-pick .hw.is-dim { cursor: default; }
+.ns-ranks { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; }
+.ns-ranks button { font: inherit; min-width: 0; padding: 8px 0; border: 1px solid var(--line); border-radius: 4px; background: #fffdf6; color: #1d1a16; font-size: 13px; line-height: 1.15; cursor: pointer; }
+.ns-ranks button.red { color: #b3261e; }
+.ns-ranks button[aria-pressed="true"] { background: #f3d98a; border-color: #5a1f14; box-shadow: inset 0 0 0 2px #5a1f14; font-weight: 700; }
+@media (max-width: 520px) { .ns-ranks { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.ns-help { border-left: 4px solid var(--brass); padding: 6px 12px; background: var(--paper); }

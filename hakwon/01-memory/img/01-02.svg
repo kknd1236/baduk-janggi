@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 284" width="340" height="284" role="img" font-family="sans-serif">
+<title>글자 화면의 주소 칸</title>
+<rect width="340" height="284" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">글자 화면 40칸 × 24줄</text>
+<text x="18" y="46" font-size="12" text-anchor="middle" fill="#2b2118">줄＼칸</text>
+<text x="66" y="46" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">0</text>
+<text x="124" y="46" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">1</text>
+<text x="182" y="46" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">2</text>
+<text x="240" y="46" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">…</text>
+<text x="298" y="46" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">39</text>
+<text x="18" y="76" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">0</text>
+<rect x="38" y="56" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="66" y="77" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0400</text>
+<rect x="96" y="56" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="124" y="77" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0401</text>
+<rect x="154" y="56" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="182" y="77" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0402</text>
+<rect x="212" y="56" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="240" y="77" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="270" y="56" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="298" y="77" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0427</text>
+<text x="18" y="110" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">1</text>
+<rect x="38" y="90" width="56" height="32" rx="2" fill="#f6d77a" stroke="#2b2118" stroke-width="1"/>
+<text x="66" y="111" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0428</text>
+<rect x="96" y="90" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="124" y="111" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0429</text>
+<rect x="154" y="90" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="182" y="111" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">042A</text>
+<rect x="212" y="90" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="240" y="111" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="270" y="90" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="298" y="111" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">044F</text>
+<text x="18" y="144" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">2</text>
+<rect x="38" y="124" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="66" y="145" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0450</text>
+<rect x="96" y="124" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="124" y="145" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0451</text>
+<rect x="154" y="124" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="182" y="145" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0452</text>
+<rect x="212" y="124" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="240" y="145" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="270" y="124" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="298" y="145" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0477</text>
+<text x="18" y="178" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">…</text>
+<rect x="38" y="158" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="66" y="179" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="96" y="158" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="124" y="179" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="154" y="158" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="182" y="179" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="212" y="158" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="240" y="179" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="270" y="158" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="298" y="179" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<text x="18" y="212" font-size="13" text-anchor="middle" fill="#2b2118" font-weight="bold">23</text>
+<rect x="38" y="192" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="66" y="213" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0798</text>
+<rect x="96" y="192" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="124" y="213" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">0799</text>
+<rect x="154" y="192" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="182" y="213" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">079A</text>
+<rect x="212" y="192" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="240" y="213" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">…</text>
+<rect x="270" y="192" width="56" height="32" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1"/>
+<text x="298" y="213" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">07BF</text>
+<text x="170" y="248" font-size="14" text-anchor="middle" fill="#a8321f">한 줄 내려가면 +40 ($28)</text>
+<text x="170" y="270" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">$0400 + 줄×40 + 칸</text>
+</svg>

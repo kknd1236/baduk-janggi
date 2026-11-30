@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화투 패 견본</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="hwatu.css">
+<style>
+  body { margin: 0; padding: 12px; background: #56633f; color: #f4ecd8; font-family: "Gowun Batang", "Nanum Myeongjo", Batang, serif; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 15px; margin: 18px 0 8px; border-bottom: 1px solid #3d4a2c; padding-bottom: 4px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bar button { font: inherit; padding: 6px 10px; }
+  .months { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+  .month b { display: block; font-size: 12px; margin-bottom: 4px; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 3px; min-height: calc(var(--hw-w, 56px) * 1.6); align-items: flex-start; }
+  .big { --hw-w: 84px; }
+  .s34 { --hw-w: 34px; }
+  .s40 { --hw-w: 40px; }
+  .zone { background: rgba(0, 0, 0, .15); border-radius: 6px; padding: 10px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>화투 패 견본</h1>
+<div class="bar">
+  <button id="bNum">달 숫자</button>
+  <button id="bFlip">모두 뒤집기</button>
+  <button id="bDeal">섞어서 8장</button>
+</div>
+
+<h2>내 보기 — 누르면 바닥으로</h2>
+<div class="row s40 zone" id="hand"></div>
+<div class="row s40 zone" id="floor"></div>
+
+<h2>폰 크기 34px — 48장 (달마다 네 장)</h2>
+<div class="months s34" id="small"></div>
+
+<h2>큰 크기 84px — 48장</h2>
+<div class="months big" id="large"></div>
+
+<h2>뒷면 · 보너스 · 고른 표시 · 흐림 · 놓을 자리</h2>
+<div class="row big" id="etc"></div>
+
+<h2>섯다 20장 (40px · 표시)</h2>
+<div class="row s40" id="seotda"></div>
+<div class="row big" id="seotdaBig"></div>
+
+<script src="hwatu.js"></script>
+<script>
+  const H = window.Hwatu;
+  const $ = id => document.getElementById(id);
+  for (const box of [$('small'), $('large')]) {
+    for (let m = 1; m <= 12; m++) {
+      const d = document.createElement('div');
+      d.className = 'month';
+      d.innerHTML = `<b>${m}월 ${H.MONTHS[m]}</b><div class="row"></div>`;
+      H.CARDS.filter(c => c.month === m).forEach(c => d.lastChild.appendChild(H.el(c)));
+      box.appendChild(d);
+    }
+  }
+  $('etc').appendChild(H.el(null));
+  H.BONUS.forEach(c => $('etc').appendChild(H.el(c)));
+  const sel = H.el(H.byId('m01g')); H.select(sel, true); $('etc').appendChild(sel);
+  const dim = H.el(H.byId('m03g')); dim.classList.add('is-dim'); $('etc').appendChild(dim);
+  const hint = H.el(H.byId('m08g')); hint.classList.add('is-hint'); $('etc').appendChild(hint);
+  H.seotdaDeck().forEach(c => {
+    $('seotda').appendChild(H.el(c, { mark: true }));
+    $('seotdaBig').appendChild(H.el(c, { mark: true }));
+  });
+
+  function deal() {
+    $('hand').textContent = ''; $('floor').textContent = '';
+    H.sort(H.shuffle(H.createDeck({ bonus: true })).slice(0, 8)).forEach(c => {
+      const el = H.el(c, { button: true });
+      el.onclick = () => {
+        const to = el.parentNode === $('hand') ? $('floor') : $('hand');
+        H.move(el, () => to.appendChild(el));
+      };
+      $('hand').appendChild(el);
+    });
+  }
+  deal();
+  $('bDeal').onclick = deal;
+  $('bNum').onclick = () => H.setNumbers(!H.numbers());
+  $('bFlip').onclick = () => document.querySelectorAll('.hw[data-id]').forEach(el => H.flip(el));
+</script>
+</body>
+</html>

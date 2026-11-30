@@ -29,7 +29,7 @@
     var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a) return;
     var u; try { u = new URL(a.getAttribute("href"), location.href); } catch (x) { return; }
     if (u.origin !== location.origin || !/\.md$/i.test(u.pathname)) return;
-    var m = /\/((baduk|janggi)\/.+\.md)$/i.exec(decodeURIComponent(u.pathname)); if (!m) return;
+    var m = /\/((baduk|janggi|omok|hakwon)\/.+\.md)$/i.exec(decodeURIComponent(u.pathname)); if (!m) return;
     e.preventDefault();
     location.href = "book.html?f=" + encodeURIComponent(m[1]) + u.hash;
   }, true);

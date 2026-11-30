@@ -79,6 +79,7 @@
   let audio;
   function clack(soft) {
     if (!S.sound) return;
+    if (window.Sfx && Sfx.play(soft ? "stone-soft" : "stone")) return; // 녹음(sfx.js), 못 쓰면 아래 합성음
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === "suspended") audio.resume();
@@ -129,8 +130,12 @@
       speechSynthesis.speak(u);
     } catch (e) {}
   }
+  // 효과음: 대국실 「소리」가 꺼져 있으면 안 냄
+  function sfx(name, o) { if (S.sound && window.Sfx) Sfx.play(name, o); }
+  const capSound = n => { if (n) sfx(n > 1 ? "capture-many" : "capture-one", { delay: .3 }); }; // 돌이 놓인 뒤 돌통에
   function beep(hi) { // 초읽기를 목소리 대신 삑으로(bj.voice.count === false)
     if (!S.sound) return;
+    if (window.Sfx && Sfx.play(hi ? "tick-last" : "tick")) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === "suspended") audio.resume();
@@ -176,10 +181,17 @@
   }
 
   // ── 판 그리기
+  let mot = null; // 착점 움직임(motion.js): { r, i, n }
+  // 「딱」은 돌이 판에 닿는 순간에. 아주 빠른 AI 대 AI 는 움직임 없이
+  function knock() {
+    const B = window.BJMotion; if (!B) return clack();
+    B.fast = ava() && +S.speed <= 400; B.sound(clack, B.STONE.land);
+  }
   function drawBoard() {
-    const N = g.N, W = PAD * 2 + CELL * (N - 1), LK = look(), C = LOOKS[LK.color] || LOOKS.kaya, D3 = LK.style === "25d", T = D3 ? 16 : 0;
+    const N = g.N, W = PAD * 2 + CELL * (N - 1), LK = look(), C = LOOKS[LK.color] || LOOKS.kaya, V3 = !!(window.Board25D && Board25D.on()), D3 = V3 || LK.style === "25d", T = D3 && !V3 ? 16 : 0; // V3 = 입체 보기(판 두께는 CSS)
     svg.setAttribute("viewBox", `0 0 ${W} ${W + T}`);
     svg.textContent = "";
+    svg.style.setProperty("--b25-edge", C.edge);
     const defs = el("defs", {}, svg);
     defs.innerHTML =
       `<linearGradient id="prKaya" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.a}"/><stop offset="1" stop-color="${C.b}"/></linearGradient>` +
@@ -187,7 +199,7 @@
       '<radialGradient id="prB" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>' +
       '<radialGradient id="prW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#ece8df"/><stop offset="1" stop-color="#c9c3b6"/></radialGradient>' +
       '<pattern id="prGrain" width="44" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(7)"><path d="M0 4 Q11 2 22 4 T44 4" fill="none" stroke="rgba(120,80,30,.12)" stroke-width="1.2"/></pattern>';
-    if (D3) { // 약간 2.5D: 판 두께(아래 모서리)와 짙은 그림자
+    if (D3 && !V3) { // 약간 2.5D: 판 두께(아래 모서리)와 짙은 그림자
       el("rect", { x: 2, y: T * .6, width: W - 4, height: W + T * .4, rx: 7, fill: "rgba(0,0,0,.28)" }, svg);
       el("rect", { y: 6, width: W, height: W + T - 6, rx: 6, fill: "url(#prEdge)" }, svg);
     }
@@ -209,18 +221,28 @@
     const shown = view === null ? g : gameAt(view);
     const b = shown.board, lastMv = shown.moves[shown.moves.length - 1], last = lastMv ? lastMv.i : -1;
     const sc = scoring ? g.score(scoring) : null, jd = judge && !judge.busy && judge.n === g.moves.length && view === null && !scoring ? judge : null;
-    const R = CELL * .47;
+    const R = CELL * .47, BM = window.BJMotion;
+    if (fresh >= 0 && BM) { BM.fast = ava() && +S.speed <= 400; mot = { r: BM.start(BM.STONE.land, BM.STONE.total), i: fresh, n: g.moves.length }; }
+    const A = mot && BM.live(mot.r) && view === null && !scoring && shown.moves.length === mot.n && last === mot.i ? mot.r : null; // 무르기 · 지난 수 보기에는 붙지 않음
     for (let i = 0; i < N * N; i++) {
       const c = b[i]; if (!c) continue;
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = (scoring && scoring.has(i)) || (jd && jd.dead.has(i));
       const grp = el("g", { opacity: dead ? .45 : 1 }, svg);
-      el("circle", D3 ? { cx: cx + 2.2, cy: cy + 3.6, r: R, fill: "rgba(0,0,0,.38)" } : { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
-      if (D3) el("circle", { cx, cy: cy + 1.4, r: R, fill: c === 1 ? "#000" : "#a59d8e" }, grp); // 돌 두께
-      el("circle", { cx, cy, r: R, fill: c === 1 ? "url(#prB)" : "url(#prW)", class: i === fresh ? "drop" : "" }, grp);
-      if (D3) el("ellipse", { cx: cx - R * .3, cy: cy - R * .38, rx: R * .32, ry: R * .2, fill: c === 1 ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.75)" }, grp);
-      if (i === last && !scoring) el("circle", { cx, cy, r: 5, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 1.8 }, svg);
+      el("circle", V3 ? { cx: cx + 2.4, cy: cy + 4.6, r: R, fill: "rgba(0,0,0,.36)" } : D3 ? { cx: cx + 2.2, cy: cy + 3.6, r: R, fill: "rgba(0,0,0,.38)" } : { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
+      if (D3) el("circle", { cx, cy: cy + (V3 ? 2.8 : 1.4), r: R, fill: c === 1 ? "#000" : "#a59d8e" }, grp); // 돌 두께
+      el("circle", { cx, cy, r: R, fill: c === 1 ? "url(#prB)" : "url(#prW)" }, grp);
+      if (D3) el("ellipse", { cx: cx - R * .3, cy: cy - R * .38, rx: R * .32, ry: R * .2, fill: c === 1 ? (V3 ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.28)") : (V3 ? "#fff" : "rgba(255,255,255,.75)") }, grp); // 흑은 무광, 백은 윤기
+      if (V3 && c === 2) el("path", { d: `M${cx - R * .6} ${cy + R * .25}q${R * .6} ${R * .35} ${R * 1.2} 0M${cx - R * .45} ${cy + R * .55}q${R * .45} ${R * .22} ${R * .9} 0`, fill: "none", stroke: "rgba(150,135,110,.35)", "stroke-width": .7 }, grp); // 조개 결
+      if (A && i === last) BM.drop(grp, A);
+      if (i === last && !scoring) { const mk = el("circle", { cx, cy, r: 5, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 1.8 }, svg); if (A) BM.after(mk, A); }
       if (dead) { el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg); }
     }
+    if (A) lastMv.captured.forEach((i, k) => { // 따낸 돌: 살짝 들려 사라짐
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, grp = el("g", { "pointer-events": "none" }, svg);
+      if (D3) el("circle", { cx, cy: cy + 2, r: R, fill: lastMv.c === 2 ? "#000" : "#a59d8e" }, grp);
+      el("circle", { cx, cy, r: R, fill: lastMv.c === 2 ? "url(#prB)" : "url(#prW)" }, grp);
+      BM.lift(grp, k, A);
+    });
     if (sc) for (let i = 0; i < N * N; i++) if (sc.owner[i] && (!b[i] || scoring.has(i))) {
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, fill: sc.owner[i] === 1 ? "#1a1a1a" : "#f7f3ea", stroke: "#3b2a14", "stroke-width": .8 }, svg);
@@ -252,6 +274,7 @@
       const cx = PAD + (cursor % N) * CELL, cy = PAD + ((cursor / N) | 0) * CELL;
       el("rect", { x: cx - 13, y: cy - 13, width: 26, height: 26, fill: "none", stroke: "#b8322a", "stroke-width": 2 }, svg);
     }
+    if (window.Board25D) Board25D.hits(svg, N, PAD, CELL);
     fresh = -1;
   }
 
@@ -289,6 +312,7 @@
     superko: "같은 판 모양이 되풀이되는 수(동형 반복)는 둘 수 없어요."
   };
   function pointFromEvent(e) {
+    const hit = e.target.getAttribute && e.target.getAttribute("data-i"); if (hit != null) return +hit; // 입체: 눌린 칸이 곧 자리
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const p = pt.matrixTransform(svg.getScreenCTM().inverse()), N = g.N;
     const x = Math.round((p.x - PAD) / CELL), y = Math.round((p.y - PAD) / CELL);
@@ -312,7 +336,7 @@
   }
   function commit(i) {
     const r = g.play(i); if (r.err) return;
-    ghost = -1; fresh = i; clack();
+    ghost = -1; fresh = i; knock(); capSound(r.captured.length);
     if (r.captured.length) say(`${CNAME(3 - g.toPlay)} ${GB.label(i, g.N)} — ${r.captured.length}점 따냄`);
     else say(`${g.moves.length}수 ${CNAME(3 - g.toPlay)} ${GB.label(i, g.N)}`);
     afterMove();
@@ -363,8 +387,9 @@
       say("AI 가 쉬었습니다. 더 둘 곳이 없으면 [쉼]을 눌러 계가로.");
     } else {
       if (g.play(i).err) g.play(i, true);
-      fresh = i; clack();
+      fresh = i; knock();
       const cap = g.moves[g.moves.length - 1].captured.length;
+      capSound(cap);
       say(`${g.moves.length}수 ${CNAME(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}.${ava() ? " " + nameOf(3 - c) + " 차례." : " 당신 차례."}${note || ""}`);
     }
     afterMove();
@@ -627,6 +652,7 @@
   function endGame() {
     stopClock(); busy = false; ghost = -1; judge = null;
     const o = g.over;
+    sfx("game-end");
     speak("대국을 종료합니다. " + o.text.replace(/ — /, ". ").replace(/(\d+)\.5집/, "$1집 반") + ". " + (vsAI() ? (o.winner === me ? "잘 두셨습니다. " : "수고하셨습니다. ") : "두 분 수고하셨습니다. ") + "복기해 볼까요?", true);
     say(o.how === "score" ? "계가 — " + o.text : o.text, "ok");
     if (vsAI()) {
@@ -678,6 +704,7 @@
     say(`${S.size}줄 ${hcText}` + (ava() ? ` 흑 ${aiName(1)} · 백 ${aiName(2)} — 지켜보세요.` : vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
     tab = "play"; showSetup(false); persist(); renderAll();
     window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "baduk" } }));
+    sfx("baduk-start");
     speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` + (g.toPlay === me ? "먼저 두세요." : "상대가 먼저 둡니다.") : (hc ? "백이 먼저 둡니다." : "흑이 먼저 둡니다.")) + " 잘 부탁드립니다.");
     if (isAiTurn()) aiMove(); else startClock();
   }
@@ -854,7 +881,13 @@
       opts.forEach(o => { const b = h("button", "chip" + (L[key] === o.v ? " on" : ""), o.t); b.type = "button"; b.setAttribute("aria-pressed", L[key] === o.v); b.addEventListener("click", () => set(key, o.v)); box.appendChild(b); });
       r.appendChild(box); wrap.appendChild(r);
     };
-    row("판 모양", [{ v: "flat", t: '<i class="pr-sw flat"></i>평면' }, { v: "25d", t: '<i class="pr-sw d3"></i>약간 2.5D <small>두께 · 그림자</small>' }], "style");
+    if (window.Board25D) { // 보기(bj.board.view) — 판 모양 · 색과 따로 기억
+      const r = h("div", "pr-opt"); r.appendChild(h("span", "pr-lab", "보기"));
+      const box = h("div", "levels"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "보기");
+      [["2d", "평면"], ["25d", "입체 <small>뒤로 눕힌 판</small>"]].forEach(([v, t]) => { const on = Board25D.view() === v, b = h("button", "chip" + (on ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", on); b.addEventListener("click", () => { Board25D.set(v); onPick(); if (g) drawBoard(); }); box.appendChild(b); });
+      r.appendChild(box); wrap.appendChild(r);
+    }
+    row("판 모양", [{ v: "flat", t: '<i class="pr-sw flat"></i>얇게' }, { v: "25d", t: '<i class="pr-sw d3"></i>두껍게 <small>두께 · 그림자</small>' }], "style");
     row("판 색", Object.keys(LOOKS).map(k => ({ v: k, t: `<i class="pr-sw" style="background:linear-gradient(135deg,${LOOKS[k].a},${LOOKS[k].b})"></i>${LOOKS[k].t}` })), "color");
     return wrap;
   }
@@ -883,7 +916,14 @@
       (nko ? `이 기기의 한국어 목소리 ${nko}개` : "이 기기에 한국어 목소리가 없어 기본 목소리를 씁니다") + " + 높낮이 · 빠르기로 바꾼 목소리. 대국 시작 · 끝 알림도 이 목소리로."));
     vr.appendChild(vb); box.appendChild(vr);
     box.appendChild(chips("소리", "sound", [{ v: true, t: "돌 소리 · 목소리" }, { v: false, t: "끄기" }], renderSettings));
+    if (window.Sfx) { const r = h("div", "pr-opt"); r.appendChild(h("span", "pr-lab", "효과음 음량")); r.appendChild(Sfx.control("")); box.appendChild(r); }
     box.appendChild(chips("착점 확인", "confirm", [{ v: true, t: "켜기 <small>두 번 눌러 착점</small>" }, { v: false, t: "끄기" }], renderSettings));
+    if (window.BJMotion) { // 착점 움직임(bj.move.anim) — 장기 · 문제 방과 함께 씀
+      const r = h("div", "pr-opt"); r.appendChild(h("span", "pr-lab", "착점 움직임"));
+      const bx = h("div", "levels"); bx.setAttribute("role", "group"); bx.setAttribute("aria-label", "착점 움직임");
+      [[true, "켜기"], [false, "끄기"]].forEach(([v, t]) => { const on = BJMotion.on() === v, b = h("button", "chip" + (on ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", on); b.addEventListener("click", () => { BJMotion.set(v); renderSettings(); }); bx.appendChild(b); });
+      r.appendChild(bx); box.appendChild(r);
+    }
     // KataGo 안내
     const kg = h("details", "pr-kg");
     const st = engine.state, files = engine.files || {};
@@ -1110,7 +1150,8 @@
       if (mv) { e.preventDefault(); cursor = Math.max(0, Math.min(N - 1, y + mv[1])) * N + Math.max(0, Math.min(N - 1, x + mv[0])); drawBoard(); }
       else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPoint(cursor); }
     });
-    svg.addEventListener("focus", () => g && drawBoard()); svg.addEventListener("blur", () => g && drawBoard());
+    // 키보드 자리 표시가 있을 때만 다시 그림 — 누르는 도중(포커스)에 판을 갈아 끼우면 첫 누름이 사라진다
+    svg.addEventListener("focus", () => g && cursor >= 0 && drawBoard()); svg.addEventListener("blur", () => g && cursor >= 0 && drawBoard());
     act("place").addEventListener("click", () => { if (ghost >= 0) commit(ghost); });
     act("unghost").addEventListener("click", () => { ghost = -1; drawBoard(); renderConfirm(); say("취소했어요."); });
     act("pass").addEventListener("click", doPass);

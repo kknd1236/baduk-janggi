@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko" data-bgm="study">
+<head>
+<script src="shell_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨터 학원 실습실</title>
+<meta name="description" content="8비트 기계어 교실 — 학원 컴퓨터에서 기계어와 어셈블리로 작은 게임을 직접 만들어 돌리기">
+<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="hakwon.css">
+<script src="ambient.js"></script>
+</head>
+<body>
+<main class="hk-wrap">
+  <nav class="hk-top" aria-label="학원 이동">
+    <a class="btn" href="hakwon.html">← 학원</a>
+    <a class="btn" href="book.html?f=hakwon%2FREADME.md">교재</a>
+    <h1>실습실 <span aria-hidden="true">實習</span></h1>
+    <button class="btn hk-tog" type="button" id="tPhos">초록 화면</button>
+    <button class="btn hk-tog" type="button" id="tScan">주사선</button>
+    <button class="btn hk-tog" type="button" id="tGlow">번짐</button>
+    <button class="btn hk-tog" type="button" id="tSound">소리</button>
+  </nav>
+  <div class="hk-grid">
+    <div class="hk-left">
+      <div class="crt-box">
+        <div class="crt" id="crt"><canvas id="screen" width="280" height="192" tabindex="0" aria-label="학원 컴퓨터 화면 — 누르면 키보드가 컴퓨터로 갑니다"></canvas></div>
+        <div class="crt-foot" id="foot"><span><i></i><b>HAKWON HB-8</b></span><span id="modeName">글자 40×24</span></div>
+      </div>
+      <div class="hk-runbar">
+        <button class="btn" type="button" id="bRun">▶ 실행</button>
+        <button class="btn" type="button" id="bStop">■ 멈춤</button>
+        <button class="btn" type="button" id="bStep">한 걸음</button>
+        <select id="speed" aria-label="빠르기">
+          <option value="real">실제 빠르기</option>
+          <option value="slow">천천히</option>
+          <option value="snail">아주 천천히</option>
+        </select>
+        <button class="btn" type="button" id="bReset">전원 껐다 켜기</button>
+      </div>
+      <div class="hk-status" id="status" aria-live="polite"></div>
+      <details class="hk-cpu" id="padBox" open><summary>키보드 · 방향 단추</summary>
+      <div class="hk-pad" id="pad">
+        <div class="hk-arrows">
+          <button type="button" data-pad="1" aria-label="위">↑</button>
+          <button type="button" data-pad="4" aria-label="왼쪽">←</button>
+          <button type="button" data-pad="2" aria-label="아래">↓</button>
+          <button type="button" data-pad="8" aria-label="오른쪽">→</button>
+        </div>
+        <button type="button" class="sp" data-pad="16" data-key="32">SPACE</button>
+        <div class="hk-keys">
+          <input id="kbd" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="여기 치면 컴퓨터로 갑니다" aria-label="컴퓨터에 글자 보내기">
+          <div class="hk-numkeys" id="nums"></div>
+        </div>
+      </div>
+      </details>
+      <details class="hk-cpu" id="cpuBox">
+        <summary>눈으로 보는 CPU</summary>
+        <div class="hk-regs" id="regs"></div>
+        <div class="hk-flags" id="flags"></div>
+        <div class="hk-now" id="now"></div>
+        <div class="hk-mem" id="stack"></div>
+        <div class="hk-page">메모리 보기 $<input id="page" value="0200" maxlength="4" inputmode="latin" aria-label="볼 주소"><span>(바뀐 칸은 노랗게)</span></div>
+        <div class="hk-mem" id="mem"></div>
+      </details>
+    </div>
+    <div class="hk-right">
+      <div class="hk-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="lesson">수업</button>
+        <button type="button" role="tab" data-tab="editor">편집기</button>
+        <button type="button" role="tab" data-tab="monitor">모니터</button>
+        <button type="button" role="tab" data-tab="disks">디스켓</button>
+        <button type="button" role="tab" data-tab="bot">봇 겨루기</button>
+      </div>
+      <section class="hk-pane" id="p-lesson"></section>
+      <section class="hk-pane" id="p-editor" hidden></section>
+      <section class="hk-pane" id="p-monitor" hidden></section>
+      <section class="hk-pane" id="p-disks" hidden></section>
+      <section class="hk-pane" id="p-bot" hidden></section>
+    </div>
+  </div>
+</main>
+<script src="wallet.js"></script>
+<script src="nori_quest.js"></script>
+<script src="hakwon_cpu.js"></script>
+<script src="hakwon_asm.js"></script>
+<script src="hakwon_machine.js"></script>
+<script src="hakwon_bots.js"></script>
+<script src="hakwon_disks.js"></script>
+<script src="hakwon_lessons.js"></script>
+<script src="hakwon_font.js"></script>
+<script src="hakwon_screen.js"></script>
+<script src="hakwon_sfx.js"></script>
+<script src="hakwon_lab.js"></script>
+</body>
+</html>

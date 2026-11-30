@@ -1,0 +1,163 @@
+/* 포커 판 — nori.css 다음에 읽는다. 자리: 0 나(아래) · 1 왼쪽 · 2 위 · 3 오른쪽 */
+.pk-wrap { padding-bottom: 40px; }
+.pk-main { display: block; }
+
+.pk-table {
+  display: grid; gap: 6px 8px; align-items: center; justify-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr) minmax(0, 1fr);
+  grid-template-areas: "s1 s2 s3" "s1 mid s3" ". s0 .";
+  border-radius: 180px / 130px; padding: 16px 18px;
+}
+.pk-mid { grid-area: mid; min-width: 0; width: 100%; text-align: center; }
+.pk-seat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; max-width: 100%; text-align: center; }
+.pk-seat.s0 { grid-area: s0; }
+.pk-seat.s1 { grid-area: s1; }
+.pk-seat.s2 { grid-area: s2; }
+.pk-seat.s3 { grid-area: s3; }
+
+.pk-cards { display: flex; justify-content: center; gap: 3px; min-height: 59px; }
+.pk-cards .ncard { --cw: 42px; }
+.pk-seat.s0 .pk-cards { min-height: 87px; }
+.pk-seat.s0 .pk-cards .ncard { --cw: 62px; }
+
+.pk-plate {
+  display: block; min-width: 92px; padding: 3px 8px; border-radius: 9px; line-height: 1.3;
+  background: rgba(0,0,0,.42); border: 1px solid rgba(201,162,74,.5); color: var(--on-felt); white-space: nowrap;
+}
+.pk-plate b { display: block; font-size: 13px; }
+.pk-plate small { display: block; font-size: 12px; font-variant-numeric: tabular-nums; color: #ffe29a; }
+.pk-plate i { font-style: normal; display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 9px; font-size: 10px; font-weight: 700; background: #f3dc9a; color: #3a1a0c; vertical-align: 1px; }
+.pk-seat.turn .pk-plate { border-color: #ffe29a; box-shadow: 0 0 0 2px #ffe29a, 0 0 14px 2px rgba(255,226,154,.6); animation: pkTurn 1.1s ease-in-out infinite alternate; }
+@keyframes pkTurn { to { box-shadow: 0 0 0 2px #ffe29a, 0 0 4px 0 rgba(255,226,154,.3); } }
+.pk-seat.folded .pk-plate { color: #a9a48f; border-style: dashed; }
+.pk-seat.folded .pk-plate small { color: #b7ab85; }
+.pk-seat.winner .pk-plate { background: #6b2618; border-color: #ffe29a; box-shadow: 0 0 0 2px #ffe29a; }
+
+.pk-say { position: absolute; left: 50%; top: 30px; translate: -50% 0; z-index: 2; pointer-events: none; }
+.pk-seat.s0 .pk-say { top: 44px; }
+.pk-say span { padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #f6efdc; color: #2a241c; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+.pk-say span:empty { display: none; }
+.pk-chip { min-height: 18px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 18px; color: #ffe29a; white-space: nowrap; }
+.pk-chip span:not(:empty)::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; background: #d9ae4c; border: 2px solid #8c3a24; }
+
+.pk-pot { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 26px; }
+.pk-board { display: flex; justify-content: center; gap: 4px; margin: 4px 0; --bw: 54px; }
+.pk-board > span { width: var(--bw); aspect-ratio: 5 / 7; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(243,234,210,.25); line-height: 0; }
+.pk-board .ncard { --cw: var(--bw); }
+.pk-side, .pk-msg { min-height: 19px; font-size: 12px; color: var(--on-felt-soft); line-height: 1.5; }
+.pk-msg { font-size: 13px; color: var(--on-felt); min-height: 22px; }
+
+/* ── 아래 조작 ── */
+.pk-panel { margin: 6px 0; }
+.pk-hand { margin: 4px 0; min-height: 22px; text-align: center; font-size: 15px; font-weight: 700; }
+.pk-buttons { display: flex; gap: 8px; justify-content: center; }
+.pk-buttons .nbtn { flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 46px; padding: 8px 4px; font-variant-numeric: tabular-nums; }
+.pk-size { margin-top: 8px; max-width: 520px; margin-left: auto; margin-right: auto; }
+.pk-size input { width: 100%; height: 32px; margin: 0; accent-color: #8c3a24; }
+:root[data-theme="dark"] .pk-size input { accent-color: var(--gold); }
+.pk-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pk-quick .nbtn { min-height: 36px; padding: 4px; font-size: 14px; }
+.pk-size.off { visibility: hidden; }
+.pk-result { max-width: 520px; margin: 0 auto 8px; padding: 8px 10px; border: 1px solid var(--brass); border-radius: 8px; background: var(--card); text-align: center; font-size: 14px; }
+.pk-result strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.pk-result.r-win strong { color: var(--win); }
+.pk-result.r-lose strong { color: var(--lose); }
+.pk-result p { margin: 2px 0; overflow-wrap: anywhere; }
+.pk-opts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin-top: 8px; font-size: 14px; }
+.pk-opts select { font: inherit; padding: 5px 6px; border-radius: 6px; border: 1px solid var(--brass); background: var(--paper); color: var(--ink); }
+.pk-opts input { width: 18px; height: 18px; vertical-align: -3px; }
+.pk-ranks { max-width: 520px; margin: 14px auto 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; }
+.pk-ranks summary { cursor: pointer; font-weight: 700; }
+.pk-ranks ol { margin: 8px 0; padding-left: 22px; }
+.pk-ranks li { margin: 3px 0; }
+.pk-ranks li span { display: inline-block; margin-left: 8px; color: var(--ink-soft); font-size: 13px; }
+.pk-fine { text-align: center; font-size: 12px; color: var(--ink-soft); }
+
+/* ── 연습 · 도움말 · 낱말 ── */
+.pk-practice { margin: 0 0 6px; padding: 5px 10px; text-align: center; font-size: 13px; border: 2px dashed var(--brass); border-radius: 8px; background: var(--card); }
+.pk-ask { margin: 0 0 8px; padding: 10px; text-align: center; border: 2px solid var(--brass); border-radius: 10px; background: var(--card); }
+.pk-ask p { margin: 0 0 8px; font-size: 15px; }
+.pk-ask .nbtn { margin: 2px; }
+.pk-tip { max-width: 520px; margin: 0 auto 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--brass); background: var(--card); font-size: 14px; line-height: 1.55; text-align: center; }
+.pk-buttons .nbtn.pk-rec { outline: 3px solid #e8b923; outline-offset: 1px; }
+.pk-coach { max-width: 520px; margin: 10px auto 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; line-height: 1.7; }
+.pk-coach h4 { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); }
+.pk-coach h4:first-child { margin-top: 0; }
+.pk-coach p { margin: 2px 0; }
+.pk-mode { display: inline-flex; }
+.pk-mode .nbtn { min-height: 36px; padding: 4px 14px; border-radius: 0; font-size: 14px; }
+.pk-mode .nbtn:first-child { border-radius: 6px 0 0 6px; }
+.pk-mode .nbtn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.pk-mode .nbtn[aria-pressed="true"] { background: var(--brass); color: #22160a; font-weight: 700; }
+.pk-term { display: inline; padding: 0; margin: 0; border: 0; border-bottom: 1px dotted currentColor; background: none; color: inherit; font: inherit; cursor: help; }
+.pk-words small { display: block; color: var(--ink-soft); }
+.pk-words .pk-term { margin-right: 12px; line-height: 2.2; }
+.pk-books { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; }
+.pk-books a { color: inherit; padding: 4px 0; }
+.pk-credit { margin: 6px 0 0; font-size: 11px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.pk-def { position: fixed; left: 50%; bottom: 14px; translate: -50% 0; z-index: 55; width: min(440px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 10px; border: 2px solid var(--brass); background: var(--paper); color: var(--ink); box-shadow: 0 10px 28px rgba(0,0,0,.4); font-size: 14px; line-height: 1.6; cursor: pointer; }
+
+/* ── 세로 폰: 위 / 왼·오른 / 바닥 / 나 ── */
+@media (max-width: 639px) {
+  .pk-table {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "s2 s2" "s1 s3" "mid mid" "s0 s0";
+    gap: 2px 8px; padding: 8px 4px; border-radius: 70px / 60px;
+  }
+  .pk-seat.s1 { justify-self: start; }
+  .pk-seat.s3 { justify-self: end; }
+  .pk-seat.s1, .pk-seat.s3 { margin-top: -34px; }
+  .pk-seat.s2 { width: 34%; }
+  .pk-cards { min-height: 50px; }
+  .pk-cards .ncard { --cw: 35px; }
+  .pk-say { top: 26px; }
+  .pk-seat.s0 .pk-cards { min-height: 73px; }
+  .pk-seat.s0 .pk-cards .ncard { --cw: 52px; }
+  .pk-board { --bw: min(52px, 15vw); }
+  .pk-pot { min-height: 22px; font-size: 16px; }
+  .pk-side { min-height: 0; }
+  .pk-msg { min-height: 20px; }
+  .pk-chip { min-height: 16px; line-height: 16px; }
+  .pk-wrap .nt-strip { margin-bottom: 4px; }
+  .pk-table { margin-top: 4px; margin-bottom: 4px; }
+  .pk-panel { margin: 2px 0; }
+  .pk-hand { margin: 2px 0; }
+  .pk-size { margin-top: 4px; }
+  .pk-size input { height: 28px; }
+  .pk-quick .nbtn { min-height: 34px; }
+  .pk-plate { min-width: 86px; }
+}
+/* 가로로 눕힌 휴대폰: 판 왼쪽 · 조작 오른쪽 */
+@media (max-height: 500px) and (min-width: 640px) {
+  .pk-wrap { padding-top: 4px; }
+  .pk-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 10px; align-items: start; }
+  .pk-table { padding: 6px 12px; gap: 2px 6px; border-radius: 120px / 90px; margin: 0; }
+  .pk-cards { min-height: 46px; }
+  .pk-cards .ncard { --cw: 32px; }
+  .pk-say { top: 22px; }
+  .pk-seat.s0 .pk-cards { min-height: 59px; }
+  .pk-seat.s0 .pk-cards .ncard { --cw: 42px; }
+  .pk-seat { gap: 1px; }
+  .pk-seat.s0, .pk-seat.s2 { flex-direction: row; justify-content: center; gap: 8px; }
+  .pk-seat.s0 .pk-chip, .pk-seat.s2 .pk-chip { min-width: 60px; }
+  .pk-seat.s2 { padding-left: 68px; }
+  .pk-seat.s0 .pk-say, .pk-seat.s2 .pk-say { top: -8px; }
+  .pk-msg { min-height: 18px; font-size: 12px; }
+  .pk-board { --bw: min(42px, 5.6vw); margin: 2px 0; }
+  .pk-pot { min-height: 22px; font-size: 15px; }
+  .pk-side { min-height: 0; }
+  .pk-panel { margin: 0; }
+  .pk-buttons { gap: 4px; }
+  .pk-buttons .nbtn { min-height: 42px; font-size: 13px; padding: 6px 2px; }
+  .pk-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pk-result { font-size: 13px; padding: 6px; }
+}
+html[data-nori-view="25d"] .nori-stage .pk-table { margin-top: -10px; margin-bottom: 18px; }
+@media (prefers-reduced-motion: reduce) { .pk-seat.turn .pk-plate { animation: none; } }
+
+/* 실사(nori-real): 펠트에 인쇄한 안쪽 줄 · 건 돈은 실물 엽전 */
+.pk-table::before { content: ""; position: absolute; inset: 9% 7%; border: 1.5px solid rgba(226,205,150,.28); border-radius: inherit; pointer-events: none; }
+.pk-chip span:not(:empty)::before { width: 17px; height: 17px; border: 0; vertical-align: -4px; background: url(real/coin-500.webp) center / contain no-repeat; filter: brightness(1.2) drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.pk-seat.turn .pk-plate { border-color: #e6c878; box-shadow: 0 0 0 1px #e6c878, 0 0 10px rgba(230,200,120,.5); animation: none; }
+.pk-say span { border-radius: 2px; background: #efe5ca url(real/grain.webp) 0 0 / 96px; }
+.pk-board > span { box-shadow: inset 0 0 0 1px rgba(226,205,150,.35); }

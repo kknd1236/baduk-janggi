@@ -73,14 +73,15 @@
       }
       gsvg.addEventListener("click", e => { const r = gsvg.getBoundingClientRect(); show(Math.round((e.clientX - r.left) / r.width * (frames.length - 1))); });
 
-      function render() {
+      function render(moved) {
         const f = frames[n], st = f.st;
         const myTurn = guess && n < frames.length - 1 && st.side === guessSide();
         const legal = myTurn ? AI.legalMoves(st, "score").filter(m => m > 0) : [];
         const pieces = []; st.B.forEach((p, i) => { if (p) pieces.push({ x: dx(i), y: dy(i), t: p.t, side: p.side, id: i, sel: i === gSel }); });
         const dots = myTurn && gSel >= 0 ? legal.filter(m => ((m / 100) | 0) === gSel).map(m => ({ x: dx(m % 100), y: dy(m % 100), cap: !!st.B[m % 100], label: AI.sqName(m % 100) + "로", on: () => answer(m) })) : [];
         const pick = myTurn ? [...new Set(legal.map(m => (m / 100) | 0))].map(i => ({ id: i, label: AI.sqName(i) + " 말 고르기", on: () => { gSel = gSel === i ? -1 : i; render(); } })) : [];
-        board.draw({ pieces, dots, pick });
+        const ck = f.check ? AI.kingSq(st.B, st.side) : -1;
+        board.draw({ pieces, dots, pick, check: ck >= 0 ? ck : null, moved: moved && f.m > 0 ? { id: f.m % 100, from: [dx((f.m / 100) | 0), dy((f.m / 100) | 0)] } : null });
         const over = el("g", { "pointer-events": "none" });
         const X = i => JBoard.X(dx(i)), Y = i => JBoard.Y(dy(i));
         if (f.m != null && f.m !== -1) {
@@ -89,13 +90,18 @@
             (game.notes[n] ? `<circle cx="${X(b)}" cy="${Y(b)}" r="30" fill="none" stroke="#b8322a" stroke-width="2.5" stroke-dasharray="5 4"/>` : "");
         }
         if (f.check) { const k = AI.kingSq(st.B, st.side); if (k >= 0) over.innerHTML += `<circle cx="${X(k)}" cy="${Y(k)}" r="29" fill="rgba(184,50,42,.18)" stroke="#b8322a" stroke-width="3"/>`; }
-        board.svg.appendChild(over);
+        board.svg.appendChild(over); board.after(over);
         board.svg.setAttribute("aria-label", `장기판 — ${n}수째` + (f.note ? ` ${SIDE[f.side]} ${f.note}` : ""));
       }
       function show(k) {
-        n = Math.max(0, Math.min(frames.length - 1, k)); gSel = -1;
+        const was = n; n = Math.max(0, Math.min(frames.length - 1, k)); gSel = -1;
         const f = frames[n], note = game.notes[n];
-        render();
+        render(n === was + 1); // 한 수 앞으로 갈 때만 움직임
+        if (window.Sfx && n === was + 1 && f.m > 0) { // 말 소리(잡으면 · 장군이면 따로)
+          const old = frames[was].st.B, t = old[(f.m / 100) | 0].t;
+          Sfx.play(old[f.m % 100] ? "piece-capture" : t === "P" || t === "A" ? "piece-small" : "piece", { delay: .2 });
+          if (f.check) Sfx.play("check", { delay: .42 });
+        }
         pos.textContent = n ? `${n} / ${frames.length - 1}수 · ${SIDE[f.side]} ${f.note}${f.check ? "+" : ""}` : `0 / ${frames.length - 1}수 · 처음 판`;
         range.value = n;
         if (guess) noteEl.textContent = guessPrompt();

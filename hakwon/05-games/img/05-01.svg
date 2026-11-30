@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 216" width="340" height="216" role="img" font-family="sans-serif">
+<title>주사위 눈 비트 표</title>
+<rect width="340" height="216" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">눈 자리에 붙은 비트 번호</text>
+<rect x="30" y="36" width="144" height="144" rx="16" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="54" cy="60" r="17" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="54" y="66" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">0</text>
+<circle cx="102" cy="60" r="17" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="102" y="66" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">1</text>
+<circle cx="150" cy="60" r="17" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="150" y="66" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">2</text>
+<circle cx="54" cy="108" r="17" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="54" y="114" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">3</text>
+<circle cx="102" cy="108" r="17" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="102" y="114" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">4</text>
+<circle cx="150" cy="108" r="17" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="150" y="114" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">5</text>
+<circle cx="54" cy="156" r="17" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="54" y="162" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">6</text>
+<circle cx="102" cy="156" r="17" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="102" y="162" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">7</text>
+<circle cx="150" cy="156" r="17" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="150" y="162" font-size="16" text-anchor="middle" fill="#2b2118" font-weight="bold">8</text>
+<text x="258" y="76" font-size="15" text-anchor="middle" fill="#2b2118">눈 3 은</text>
+<text x="258" y="102" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">비트 0, 4, 8</text>
+<text x="258" y="134" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">MASKLO = $11</text>
+<text x="258" y="156" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">MASKHI = 1</text>
+<text x="170" y="204" font-size="13" text-anchor="middle" fill="#2b2118">비트 8 은 위 바이트의 비트 0 이에요</text>
+</svg>

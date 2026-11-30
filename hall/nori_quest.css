@@ -1,0 +1,83 @@
+/* 놀이판 재밋거리(nori_quest.js · nori_hall) — 한지 · 먹 · 황동. 색 토큰은 hall.css · nori.css 것 */
+.nq-chip { display: inline-flex; align-items: center; min-width: 0; padding: 1px 10px; border: 1px solid var(--brass, #b08d4a); border-radius: 3px; font-family: var(--brush, serif); font-size: 15px; letter-spacing: .08em; white-space: nowrap; color: inherit; }
+
+/* 알림: 위쪽에 잠깐. 상자 밖은 눌리는 것을 막지 않음 */
+.nq-toasts { position: fixed; z-index: 60; top: max(8px, env(safe-area-inset-top)); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12px; pointer-events: none; }
+.nq-toast { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 10px; max-width: min(360px, 100%); padding: 8px 14px 8px 8px; border: 2px solid var(--brass, #b08d4a); border-radius: 6px; background: var(--paper, #f4ecd8); color: var(--ink, #2b2118); box-shadow: 0 8px 22px rgba(0,0,0,.4); animation: nq-in .3s ease-out; }
+.nq-toast small { display: block; font-size: 11px; color: var(--ink-soft, #6b5c49); line-height: 1.4; }
+.nq-toast b { display: block; font-size: 15px; line-height: 1.35; word-break: keep-all; }
+.nq-seal { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--seal, #a8322a); border-radius: 4px; color: var(--seal, #a8322a); font: normal 20px/1 var(--brush, serif); transform: rotate(-6deg); }
+@keyframes nq-in { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .nq-toast { animation: none; } }
+
+/* 로비의 칭호 · 오늘의 도전 한 줄 */
+.nq-lobby { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; }
+.nq-today { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; min-width: 0; padding: 6px 12px; border: 1px dashed var(--brass, #b08d4a); border-radius: 6px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 13px; word-break: keep-all; }
+:root[data-theme="dark"] a.nq-today, :root[data-theme="dark"] a.nq-today:visited { color: var(--ink); }
+
+/* ── 기록실 ── */
+.nh-top { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.nh-title { margin: 6px 0 2px; text-align: center; font-family: var(--brush); font-weight: 400; font-size: clamp(34px, 8vw, 46px); letter-spacing: .3em; text-indent: .3em; }
+.nh-lead { margin: 0 0 10px; text-align: center; font-size: 13px; color: var(--ink-soft); word-break: keep-all; }
+.nh-plaque { margin: 0 0 12px; padding: 14px 12px; text-align: center; border-radius: 4px; border: 6px solid var(--mahogany); background: var(--paper); box-shadow: inset 0 0 0 2px var(--brass), var(--shadow); }
+.nh-plaque small { display: block; font-size: 12px; color: var(--ink-soft); }
+.nh-plaque strong { display: block; margin: 2px 0; font-family: var(--brush); font-weight: 400; font-size: 32px; letter-spacing: .14em; }
+.nh-plaque label { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; font-size: 13px; }
+.nh-plaque select, .nh-month select { font: inherit; font-size: 14px; min-height: 40px; max-width: 100%; padding: 4px 8px; border: 1px solid var(--brass); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.nh-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 0 10px; }
+.nh-tabs .nbtn { padding: 8px 2px; }
+.nh-tabs .nbtn[aria-selected="true"] { background: #5a1f14; color: #f1dfb0; font-weight: 700; }
+.nh-book { min-width: 0; margin: 0 0 14px; padding: 14px 12px; border: 2px solid var(--line); border-left: 10px double var(--line); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.nh-book h2 { margin: 0 0 8px; font-family: var(--brush); font-weight: 400; font-size: 22px; letter-spacing: .08em; border-bottom: 1px solid var(--line); }
+.nh-book h2 small { margin-left: 8px; font-family: var(--serif); font-size: 12px; letter-spacing: 0; color: var(--ink-soft); display: inline-block; }
+.nh-book p { margin: 6px 0; word-break: keep-all; overflow-wrap: anywhere; }
+.nh-fine { font-size: 12px; color: var(--ink-soft); }
+
+.nh-dares { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nh-dare { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.nh-dare div { min-width: 0; flex: 1; word-break: keep-all; }
+.nh-dare small { display: block; font-size: 12px; color: var(--ink-soft); }
+.nh-dare .nq-seal { opacity: .18; filter: grayscale(1); }
+.nh-dare.done .nq-seal { opacity: 1; filter: none; }
+
+.nh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.nh-ach { position: relative; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); word-break: keep-all; }
+.nh-ach b { display: block; font-size: 14px; line-height: 1.35; }
+.nh-ach small { display: block; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+.nh-ach:not(.got) { opacity: .62; border-style: dashed; }
+.nh-ach.got { box-shadow: inset 0 0 0 2px var(--brass); }
+.nh-ach .when { color: var(--seal); }
+.nh-group { margin: 12px 0 6px; font-size: 14px; }
+
+.nh-scroll { overflow-x: auto; }
+.nh-book table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--paper); }
+.nh-book th, .nh-book td { padding: 5px 6px; border: 1px solid var(--line); text-align: right; }
+.nh-book th:first-child, .nh-book td:first-child { text-align: left; }
+.nh-book td { white-space: nowrap; }
+.nh-book th { text-align: center; }
+.up { color: var(--win); } .down { color: var(--lose); }
+.nh-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.nh-sum div { min-width: 0; padding: 6px 8px; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.nh-sum small { display: block; font-size: 12px; color: var(--ink-soft); }
+.nh-sum b { font-size: 17px; font-variant-numeric: tabular-nums; word-break: keep-all; }
+
+.nh-month { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; }
+.nh-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.nh-cal span { min-height: 44px; padding: 2px; text-align: center; font-size: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+.nh-cal span.head { min-height: 0; border: 0; background: none; color: var(--ink-soft); }
+.nh-cal span.blank { border: 0; background: none; }
+.nh-cal em { display: block; font-style: normal; font-size: 11px; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.nh-story { padding: 10px; border: 1px solid var(--brass); border-radius: 4px; background: var(--paper); }
+
+.nh-guests { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+@media (max-width: 420px) { .nh-guests { grid-template-columns: minmax(0, 1fr); } }
+.nh-guest { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); word-break: keep-all; }
+.nh-guest header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.nh-guest h3 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 20px; }
+.nh-guest header small { color: var(--ink-soft); font-size: 12px; }
+.nh-guest .rival { margin-left: auto; padding: 0 6px; border: 2px solid var(--seal); border-radius: 3px; color: var(--seal); font-size: 12px; font-weight: 700; transform: rotate(-4deg); }
+.nh-guest p { margin: 5px 0 0; font-size: 13px; line-height: 1.55; }
+.nh-guest q { font-family: var(--brush); font-size: 15px; }
+.nh-guest .record { font-variant-numeric: tabular-nums; font-weight: 700; }
+.nh-guest ol { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.nh-guest li.locked { color: var(--ink-soft); }

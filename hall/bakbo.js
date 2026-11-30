@@ -108,13 +108,17 @@
       return sc[0].r;
     }
 
+    let onBoard = 0; // 판 위 말 수 — 줄었으면 잡는 소리
     function draw(moved, mark) {
+      if (moved && window.Sfx) Sfx.play(pos.size < onBoard ? "piece-capture" : "piece", { delay: .2 });
+      onBoard = pos.size;
       const pieces = [...pos].map(([k, p]) => { const [x, y] = k.split(",").map(Number); return { x, y, t: p.t, side: p.side, sel: k === sel, id: k }; });
       const dots = !sel || done || busy ? [] : J.legal(pos, "cho").filter(([f]) => f.join(",") === sel).map(([f, t]) => ({
         x: t[0], y: t[1], cap: pos.has(t.join(",")), label: `가로 ${t[0] + 1}, 세로 ${10 - t[1]}로 가기`, on: () => play(f, t)
       }));
       const pick = done || busy ? [] : [...pos].filter(([, p]) => p.side === "cho").map(([k]) => ({ id: k, label: "초나라 말 고르기", on: () => { sel = k; draw(); } }));
-      B.draw({ pieces, dots, pick, moved });
+      const ck = moved && ["han", "cho"].find(sd => J.inCheck(pos, sd)), king = ck && [...pos].find(([, p]) => p.t === "K" && p.side === ck);
+      B.draw({ pieces, dots, pick, moved, check: king ? king[0] : null });
       const hl = mark || (hintOn && !done ? hintMove() : null);
       if (hl) { const g = B.svg.querySelector(`.jp[data-id="${hl[0].join(",")}"] polygon:nth-child(2)`); if (g) g.setAttribute("stroke", "#d8a21a"), g.setAttribute("stroke-width", "4"); }
     }

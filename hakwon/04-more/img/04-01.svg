@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" width="340" height="230" role="img" font-family="sans-serif">
+<title>16비트 덧셈</title>
+<rect width="340" height="230" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">1000 + 2000 을 두 칸으로</text>
+<text x="100" y="48" font-size="14" text-anchor="middle" fill="#2b2118" font-weight="bold">위</text>
+<text x="190" y="48" font-size="14" text-anchor="middle" fill="#2b2118" font-weight="bold">아래</text>
+<text x="36" y="80" font-size="15" text-anchor="middle" fill="#2b2118">1000</text>
+<rect x="70" y="58" width="60" height="34" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="160" y="58" width="60" height="34" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="100" y="81" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">$03</text>
+<text x="190" y="81" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">$E8</text>
+<text x="36" y="120" font-size="15" text-anchor="middle" fill="#2b2118">2000</text>
+<rect x="70" y="98" width="60" height="34" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="160" y="98" width="60" height="34" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="100" y="121" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">$07</text>
+<text x="190" y="121" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">$D0</text>
+<text x="36" y="180" font-size="15" text-anchor="middle" fill="#2b2118">3000</text>
+<rect x="70" y="158" width="60" height="34" rx="4" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="160" y="158" width="60" height="34" rx="4" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="100" y="181" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">$0B</text>
+<text x="190" y="181" font-size="17" text-anchor="middle" fill="#2b2118" font-family="monospace">$B8</text>
+<text x="12" y="120" font-size="20" text-anchor="middle" fill="#2b2118">+</text>
+<line x1="24" y1="144" x2="316" y2="144" stroke="#2b2118" stroke-width="2"/>
+<line x1="156" y1="146" x2="134" y2="146" stroke="#a8321f" stroke-width="2.5"/><polygon points="134,146 142.1,149.9 142.1,142.1" fill="#a8321f"/>
+<text x="278" y="80" font-size="13" text-anchor="middle" fill="#2b2118">② 위끼리</text>
+<text x="278" y="120" font-size="13" text-anchor="middle" fill="#2b2118">① 아래 먼저</text>
+<text x="170" y="216" font-size="14" text-anchor="middle" fill="#a8321f">아래에서 넘친 1 (C) 이 위로 가요</text>
+</svg>

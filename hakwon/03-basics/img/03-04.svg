@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 324" width="340" height="324" role="img" font-family="sans-serif">
+<title>색 그림 좌표</title>
+<rect width="340" height="324" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">색 그림 좌표: 가로 40 × 세로 48</text>
+<rect x="70" y="50" width="200" height="240" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="70" y="44" font-size="13" text-anchor="middle" fill="#2b2118">0</text>
+<text x="270" y="44" font-size="13" text-anchor="middle" fill="#2b2118">39</text>
+<line x1="100" y1="40" x2="240" y2="40" stroke="#2b2118" stroke-width="1.5"/><polygon points="240,40 231.9,36.1 231.9,43.9" fill="#2b2118"/>
+<text x="122" y="66" font-size="13" text-anchor="middle" fill="#2b2118">X (가로)</text>
+<text x="56" y="60" font-size="13" text-anchor="middle" fill="#2b2118">0</text>
+<text x="56" y="290" font-size="13" text-anchor="middle" fill="#2b2118">47</text>
+<line x1="46" y1="80" x2="46" y2="266" stroke="#2b2118" stroke-width="1.5"/><polygon points="46,266 49.9,257.9 42.1,257.9" fill="#2b2118"/>
+<text x="24" y="178" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">Y</text>
+<line x1="170" y1="50" x2="170" y2="170" stroke="#8a7c68" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="70" y1="170" x2="170" y2="170" stroke="#8a7c68" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="167" y="167" width="7" height="7" rx="0" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="178" y="190" font-size="14" text-anchor="middle" fill="#2b2118" font-weight="bold">(20, 24)</text>
+<text x="170" y="312" font-size="13" text-anchor="middle" fill="#2b2118">왼쪽 위가 (0, 0), 아래로 갈수록 Y 가 커져요</text>
+</svg>

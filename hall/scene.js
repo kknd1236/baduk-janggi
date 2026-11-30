@@ -152,6 +152,40 @@
     el("ellipse", { cx: 340, cy: 500, rx: 20, ry: 9, fill: "#5a3b22" }, bd);
     el("ellipse", { cx: 660, cy: 500, rx: 20, ry: 9, fill: "#5a3b22" }, bd);
     el("polygon", { class: "hl", points: "352,446 648,446 648,566 352,566" }, bd);
+    // 별채 놀이판(2026-11-29): 오른쪽 마루의 소반 — 화투 몇 장과 엽전, 앞에 작은 팻말
+    const nr = room("nori.html", "소반 위 화투와 엽전 — 별채 놀이판으로 가기");
+    [776, 866].forEach(x => el("rect", { x, y: 500, width: 10, height: 40, fill: "#3e2010" }, nr));
+    el("ellipse", { cx: 826, cy: 496, rx: 74, ry: 22, fill: "#4a2418", stroke: "#2d140a", "stroke-width": 2 }, nr);
+    el("ellipse", { cx: 826, cy: 493, rx: 62, ry: 16, fill: "#56633f" }, nr);
+    [[790, -18], [806, -2], [822, 14]].forEach(([x, r]) => el("rect", { x, y: 480, width: 15, height: 24, rx: 2, fill: "#b3261e", stroke: "#1d1a16", "stroke-width": 1.5, transform: `rotate(${r} ${x + 7} 492)` }, nr));
+    [[852, 492], [864, 498], [856, 503]].forEach(([x, y]) => { el("ellipse", { cx: x, cy: y, rx: 9, ry: 5, fill: "#c9a24a", stroke: "#6e4a24" }, nr); el("rect", { x: x - 2, y: y - 1.5, width: 4, height: 3, fill: "#3e2010" }, nr); });
+    el("rect", { x: 786, y: 524, width: 80, height: 26, rx: 2, fill: "#5a1f14", stroke: "#c9a24a", "stroke-width": 2 }, nr);
+    txt(nr, "놀이판", { x: 826, y: 543, "font-size": 16, fill: "#f3dc9a", "letter-spacing": 3 });
+    hl(nr, 746, 466, 160, 92);
+    // 오목방(2026-11-30): 왼쪽 마루의 작은 오목판과 팻말
+    const om = room("omok.html", "작은 오목판 — 오목방으로 가기");
+    el("polygon", { points: "196,476 318,476 334,522 180,522", fill: "url(#scKaya)", stroke: "#6b4a2b" }, om);
+    el("polygon", { points: "180,522 334,522 334,534 180,534", fill: "#a8773e" }, om);
+    for (let i = 1; i < 6; i++) {
+      el("line", { x1: 196 + i * 20.3, y1: 476, x2: 180 + i * 25.7, y2: 522, stroke: "rgba(59,42,20,.5)" }, om);
+      el("line", { x1: 196 - i * 2.7, y1: 476 + i * 7.7, x2: 318 + i * 2.7, y2: 476 + i * 7.7, stroke: "rgba(59,42,20,.5)" }, om);
+    }
+    [[226, 514], [240, 506], [253, 499], [266, 491], [279, 484]].forEach(([x, y]) => el("ellipse", { cx: x, cy: y, rx: 7.5, ry: 4.2, fill: "#151515" }, om));
+    [[262, 507], [240, 492]].forEach(([x, y]) => el("ellipse", { cx: x, cy: y, rx: 7.5, ry: 4.2, fill: "#f4f1ea", stroke: "#b9b2a4" }, om));
+    el("rect", { x: 222, y: 538, width: 70, height: 26, rx: 2, fill: "#5a1f14", stroke: "#c9a24a", "stroke-width": 2 }, om);
+    txt(om, "오목", { x: 257, y: 557, "font-size": 16, fill: "#f3dc9a", "letter-spacing": 3 });
+    hl(om, 176, 470, 162, 98);
+    // 컴퓨터 학원(2026-11-30, hakwon): 왼쪽 구석 앉은뱅이 상의 작은 브라운관과 디스켓
+    const hk = room("hakwon.html", "작은 컴퓨터 — 컴퓨터 학원으로 가기");
+    [20, 90].forEach(x => el("rect", { x, y: 512, width: 7, height: 30, fill: "#4a3220" }, hk));
+    el("rect", { x: 12, y: 505, width: 92, height: 9, rx: 2, fill: "#a8773e", stroke: "#5d3d20" }, hk);
+    el("rect", { x: 22, y: 448, width: 72, height: 58, rx: 7, fill: "#d8cbae", stroke: "#7d6c4c", "stroke-width": 2 }, hk);
+    el("rect", { x: 28, y: 454, width: 60, height: 44, rx: 5, fill: "#04160b", stroke: "#2b2721", "stroke-width": 2 }, hk);
+    txt(hk, "READY.", { x: 56, y: 472, "font-size": 11, fill: "#5dff8f", "font-family": "Consolas, monospace" });
+    el("rect", { x: 35, y: 480, width: 7, height: 10, fill: "#5dff8f" }, hk);
+    el("rect", { x: 20, y: 524, width: 76, height: 22, rx: 2, fill: "#5a1f14", stroke: "#c9a24a", "stroke-width": 2 }, hk);
+    txt(hk, "컴퓨터", { x: 58, y: 540, "font-size": 14, fill: "#f3dc9a", "letter-spacing": 2 });
+    hl(hk, 10, 442, 96, 110);
     vignette(svg);
     night(svg, lamps, doors);
   }
@@ -207,6 +241,44 @@
     el("rect", { x: 132, y: 514, width: 10, height: 34, fill: "#4a3220" }, ts); el("rect", { x: 248, y: 514, width: 10, height: 34, fill: "#4a3220" }, ts);
     el("polygon", { points: "150,500 238,500 230,478 158,478", fill: "#f2e8d0", stroke: "#8a6a3a" }, ts);
     txt(ts, "死活", { x: 194, y: 495, "font-size": 13, fill: "#2a241c" });
+    hl(ts, 114, 472, 162, 80);
+    lamp(svg, 880, 470, lamps);
+    vignette(svg);
+    night(svg, lamps, doors);
+  }
+
+  // ── 오목방(2026-11-30, omok 세션)
+  function omok(svg) {
+    const lamps = [], doors = [];
+    frame(svg, [30, 300, 674, 944]);
+    door(svg, 60, "대청", "#3e2a1a", "index.html", "대청으로 나가기", doors);
+    const sh = hot(svg, "study", "서가 — 오목 교재(규칙 · 공격 · 방어 · 포석)");
+    el("rect", { x: 338, y: 170, width: 112, height: 216, fill: "#5d412a", stroke: "#3e2a1a", "stroke-width": 3 }, sh);
+    const bookC = ["#2d3f63", "#7a2a24", "#2f6b5a", "#c9a24a", "#3b3630", "#8a6a3a"];
+    [208, 268, 328].forEach((y, r) => {
+      el("rect", { x: 342, y: y + 32, width: 104, height: 5, fill: "#3e2a1a" }, sh);
+      for (let x = 346, k = r + 2; x < 438; k++) { const w = 8 + (k * 3) % 7; el("rect", { x, y: y - 18 + (k % 3) * 4, width: w, height: 50 - (k % 3) * 4, fill: bookC[k % 6] }, sh); x += w + 1; }
+    });
+    hl(sh, 334, 166, 120, 224);
+    scroll(svg, 486, 106, 74, 220, ["五", "目"], 44);
+    // 벽 액자: 다섯 알
+    el("rect", { x: 610, y: 176, width: 210, height: 74, fill: "#3e2a1a" }, svg);
+    el("rect", { x: 616, y: 182, width: 198, height: 62, fill: "#e9dfc6" }, svg);
+    [0, 1, 2, 3, 4].forEach(k => el("circle", { cx: 643 + k * 36, cy: 213, r: 14, fill: k % 2 ? "#f7f4ee" : "#171717", stroke: "#3b3630" }, svg));
+    el("ellipse", { cx: 330, cy: 566, rx: 74, ry: 18, fill: "#7a2a24" }, svg);
+    el("ellipse", { cx: 690, cy: 566, rx: 74, ry: 18, fill: "#2d3f63" }, svg);
+    const bd = hot(svg, "play", "오목판 — 대국실");
+    const at = floorBoard(bd, [[400, 448], [620, 448], [654, 524], [366, 524]], [14, 14], 28);
+    [[5, 9, 1], [6, 8, 1], [7, 7, 1], [8, 6, 1], [9, 5, 1], [6, 7, 2], [7, 6, 2], [8, 7, 2], [5, 6, 2]].forEach(([u, v, c]) => {
+      const [x, y] = at(u / 14, v / 14);
+      el("ellipse", { cx: x, cy: y, rx: 7, ry: 4, fill: c === 1 ? "#151515" : "#f4f1ea", stroke: c === 1 ? "none" : "#b9b2a4" }, bd);
+    });
+    el("polygon", { class: "hl", points: "360,444 660,444 660,570 360,570" }, bd);
+    const ts = hot(svg, "puzzle", "서안 위 문제집 — 묘수풀이");
+    el("rect", { x: 120, y: 500, width: 150, height: 14, fill: "#5d412a" }, ts);
+    el("rect", { x: 132, y: 514, width: 10, height: 34, fill: "#4a3220" }, ts); el("rect", { x: 248, y: 514, width: 10, height: 34, fill: "#4a3220" }, ts);
+    el("polygon", { points: "150,500 238,500 230,478 158,478", fill: "#f2e8d0", stroke: "#8a6a3a" }, ts);
+    txt(ts, "妙手", { x: 194, y: 495, "font-size": 13, fill: "#2a241c" });
     hl(ts, 114, 472, 162, 80);
     lamp(svg, 880, 470, lamps);
     vignette(svg);
@@ -357,8 +429,8 @@
     el("ellipse", { cx: 500, cy: 470, rx: 260, ry: 60, fill: "url(#scGlow)", opacity: .55 }, g);
   }
 
-  const BUILD = { hall, baduk, janggi, outside };
-  const LABEL = { hall: "기원 대청", baduk: "바둑왕 바둑방", janggi: "장기왕 사랑방", outside: "기원 앞마당" };
+  const BUILD = { hall, baduk, janggi, omok, outside };
+  const LABEL = { hall: "기원 대청", baduk: "바둑왕 바둑방", janggi: "장기왕 사랑방", omok: "오목방", outside: "기원 앞마당" };
 
   window.Scene = {
     mount(box, kind, actions) {

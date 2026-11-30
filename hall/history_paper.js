@@ -144,6 +144,9 @@
     return fig;
   }
 
+  // ── 그 밖의 판 그림(카드 · 화투 · 오목판): history_figs.js 를 함께 부른 지면에서만 ──
+  const draw = d => (window.PAPER_FIG && window.PAPER_FIG(d)) || "";
+
   // ── 기사 ──
   function facts(list) { const dl = h("dl", "hs-facts"); list.forEach(([a, b]) => dl.append(h("dt", null, a), h("dd", null, rich(b)))); return dl; }
   function src(list) { const p = h("p", "hs-src", "출처: "); list.forEach(([t, u], i) => { if (i) p.append(" · "); p.append(u ? link(u, t) : t); }); return p; }
@@ -156,7 +159,7 @@
     if (a.deck) head.push(h("p", "hs-deck", a.deck));
     const body = [];
     if (a.facts) body.push(facts(a.facts));
-    (a.body || []).forEach(t => body.push(h("p", null, rich(t))));
+    (a.body || []).forEach(t => body.push(typeof t === "string" ? h("p", null, rich(t)) : draw(t)));
     if (a.board) { const b = goBoard(a.board); if (b) body.push(b); }
     if (a.jboard) body.push(jBoard(a.jboard));
     if (a.link) body.push(link(a.link[0], a.link[1] + " →")), body[body.length - 1].className = "hs-go";
@@ -213,6 +216,7 @@
       }
     }
     if (q.jboard) fig = jBoard(q.jboard);
+    if (q.fig) fig = draw(q.fig);
     if (fig) box.append(fig);
     const ch = h("div", "hs-choices"), why = h("p", "hs-why"); why.hidden = true;
     opts.forEach((o, i) => {
@@ -254,7 +258,7 @@
     const idx = h("nav", "hs-index"); idx.setAttribute("aria-label", "이 호의 기사");
     const all = [is.front, ...is.arts];
     all.forEach(a => { const x = h("a", null, a.short || a.h); x.href = "#" + is.id + "-" + a.id; idx.append(x); });
-    if (is.records) { const x = h("a", null, "기록실"); x.href = "#" + is.id + "-rec"; idx.append(x); }
+    if (is.records) { const x = h("a", null, is.records.short || "기록실"); x.href = "#" + is.id + "-rec"; idx.append(x); }
     if (is.quiz && is.quiz.length) { const x = h("a", null, "그때 그 수"); x.href = "#" + is.id + "-quiz"; idx.append(x); }
     const front = h("section", "hs-front"); front.id = is.front.id;
     front.append(h("p", "hs-vtitle", is.vtitle || is.title), article(is.front, true));

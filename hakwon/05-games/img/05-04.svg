@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 268" width="340" height="268" role="img" font-family="sans-serif">
+<title>공의 속도와 튕기기</title>
+<rect width="340" height="268" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">자리 + 속도 = 다음 자리</text>
+<rect x="40" y="40" width="260" height="170" rx="0" fill="#fffaf0" stroke="#2b2118" stroke-width="3"/>
+<rect x="48" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="73" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="98" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="123" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="148" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="173" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="198" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="223" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="248" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="273" y="54" width="20" height="12" rx="1" fill="#e8742a" stroke="#2b2118" stroke-width="1.5"/>
+<line x1="100" y1="190" x2="160" y2="130" stroke="#8a7c68" stroke-width="1.5"/><polygon points="160,130 151.5,133.0 157.0,138.5" fill="#8a7c68"/>
+<line x1="160" y1="130" x2="220" y2="70" stroke="#8a7c68" stroke-width="1.5"/><polygon points="220,70 211.5,73.0 217.0,78.5" fill="#8a7c68"/>
+<line x1="220" y1="70" x2="260" y2="110" stroke="#8a7c68" stroke-width="1.5"/><polygon points="260,110 257.0,101.5 251.5,107.0" fill="#8a7c68"/>
+<line x1="260" y1="110" x2="298" y2="148" stroke="#8a7c68" stroke-width="1.5"/><polygon points="298,148 295.0,139.5 289.5,145.0" fill="#8a7c68"/>
+<circle cx="100" cy="190" r="6" fill="#2b2118" stroke="#2b2118" stroke-width="1.5"/>
+<rect x="76" y="196" width="64" height="8" rx="4" fill="#7ec8f2" stroke="#2b2118" stroke-width="1.5"/>
+<text x="108" y="158" font-size="13" text-anchor="end" fill="#2b2118">dx=+1</text>
+<text x="108" y="175" font-size="13" text-anchor="end" fill="#2b2118">dy=-1</text>
+<text x="206" y="88" font-size="13" text-anchor="end" fill="#a8321f">튕김: dy=+1</text>
+<text x="170" y="234" font-size="13" text-anchor="middle" fill="#2b2118">옆벽에서는 dx 를, 위아래에서는 dy 를 뒤집어요</text>
+<text x="170" y="254" font-size="14" text-anchor="middle" fill="#a8321f">-1 은 $FF 로 적어요</text>
+</svg>

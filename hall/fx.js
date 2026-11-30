@@ -1,7 +1,12 @@
 /* 연출 — 낙관 찍기 · 방에 걸어 들어오기 · 판 흔들기. 움직임 줄이기 설정이면 조용히.
+   (+ 효과음 모듈 sfx.js 를 불러온다)
    window 에 "bj:stamp" { box, text } 를 보내면 그 칸의 판 위에 붉은 낙관이 쾅 찍힌다. */
 (function () {
   "use strict";
+  // 효과음(sfx.js) — 이 파일을 넣은 쪽은 따로 태그를 달지 않아도 같은 돌 · 말 소리를 쓴다
+  if (!window.Sfx && document.currentScript) {
+    const sc = document.createElement("script"); sc.src = document.currentScript.src.replace(/fx\.js(\?.*)?$/, "sfx.js"); document.head.appendChild(sc);
+  }
   const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   window.addEventListener("bj:stamp", e => {

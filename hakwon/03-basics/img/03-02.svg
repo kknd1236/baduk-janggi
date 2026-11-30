@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 210" width="340" height="210" role="img" font-family="sans-serif">
+<title>되풀이와 X 칸 뒤</title>
+<rect width="340" height="210" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">STA $0400,X : X 칸 뒤에 넣기</text>
+<rect x="16" y="62" width="42" height="38" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="37" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace">*</text>
+<text x="37" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">X=0</text>
+<rect x="60" y="62" width="42" height="38" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="81" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace">*</text>
+<text x="81" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">X=1</text>
+<rect x="104" y="62" width="42" height="38" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="125" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace">*</text>
+<text x="125" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">X=2</text>
+<rect x="148" y="62" width="42" height="38" rx="2" fill="#f6d77a" stroke="#2b2118" stroke-width="1.5"/>
+<text x="169" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace">*</text>
+<text x="169" y="118" font-size="13" text-anchor="middle" fill="#a8321f">X=3</text>
+<rect x="192" y="62" width="42" height="38" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="213" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="213" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">X=4</text>
+<rect x="236" y="62" width="42" height="38" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="257" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="257" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">X=5</text>
+<rect x="280" y="62" width="42" height="38" rx="2" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="301" y="88" font-size="22" text-anchor="middle" fill="#2b2118" font-family="monospace"></text>
+<text x="301" y="118" font-size="13" text-anchor="middle" fill="#8a7c68">X=6</text>
+<text x="37" y="50" font-size="13" text-anchor="middle" fill="#2b2118" font-family="monospace">$0400</text>
+<line x1="169" y1="34" x2="169" y2="58" stroke="#a8321f" stroke-width="2"/><polygon points="169,58 172.9,49.9 165.1,49.9" fill="#a8321f"/>
+<rect x="60" y="136" width="220" height="34" rx="4" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<text x="170" y="158" font-size="14" text-anchor="middle" fill="#2b2118">넣기 → INX → 다 됐나?</text>
+<line x1="60" y1="153" x2="24" y2="153" stroke="#2b2118" stroke-width="1.5"/>
+<line x1="24" y1="153" x2="24" y2="196" stroke="#2b2118" stroke-width="1.5"/>
+<line x1="24" y1="196" x2="170" y2="196" stroke="#2b2118" stroke-width="1.5"/>
+<line x1="170" y1="196" x2="170" y2="172" stroke="#2b2118" stroke-width="1.5"/><polygon points="170,172 166.1,180.1 173.9,180.1" fill="#2b2118"/>
+<text x="250" y="194" font-size="13" text-anchor="middle" fill="#2b2118">아니면 다시</text>
+</svg>

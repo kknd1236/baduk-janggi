@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 278" width="340" height="278" role="img" font-family="sans-serif">
+<title>뱀 꼬리의 둥근 줄</title>
+<rect width="340" height="278" rx="6" fill="#f4ecd8"/>
+<text x="170" y="22" font-size="15" text-anchor="middle" fill="#2b2118" font-weight="bold">XS · YS : 둥근 줄 256칸</text>
+<circle cx="170" cy="66" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="202.14540831866753" cy="72.39411926905191" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="229.39696961967" cy="90.60303038033001" r="14" fill="#9bd04a" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="247.6058807309481" cy="117.85459168133247" r="14" fill="#9bd04a" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="254" cy="150" r="14" fill="#9bd04a" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="247.6058807309481" cy="182.14540831866753" r="14" fill="#9bd04a" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="229.39696961967" cy="209.39696961967" r="14" fill="#9bd04a" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="202.14540831866753" cy="227.6058807309481" r="14" fill="#9bd04a" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="170" cy="234" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="137.85459168133247" cy="227.6058807309481" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="110.60303038033001" cy="209.39696961967" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="92.39411926905193" cy="182.1454083186676" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="86" cy="150" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="92.39411926905193" cy="117.85459168133244" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="110.60303038033" cy="90.60303038033001" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<circle cx="137.8545916813324" cy="72.39411926905193" r="14" fill="#fffaf0" stroke="#2b2118" stroke-width="1.5"/>
+<line x1="186.83807102406396" y1="190.65069943049662" x2="196.0224734008261" y2="212.82380821076748" stroke="#a8321f" stroke-width="2"/><polygon points="196.0224734008261,212.82380821076748 196.5,203.8 189.3,206.8" fill="#a8321f"/>
+<text x="183.01123670041306" y="183.7163859753386" font-size="13" text-anchor="middle" fill="#a8321f" font-weight="bold">HEAD 머리</text>
+<line x1="201.1126983722081" y1="118.88730162779191" x2="218.08326112068522" y2="101.91673887931478" stroke="#245a8d" stroke-width="2"/><polygon points="218.08326112068522,101.91673887931478 209.6,104.9 215.1,110.4" fill="#245a8d"/>
+<text x="194.0416305603426" y="124.78679656440357" font-size="13" text-anchor="middle" fill="#245a8d" font-weight="bold">TAIL 꼬리</text>
+<text x="170" y="46" font-size="13" text-anchor="middle" fill="#2b2118">0</text>
+<text x="138" y="50" font-size="13" text-anchor="middle" fill="#2b2118">255</text>
+<text x="170" y="266" font-size="13" text-anchor="middle" fill="#2b2118">둘 다 시계 방향으로 쫓아가요</text>
+</svg>
