@@ -327,3 +327,85 @@ html[data-nori-view="25d"] .nt-stack .nt-coin + .nt-coin { margin-bottom: -19px;
 /* 미리 받기: 처음 엽전을 놓을 때 비어 보이지 않게 */
 .nori-wrap::after { content: ""; position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none;
   background: url(real/coin-100.webp), url(real/coin-500.webp), url(real/coin-1000.webp), url(real/coin-5000.webp), url(real/grain.webp); background-size: 1px 1px; }
+
+/* ══ 놀이판 한 화면 고정 (2026-12-02, 사용자 요청: 태블릿에서 페이지가 위아래로 들썩이며 놀게 됨) ══
+   블랙잭 · 바카라 · 포커 · 고스톱 · 맞고 · 섯다 — 판이 있는 쪽은 페이지가 스크롤되지 않는다(100dvh).
+   판(.nori-stage)이 남은 높이를 채우고, 걸기 · 단추 칸(옆 칸)만 그 안에서 스크롤. 규칙 · 안내(details)는 열면 위에 뜨는 칸.
+   세로: 판 위 · 옆 칸 아래. 가로(태블릿 · PC · 가로 휴대폰): 판 | 옆 칸. */
+html:has(main.nori-wrap .nori-stage), html:has(main.nori-wrap .nori-stage) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html:has(main.nori-wrap .nori-stage) body { padding-bottom: 0; min-height: 0; }
+main.nori-wrap:has(.nori-stage) { box-sizing: border-box; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; gap: 6px;
+  padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+main.nori-wrap:has(.nori-stage) > * { flex: none; margin-top: 0; margin-bottom: 0; }
+main.nori-wrap:has(.nori-stage) > :is(.bj-title, .sd-title) { display: none; }
+/* 판을 품은 칸이 남은 높이를 다 갖는다 */
+main.nori-wrap:has(.nori-stage) > :is(.bj-layout, .bc-main, .pk-main, .sd-layout, .nori-stage) { flex: 1 1 auto; min-height: 0; }
+main.nori-wrap:has(.nori-stage) :is(.bj-layout, .bc-main, .pk-main, .sd-layout) { display: flex; flex-direction: column; gap: 8px; }
+main.nori-wrap:has(.nori-stage) :is(.bj-layout, .bc-main, .pk-main, .sd-layout) > * { flex: none; margin-top: 0; margin-bottom: 0; }
+main.nori-wrap:has(.nori-stage) .nori-stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+main.nori-wrap:has(.nori-stage) .nori-stage > :is(.nori-felt, .nori-blanket) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* 옆 칸(걸기 · 단추): 안에서만 스크롤 */
+main.nori-wrap:has(.nori-stage) :is(.bj-side, .bc-side, .pk-panel, .sd-side) { min-height: 0; max-height: 40%; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: none; margin: 0; }
+/* 규칙 · 안내 펼침: 판을 밀지 않고 아래에서 뜨는 칸 */
+main.nori-wrap:has(.nori-stage) details[open]:is(.bj-rules, .bc-rules, .pk-ranks, .gs-rules, .sd-guide) {
+  position: fixed; z-index: 60; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
+  max-width: 720px; margin: 0 auto; max-height: min(72dvh, 640px); overflow: auto; overscroll-behavior: contain;
+  padding: 12px 16px 16px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line-soft, rgba(0,0,0,.08)), 0 20px 50px rgba(0, 0, 0, .35); }
+main.nori-wrap:has(.nori-stage) details[open]:is(.bj-rules, .bc-rules, .pk-ranks, .gs-rules, .sd-guide) > summary { position: sticky; top: -12px; background: var(--card); padding: 6px 0; z-index: 1; font-weight: 700; }
+/* 바카라 그림 기록(구슬판): 제목 줄을 접어 높이 아끼기 */
+main.nori-wrap:has(.nori-stage) > .bc-road { display: flex; flex-direction: column; gap: 2px; }
+main.nori-wrap:has(.nori-stage) > .bc-road > h2 { font-size: 15px; margin: 0; }
+main.nori-wrap:has(.nori-stage) .bc-legend { margin: 0; }
+main.nori-wrap:has(.nori-stage) :is(.bj-fine, .pk-fine) { margin: 0; font-size: 11px; }
+/* 가로 화면: 판 | 옆 칸 */
+@media (orientation: landscape) {
+  main.nori-wrap:has(.nori-stage) { max-width: 1280px; }
+  main.nori-wrap:has(.nori-stage) :is(.bj-layout, .bc-main, .pk-main, .sd-layout) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 33%); grid-template-rows: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  main.nori-wrap:has(.nori-stage) :is(.bj-layout, .bc-main, .pk-main, .sd-layout) > .nori-stage { grid-column: 1; grid-row: 1; height: 100%; }
+  main.nori-wrap:has(.nori-stage) :is(.bj-side, .bc-side, .pk-panel, .sd-side) { grid-column: 2; grid-row: 1; max-height: none; align-self: stretch; }
+  /* 바카라 구슬판은 가로 화면에서 아래 한 줄로 낮게 */
+  main.nori-wrap:has(.nori-stage) > .bc-road { max-height: 26dvh; overflow: auto; }
+}
+/* 세로 화면: 바카라 구슬판은 낮게(그 칸 안에서 스크롤) — 판이 우선 */
+@media (orientation: portrait) and (max-height: 900px) {
+  main.nori-wrap:has(.nori-stage) > .bc-road { max-height: 22dvh; overflow: auto; }
+}
+/* 바카라: 판 안 제목은 위 띠에 이미 있어 감추고, 구슬판 칸을 18px 로 낮춤(그 칸 안에서 옆으로 스크롤) */
+main.nori-wrap:has(.nori-stage) .bc-title { display: none; }
+main.nori-wrap:has(.nori-stage) .bc-road .bc-bead { grid-template-rows: repeat(6, 18px); grid-auto-columns: 18px; }
+main.nori-wrap:has(.nori-stage) .bc-road .bc-bead li { font-size: 10px; }
+main.nori-wrap:has(.nori-stage) .bc-road h2 small { font-size: 11px; }
+@media (max-height: 1100px) {
+  main.nori-wrap:has(.nori-stage) .bc-spot { min-height: 68px; }
+  main.nori-wrap:has(.nori-stage) :is(.bc-player, .bc-banker) { min-height: 78px; }
+  main.nori-wrap:has(.nori-stage) .bc-why { margin: 2px 0 4px; }
+}
+/* 판 바닥 테두리 · 바깥 여백을 조금 줄여 판 안 자리를 넓힘(입체 보기의 아래 여백은 남김) */
+main.nori-wrap:has(.nori-stage) .nori-stage > :is(.nori-felt, .nori-blanket) { margin-top: 0; margin-bottom: 0; }
+html[data-nori-view="25d"] main.nori-wrap:has(.nori-stage) .nori-stage > :is(.nori-felt, .nori-blanket) { margin-bottom: 22px; }
+main.nori-wrap:has(.nori-stage) .nori-stage > .nori-felt { border-width: 10px; padding-top: 10px; padding-bottom: 10px; }
+main.nori-wrap:has(.nori-stage) > details:not([open]):is(.bc-rules, .pk-ranks, .gs-rules, .sd-guide) { padding-top: 4px; padding-bottom: 4px; }
+main.nori-wrap:has(.nori-stage) > details:not([open]) > summary { min-height: 0; }
+@media (max-height: 1100px) { main.nori-wrap:has(.nori-stage) .bc-legend { display: none; } }
+/* 세로 휴대폰: 잔액 띠를 한 줄로(바로가기 단추는 띠 안에서 옆으로 밀기), 판 테두리 · 안쪽 여백을 얇게 */
+@media (max-width: 520px) {
+  main.nori-wrap:has(.nori-stage) { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); gap: 5px; }
+  main.nori-wrap:has(.nori-stage) .nt-strip { flex-wrap: nowrap; gap: 8px; padding: 4px 6px 4px 10px; }
+  main.nori-wrap:has(.nori-stage) .nt-num { flex: none; gap: 4px; }
+  main.nori-wrap:has(.nori-stage) .nt-num small { font-size: 10px; }
+  main.nori-wrap:has(.nori-stage) .nt-num b { font-size: 15px; }
+  main.nori-wrap:has(.nori-stage) .nt-num.stake b { font-size: 13px; }
+  main.nori-wrap:has(.nori-stage) .nt-links { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+  main.nori-wrap:has(.nori-stage) .nt-links::-webkit-scrollbar { display: none; }
+  main.nori-wrap:has(.nori-stage) .nt-links > * { flex: none; }
+  main.nori-wrap:has(.nori-stage) .nt-strip .nbtn { min-height: 30px; padding: 2px 8px; font-size: 12px; }
+  main.nori-wrap:has(.nori-stage) .nori-stage > :is(.nori-felt, .nori-blanket) { border-width: 6px; padding: 6px; }
+  main.nori-wrap:has(.nori-stage) :is(.bj-fine, .pk-fine) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  main.nori-wrap:has(.nori-stage) :is(.pk-ask, .nt-note, .bc-offer) { padding: 6px 8px; font-size: 13px; }
+  main.nori-wrap:has(.nori-stage) :is(.pk-ask, .bc-offer) p { margin-bottom: 4px; }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  main.nori-wrap:has(.nori-stage) > .bc-road { max-height: 92px; }
+  main.nori-wrap:has(.nori-stage) > .bc-road > h2 { font-size: 13px; }
+}
+@media (max-width: 520px) { main.nori-wrap:has(.nori-stage) .nt-strip > :not(.nt-links) { flex: none; white-space: nowrap; } }
