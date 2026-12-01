@@ -35,3 +35,12 @@
 .jp-eng summary { cursor: pointer; }
 .jp-eng p { margin: 6px 0; line-height: 1.6; }
 .jp-eng code { font-size: 12px; overflow-wrap: anywhere; }
+
+/* 화면 현대화(2026-12-02) — 고딕 제목 · 둥근 기보 칸. 말 표시(초 · 한 글자)는 붓글씨 그대로 */
+.jp-h, .jp-h small { font-family: var(--sans); }
+.jp-h { font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+.jp-rec { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--fill); padding: 8px 10px; }
+.jp-mv { border-radius: 6px; padding: 0 4px; }
+.jp-mark { border-radius: 7px; }
+.jp-board svg { max-height: calc(100dvh - 150px); width: auto; max-width: min(100%, 560px); margin: 0 auto; }
+@media (max-width: 860px) { .jp-board svg { max-height: none; width: 100%; } }

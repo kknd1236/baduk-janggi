@@ -219,3 +219,91 @@ html.vd-room body { padding: 0; }
   .win .tv-list { max-height: calc(100dvh - 660px); min-height: 140px; }   /* 강의 편성 줄이 생긴 뒤(11-28) 영상 선반 창이 넘치지 않게 */
   .win #bakbo .jboard { max-width: min(100%, calc((100dvh - 530px) * .9)); }   /* 박보 급 줄이 생긴 뒤 */
 }
+
+/* ══ 화면 현대화 (2026-12-02) — 아래 메뉴 · 창 · 단추 막대 · 곡 목록 · 텔레비전 편성 ══
+   금테 · 갈색 막대 대신 반투명 유리(뒤 장면이 비침) · 둥근 시트 · 고딕. 장면 그림은 그대로. */
+.stage-menu {
+  gap: 6px; padding: 0 12px env(safe-area-inset-bottom);
+  background: rgba(20, 16, 12, .72); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  border-top: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 -8px 24px rgba(0, 0, 0, .18);
+}
+.stage-title { color: #e9cf8a; font-size: 17px; margin-right: 6px; }
+.stage-menu .mi {
+  font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: #f1e7d3; letter-spacing: -.005em;
+  background: rgba(255, 255, 255, .08); border: 1px solid transparent; border-radius: 999px; padding: 8px 14px;
+  transition: background .15s, color .15s, transform .1s;
+}
+.stage-menu .mi:hover, .stage-menu .mi:focus-visible { background: rgba(255, 255, 255, .16); }
+.stage-menu .mi:active { transform: scale(.96); }
+.stage-menu .mi.on { background: #f3ead8; color: #1e1b17; font-weight: 600; }
+.stage-menu .mi.go { border: 1px solid rgba(255, 255, 255, .16); background: transparent; }
+.stage-menu .mi.go::after { content: " ↗"; opacity: .6; font-size: .9em; }
+.stage-hint { font-family: var(--sans); color: #f5ecda; background: rgba(22, 18, 13, .7); border: 1px solid rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 5px 14px; border-radius: 999px; }
+@media (max-width: 640px) { .stage-menu .mi { font-size: 13px; padding: 8px 11px; } }
+
+/* 창: 둥근 카드 · 흐린 뒤판 · 부드럽게 떠오름 */
+.win-back { background: rgba(12, 9, 6, .42); -webkit-backdrop-filter: blur(6px) saturate(120%); backdrop-filter: blur(6px) saturate(120%); opacity: 0; transition: opacity .22s; }
+.win.show .win-back { opacity: 1; }
+.win-box {
+  background: var(--card); background-image: none; border: 0; border-radius: 22px;
+  box-shadow: 0 0 0 1px var(--line-soft), 0 24px 64px rgba(0, 0, 0, .32);
+  transform: translateY(12px) scale(.985); transition: transform .26s var(--ease), opacity .2s;
+}
+.win-head { padding: 12px 12px 10px 20px; border-bottom: 1px solid var(--line-soft); }
+.win-head b { font-family: var(--sans); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+.win-x { width: 36px; height: 36px; font-size: 15px; color: var(--ink-soft); background: var(--fill); border: 0; transition: background .15s, color .15s; }
+.win-x:hover, .win-x:focus-visible { background: var(--fill-2); color: var(--ink); border-color: transparent; }
+.win-body { padding: 16px 20px 20px; gap: 16px; }
+.win-body > .panel + .panel { border-top: 1px solid var(--line-soft); padding-top: 16px; }
+.win.two .win-body > .panel + .panel { border-left: 1px solid var(--line-soft); }
+@media (max-width: 640px) {
+  .win-box { border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .3); transform: translateY(40px); }
+  .win-box::before { content: ""; flex: none; width: 38px; height: 4px; border-radius: 2px; background: var(--fill-2); margin: 8px auto -2px; }
+  .win-head { padding: 6px 10px 8px 16px; }
+  .win-body { padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); }
+  .win.two .win-body > .panel + .panel { border-left: 0; border-top: 1px solid var(--line-soft); }
+  .win-tabs { padding: 3px; gap: 2px; border-radius: 12px; background: var(--fill); }
+  .win-tabs button { font-family: var(--sans); font-weight: 500; border: 0; border-radius: 9px; padding: 5px 10px; background: transparent; }
+  .win-tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 15, 8, .16); }
+  :root[data-theme="dark"] .win-tabs button.on { background: #3a342b; }
+}
+
+/* 단추 막대(낮밤 · 빗소리 · 음악): 유리 알약 */
+.ambient-bar button, .amb-music {
+  font-family: var(--sans); font-weight: 500; color: #f5ecda; background: rgba(22, 18, 13, .62);
+  border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
+  border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.ambient-bar button { padding: 6px 12px; transition: background .15s; }
+.ambient-bar button:hover { background: rgba(22, 18, 13, .8); }
+.ambient-bar button[aria-pressed="true"] { background: #f3ead8; color: #1e1b17; }
+.ambient-bar .amb-music button { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 999px; }
+.ambient-bar .amb-music button:hover { background: rgba(255, 255, 255, .12); }
+.amb-music.on { border-color: rgba(242, 193, 78, .7); box-shadow: 0 0 0 1px rgba(242, 193, 78, .25), 0 4px 14px rgba(0, 0, 0, .18); }
+.amb-toast { font-family: var(--sans); border-radius: 12px; padding: 8px 14px; background: rgba(22, 18, 13, .86); border: 1px solid rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* 곡 목록 */
+.bgm-list { font-family: var(--sans); border-radius: 20px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(24, 19, 14, .94);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); padding: 16px 16px 14px; }
+.bgm-list h3 { font-family: var(--sans); font-weight: 700; font-size: 18px; letter-spacing: -.01em; color: #f6e2ad; }
+.bgm-list h3 small { font-family: var(--sans); }
+.bgm-list button { font-family: var(--sans); background: rgba(255, 255, 255, .08); border: 1px solid transparent; border-radius: 999px; padding: 5px 12px; }
+.bgm-list button:hover { background: rgba(255, 255, 255, .14); }
+.bgm-list button.cur { background: #f2c14e; color: #1e1b17; font-weight: 600; }
+.bgm-mix { border-radius: 14px; background: rgba(255, 255, 255, .05); }
+.bgm-list li { border-radius: 12px; }
+/* 텔레비전 편성 단추 · 목록 */
+.tv-tab { font-family: var(--sans); font-weight: 500; background: var(--fill); border: 1px solid transparent; border-radius: 999px; padding: 5px 12px; }
+.tv-tab:hover { background: var(--fill-2); }
+.tv-tab.on { background: var(--ink); color: var(--paper); border-color: transparent; }
+.tv-side { font-family: var(--sans); font-weight: 600; letter-spacing: .02em; }
+.tv-list li { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--fill); transition: background .15s; }
+.tv-list li:hover, .tv-list li:focus-visible { background: var(--fill-2); }
+.tv-list li.cur { border-color: transparent; box-shadow: 0 0 0 2px var(--seal); background: var(--card); }
+.tv-play { font-family: var(--sans); font-weight: 600; border: 0; border-radius: 999px; background: rgba(20, 16, 12, .8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding: 10px 20px; }
+.vd-top h1 { font-family: var(--sans); font-weight: 800; letter-spacing: -.01em; }
+@media (prefers-reduced-motion: reduce) { .win-back, .stage-menu .mi { transition: none; } }
+/* 숨은(opacity 0) 알림 · 말풍선에도 유리 흐림이 비쳐 회색 알약이 남던 것 — 보일 때만 흐림 */
+.amb-toast:not(.show), .scene .tip:not(.show), .scene .toast:not(.show) { -webkit-backdrop-filter: none; backdrop-filter: none; visibility: hidden; }
+@media (max-width: 640px) { .stage-menu .mi.go::after { content: none; } }
