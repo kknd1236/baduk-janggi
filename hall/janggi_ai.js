@@ -206,10 +206,11 @@
 
   /* 세기(초보가 배울 수 있게 네 단계). noise: 수마다 더하는 흔들림(100 = 졸 반 개 값), qs: 잡고 잡히기 끝까지 보기 */
   const LEVELS = {
-    1: { name: "새싹", depth: 1, qs: false, noise: 420, ms: 0, say: "눈앞의 말만 봐요. 한 수 앞도 잘 놓쳐요." },
-    2: { name: "동네 꼬마", depth: 2, qs: true, noise: 160, ms: 0, say: "공짜 말은 잘 잡지만 함정에 잘 빠져요." },
-    3: { name: "동네 형", depth: 3, qs: true, noise: 45, ms: 0, say: "세 수 앞을 봐요. 실수가 드물어요." },
-    4: { name: "할아버지(진심)", depth: 9, qs: true, noise: 0, ms: 2000, say: "2초 동안 깊이 읽어요." }
+    // rank = 추정 급수(사람과 두어 잰 값이 아님) — 단계끼리 · Fairy-Stockfish 와 8판씩 둔 사다리(작업내역 12-02 「장기 세기 사다리」)에서 미루어 정함
+    1: { name: "새싹", rank: "18급", depth: 1, qs: false, noise: 420, ms: 0, say: "눈앞의 말만 봐요. 한 수 앞도 잘 놓쳐요." },
+    2: { name: "동네 꼬마", rank: "12급", depth: 2, qs: true, noise: 160, ms: 0, say: "공짜 말은 잘 잡지만 함정에 잘 빠져요." },
+    3: { name: "동네 형", rank: "9급", depth: 3, qs: true, noise: 45, ms: 0, say: "세 수 앞을 봐요. 실수가 드물어요." },
+    4: { name: "할아버지(진심)", rank: "4급", depth: 9, qs: true, noise: 0, ms: 2000, say: "2초 동안 깊이 읽어요." }
   };
   const key = st => st.side + st.B.map(p => (p ? (p.side === "cho" ? p.t : p.t.toLowerCase()) : ".")).join("");
 

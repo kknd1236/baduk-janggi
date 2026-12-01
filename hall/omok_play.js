@@ -54,6 +54,7 @@
   }
   function clack() { if (!S.sound) return; if (window.Sfx && Sfx.play("stone")) return; tone(1500, .3, .09, "triangle"); }
   function sfx(name) { if (S.sound && window.Sfx) Sfx.play(name); }
+  const vbyo = (...a) => !S.sound || !!(window.Voice && Voice.byo(...a)); // 녹음 목소리(voice.js)가 맡으면 true
   function beep(hi) { if (!S.sound) return; if (window.Sfx && Sfx.play(hi ? "tick-last" : "tick")) return; tone(hi ? 1320 : 880, .25, .15); }
   const getVoice = () => Object.assign({ name: "", rate: 1, pitch: 1, count: true }, store.get("bj.voice", {}) || {});
   function speak(text, queue) {
@@ -107,14 +108,15 @@
     const side = g.toPlay;
     if (ava() || (vsAI() && side !== me)) return;
     clk.side = side; clk.left = b.sec;
-    if (!clk.said[side]) { clk.said[side] = true; if (getVoice().count !== false) speak("삼십 초", true); }
+    if (!clk.said[side]) { clk.said[side] = true; if (getVoice().count !== false && !vbyo("enter", b.sec)) speak("삼십 초", true); }
     clk.timer = setInterval(() => {
       clk.left--;
-      if (clk.left >= 1 && clk.left <= 9) { if (getVoice().count === false) beep(clk.left <= 3); else speak(NUM_KO[10 - clk.left]); }
+      if (clk.left >= 1 && clk.left <= 9) { if (getVoice().count === false) beep(clk.left <= 3); else if (!vbyo("count", 10 - clk.left)) speak(NUM_KO[10 - clk.left]); }
+      else if (clk.left >= 10 && (b.sec - clk.left) % 10 === 0 && getVoice().count !== false && S.sound && window.Voice && Voice.on()) Voice.byo("elapsed", b.sec - clk.left);
       if (clk.left <= 0) {
         clk.per[side]--;
-        if (clk.per[side] <= 0) { speak("열. 시간패입니다"); g.timeLoss(side); endGame(); return; }
-        speak(clk.per[side] === 1 ? "열. 마지막 초읽기, 삼십 초" : "열. 초읽기 " + NUM_KO[clk.per[side]] + " 번 남았습니다");
+        if (clk.per[side] <= 0) { if (!vbyo("loss")) speak("열. 시간패입니다"); g.timeLoss(side); endGame(); return; }
+        if (!vbyo("period", clk.per[side], b.sec)) speak(clk.per[side] === 1 ? "열. 마지막 초읽기, 삼십 초" : "열. 초읽기 " + NUM_KO[clk.per[side]] + " 번 남았습니다");
         clk.left = b.sec;
       }
       renderPlayers();
@@ -287,7 +289,8 @@
     stopClock(); busy = false; ghost = -1; hint = null;
     const o = g.over;
     sfx("game-end");
-    speak("대국을 종료합니다. " + (o.winner ? CNAME(o.winner) + " 승. " : "비겼습니다. ") + (vsAI() ? (o.winner === me ? "잘 두셨습니다." : "수고하셨습니다.") : "두 분 수고하셨습니다."), true);
+    const endTalk = () => speak("대국을 종료합니다. " + (o.winner ? CNAME(o.winner) + " 승. " : "비겼습니다. ") + (vsAI() ? (o.winner === me ? "잘 두셨습니다." : "수고하셨습니다.") : "두 분 수고하셨습니다."), true);
+    if (window.Voice) Voice.after(endTalk); else endTalk();
     say(o.text + (o.how === "five" ? " · ◀ ▶ 로 복기해 보세요." : ""), "ok");
     if (vsAI()) {
       const won = o.winner === me;
@@ -331,7 +334,7 @@
     tab = "play"; showSetup(false); persist(); renderAll();
     window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "omok" } }));
     sfx("baduk-start");
-    speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` : "흑이 먼저 둡니다. ") + "잘 부탁드립니다.");
+    if (!(S.sound && window.Voice && Voice.on() && Voice.start())) speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` : "흑이 먼저 둡니다. ") + "잘 부탁드립니다.");
     if (isAiTurn()) aiMove(); else startClock();
   }
 
@@ -455,6 +458,8 @@
     if (window.BJMotion) box.appendChild(plainChips("착점 움직임", [[true, "켜기"], [false, "끄기"]].map(([v, t]) => [BJMotion.on() === v, t, () => { BJMotion.set(v); renderSettings(); }])));
     const V = getVoice();
     box.appendChild(plainChips("초읽기 소리", [[true, "목소리"], [false, "삑 소리"]].map(([v, t]) => [(V.count !== false) === v, t, () => { store.set("bj.voice", Object.assign(getVoice(), { count: v })); renderSettings(); }])));
+    if (window.Voice) box.appendChild(plainChips("목소리", Voice.packs.map(o => [Voice.pack() === o.id, o.t.replace("녹음 목소리", "🎙 녹음"), () => { Voice.setPack(o.id); if (S.sound) Voice.preview(); renderSettings(); }])
+      .concat([[!Voice.on(), "기기 목소리", () => { Voice.setPack(""); renderSettings(); }]])));
     box.appendChild(h("p", "sub", "초읽기 목소리 고르기는 바둑 대국실 설정과 함께 씁니다."));
   }
   const RULE_NOTE = {

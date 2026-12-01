@@ -40,7 +40,9 @@
     try { fsf = await getJSON(BRIDGE + "/status", {}, 1200); } catch (e) { fsf = { state: "off", message: "" }; }
     renderEngine();
   }
-  const FSF_LEVELS = { 11: { name: "Fairy-Stockfish 약하게", skill: 0, ms: 300 }, 12: { name: "Fairy-Stockfish 보통", skill: 8, ms: 600 }, 13: { name: "Fairy-Stockfish 최강", skill: 20, ms: 1500 } };
+  // 세기(12-02 사다리, 8판씩): 약하게(skill 4) 는 3단계에 6-2 · 4단계와 엇비슷 — 옛 skill 0 은 2단계와 4-4 라 올림. 보통은 4단계에 8-0, 최강은 보통에 이김. rank = 추정 급수
+  const FSF_LEVELS = { 11: { name: "Fairy-Stockfish 약하게", rank: "6급", skill: 4, ms: 300 }, 12: { name: "Fairy-Stockfish 보통", rank: "아마 초단", skill: 8, ms: 600 }, 13: { name: "Fairy-Stockfish 최강", rank: "프로 이상", skill: 20, ms: 1500 } };
+  const levelRank = l => (AI.LEVELS[l] || FSF_LEVELS[l] || {}).rank || "";
   const levelName = l => (AI.LEVELS[l] || FSF_LEVELS[l] || {}).name || "";
 
   // ── AI 일꾼(웹 워커). 안 되면 화면 안에서 바로 계산
@@ -93,6 +95,7 @@
       src.connect(bp).connect(g1).connect(audio.destination); src.start(t);
     } catch (e) { /* 소리 없음 */ }
   }
+  const vbyo = (...a) => !S.sound || !!(window.Voice && Voice.byo(...a)); // 녹음 목소리(voice.js)가 맡으면 true
   function speak(text) {
     if (!S.sound || !window.speechSynthesis) return;
     try {
@@ -125,7 +128,7 @@
     start({ sets, opp: S.opp, me, level: S.level, levels: ava ? { cho: eff(S.choLv), han: eff(S.hanLv) } : null, speed: S.speed, bik: S.bik, byo: ava ? 0 : S.byo, moves: [] });
     say(`${SIDE.cho} ${sets.cho} · ${SIDE.han} ${sets.han}. 초가 먼저 둡니다.` + (G.opp === "ai" ? ` 상대: ${levelName(G.level)}.` : ava ? ` ${sideName("cho")} 대 ${sideName("han")} — 지켜보세요.` : ""));
     sfx("janggi-start");
-    speak(G.opp === "ai" ? `대국을 시작합니다. ${G.me === "cho" ? "초를 잡으셨으니 먼저 두세요" : "한을 잡으셨어요. 할아버지가 먼저 둡니다"}. 잘 부탁합니다.`
+    if (!(S.sound && window.Voice && Voice.on() && Voice.start())) speak(G.opp === "ai" ? `대국을 시작합니다. ${G.me === "cho" ? "초를 잡으셨으니 먼저 두세요" : "한을 잡으셨어요. 할아버지가 먼저 둡니다"}. 잘 부탁합니다.`
       : ava ? `대국을 시작합니다. 초 ${levelName(G.levels.cho)}, 한 ${levelName(G.levels.han)}. 초가 먼저 둡니다.` : "대국을 시작합니다. 초가 먼저 둡니다.");
   }
   function start(o) {
@@ -187,7 +190,8 @@
     const p = AI.points(cur().st.B);
     say(`<b>${res}</b>.${extra} 점수 초 ${p.cho} · 한 ${p.han}`, w && G.opp === "ai" && w !== G.me ? "no" : "ok");
     const why = e.why.replace(/\s*—\s*/g, ", ");
-    speak((w ? `${SIDE[w]} 승. ${why}입니다.` : `비겼습니다. ${why}.`) + (AVA() ? (w ? ` ${levelName(G.levels[w])} 승리입니다.` : "") : G.opp === "ai" ? (w === G.me ? " 잘 두셨습니다." : w ? " 수고하셨습니다. 복기해 볼까요?" : " 수고하셨습니다.") : " 수고하셨습니다."));
+    const endTalk = () => speak((w ? `${SIDE[w]} 승. ${why}입니다.` : `비겼습니다. ${why}.`) + (AVA() ? (w ? ` ${levelName(G.levels[w])} 승리입니다.` : "") : G.opp === "ai" ? (w === G.me ? " 잘 두셨습니다." : w ? " 수고하셨습니다. 복기해 볼까요?" : " 수고하셨습니다.") : " 수고하셨습니다."));
+    if (window.Voice) Voice.after(endTalk); else endTalk();
     saveMine();
     // 수련장 · AI 사범(sabeom.js)에게: 판이 끝났음 — 「오늘 배울 것」을 고른다
     window.dispatchEvent(new CustomEvent("bj:gameover", { detail: { game: "janggi", vsAI: G.opp === "ai", level: G.level, me: G.me, end: e, hist: G.hist.map(x => ({ cap: x.cap, check: x.check, side: x.side })) } }));
@@ -452,15 +456,15 @@
       if (rest <= 0) {
         if (c.left[side] > 0) {
           c.left[side]--; c.t0 = Date.now(); rest = G.byo; c.beeped = -1; save();
-          speak("초읽기"); say(`<b>${j(SIDE[side], "이", "가")} 시간을 넘겼어요.</b> 초읽기 기회 하나를 썼어요(남은 기회 ${c.left[side]}번).`, "no");
+          if (!vbyo("period", c.left[side] + 1, G.byo)) speak("초읽기"); say(`<b>${j(SIDE[side], "이", "가")} 시간을 넘겼어요.</b> 초읽기 기회 하나를 썼어요(남은 기회 ${c.left[side]}번).`, "no");
         } else {
-          G.gameId = ++gameSeq; busy = false;
+          G.gameId = ++gameSeq; busy = false; vbyo("loss");
           G.end = { winner: AI.other(side), why: SIDE[side] + " 시간 초과" }; finish(); save(); render(); return;
         }
       }
       const r = Math.ceil(rest);
-      if (r <= 5 && c.beeped !== r) { c.beeped = r; if (getVoice().count === false) beep(r <= 3); else speak(["", "하나", "둘", "셋", "넷", "다섯"][r]); }
-      else if ((r === 10 || r === 20 || r === 30) && r < G.byo && c.beeped !== r) { c.beeped = r; speak(r + "초"); }
+      if (r <= 5 && c.beeped !== r) { c.beeped = r; if (getVoice().count === false) beep(r <= 3); else if (!vbyo("count", r)) speak(["", "하나", "둘", "셋", "넷", "다섯"][r]); }
+      else if ((r === 10 || r === 20 || r === 30) && r < G.byo && c.beeped !== r) { c.beeped = r; if (getVoice().count !== false && !vbyo("left", r)) speak(r + "초"); }
     }
     root.querySelectorAll(".jp-clock").forEach(el => {
       const s = el.dataset.s, run = clockRunning() && s === side;
@@ -518,8 +522,9 @@
     const ready = fsf.state === "ready";
     // 다리가 꺼져 있으면 FSF 고른 것을 화면에서만 4단계로(저장값은 그대로 — 다리를 켜면 다시 FSF)
     const lv = k => (FSF_LEVELS[S[k]] && !ready ? 4 : S[k]);
-    const lvOpts = () => { const o = [1, 2, 3, 4].map(l => ({ v: l, t: `${l}단계 ${AI.LEVELS[l].name}` })); if (ready) Object.keys(FSF_LEVELS).forEach(l => o.push({ v: +l, t: FSF_LEVELS[l].name.replace("Fairy-Stockfish ", "FSF ") })); return o; };
-    const lvSay = l => (AI.LEVELS[l] ? AI.LEVELS[l].say : "장기 프로그램 Fairy-Stockfish. 「약하게」는 3단계보다 조금 약하고, 「최강」은 할아버지(진심)도 이겨요.");
+    const lvOpts = () => { const o = [1, 2, 3, 4].map(l => ({ v: l, t: `${l}단계 ${AI.LEVELS[l].name} <small>약 ${levelRank(l)}</small>` })); if (ready) Object.keys(FSF_LEVELS).forEach(l => o.push({ v: +l, t: `${FSF_LEVELS[l].name.replace("Fairy-Stockfish ", "FSF ")} <small>약 ${levelRank(l)}</small>` })); return o; };
+    const RANK_NOTE = " 급수는 AI 끼리 둔 결과로 미루어 본 짐작(추정)이에요.";
+    const lvSay = l => (AI.LEVELS[l] ? AI.LEVELS[l].say : "장기 프로그램 Fairy-Stockfish. 「약하게」는 3단계보다 세고 4단계(진심)보다 조금 약해요. 「보통」부터는 할아버지(진심)도 이겨요.") + RANK_NOTE;
     if (FSF_LEVELS[S.level] && !ready) S.level = 4;
     box.appendChild(chips("상대", "opp", [{ v: "ai", t: "할아버지(AI)" }, { v: "human", t: "사람끼리 <small>한 화면에서 번갈아</small>" }, { v: "aivai", t: "AI 대 AI <small>구경하기</small>" }]));
     if (S.opp === "ai") {
@@ -575,18 +580,23 @@
     sel.setAttribute("aria-label", "목소리 고르기");
     const fill = () => {
       sel.textContent = "";
+      if (window.Voice) Voice.packs.forEach(p => { const o = h("option", null, "🎙 " + p.t); o.value = "rec:" + p.id; sel.appendChild(o); });
       const o0 = h("option", null, "브라우저 기본(한국어)"); o0.value = ""; sel.appendChild(o0);
       koVoices().forEach(v => { const o = h("option", null, voiceLabel(v)); o.value = v.name; sel.appendChild(o); });
-      sel.value = koVoices().some(v => v.name === V.name) ? V.name : "";
+      sel.value = window.Voice && Voice.on() ? "rec:" + Voice.pack() : koVoices().some(v => v.name === V.name) ? V.name : "";
     };
     fill(); try { if (!koVoices().length) speechSynthesis.addEventListener("voiceschanged", fill, { once: true }); } catch (e) {}
     const rate = h("select"); rate.setAttribute("aria-label", "말 빠르기");
     [["0.85", "느리게"], ["1", "보통"], ["1.15", "빠르게"]].forEach(([v, t]) => { const o = h("option", null, t); o.value = v; rate.appendChild(o); });
     rate.value = String(V.rate || 1) === "1" ? "1" : String(V.rate);
     const cnt = h("label", null, ""); cnt.innerHTML = '<input type="checkbox"> 초읽기를 목소리로(끄면 삑 소리)'; cnt.querySelector("input").checked = V.count !== false;
-    const saveV = () => { store.set("bj.voice", Object.assign(getVoice(), { name: sel.value, rate: +rate.value, count: cnt.querySelector("input").checked })); };
+    const saveV = () => {
+      const rec = sel.value.startsWith("rec:");
+      store.set("bj.voice", Object.assign(getVoice(), rec ? {} : { name: sel.value }, { rate: +rate.value, count: cnt.querySelector("input").checked }));
+      if (window.Voice) Voice.setPack(rec ? sel.value.slice(4) : "");
+    };
     [sel, rate].forEach(x => x.addEventListener("change", saveV)); cnt.addEventListener("change", saveV);
-    const t = h("button", "btn", "미리 듣기"); t.type = "button"; t.addEventListener("click", () => { saveV(); const s0 = S.sound; S.sound = true; speak("대국을 시작합니다. 장군! 다섯, 넷, 셋."); S.sound = s0; });
+    const t = h("button", "btn", "미리 듣기"); t.type = "button"; t.addEventListener("click", () => { saveV(); const s0 = S.sound; S.sound = true; if (window.Voice && Voice.on()) Voice.preview(); else speak("대국을 시작합니다. 장군! 다섯, 넷, 셋."); S.sound = s0; });
     const line = h("div", "row"); line.append(sel, rate, t); col.append(line, cnt);
     col.appendChild(h("p", "sub jp-note", koVoices().length ? "이 브라우저에 있는 한국어 목소리예요. (여) · (남)은 이름으로 짐작한 것이에요. 바둑 대국실과 같은 설정을 써요." : "한국어 목소리를 아직 못 찾았어요 — 잠시 뒤 다시 열면 나올 수 있어요. 없으면 브라우저 기본 목소리로 말해요."));
     row.appendChild(col); return row;

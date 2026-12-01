@@ -82,3 +82,15 @@ Freesound 원본은 로그인 없이 받을 수 있는 고음질 미리듣기(mp
 | `hwatu-gather-1.wav` | mmarin2358 — https://freesound.org/people/mmarin2358/sounds/774754/<br>Kenney `card-shove-3.ogg` — https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 1.0 |
 | `hwatu-gather-2.wav` | mmarin2358 — https://freesound.org/people/mmarin2358/sounds/774754/<br>Kenney `card-shove-4.ogg` — https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 1.0 |
 | `hwatu-shuffle-1.wav` | mmarin2358 — https://freesound.org/people/mmarin2358/sounds/774754/ | CC0 1.0 |
+
+## 사용자 제공 녹음(2026-12-02)
+
+아래 파일은 CC0 가 아니라 사용자가 건넨 녹음(`src/docs/바둑사운드/바둑알소리/`)을 다듬은 것입니다. 원 출처 · 이용 허락은 사용자 확인이 필요합니다.
+
+| 파일 | 원본 | 가공 |
+|---|---|---|
+| `stone-go-1.wav` ~ `stone-go-4.wav` | `stone1.wav` ~ `stone4.wav` | 8비트 → 16비트, 앞 빈 대목 자르기, 봉우리 맞춤 |
+| `tick-go-1.wav` | `clock.wav` | 같은 손질(초읽기 「삑 소리」 모드) |
+
+예전 CC0 돌 소리 `stone-1.wav` ~ `stone-5.wav` 는 되돌릴 때를 위해 남겨 둠(`sfx.js` 의 "stone" 줄 머리를 "stone", 벌 수 5 로).
+녹음 초읽기 목소리 `../voice/1~3/` 도 사용자 제공(`src/docs/바둑사운드/Wav/`)입니다.

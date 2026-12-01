@@ -133,6 +133,8 @@
   // 효과음: 대국실 「소리」가 꺼져 있으면 안 냄
   function sfx(name, o) { if (S.sound && window.Sfx) Sfx.play(name, o); }
   const capSound = n => { if (n) sfx(n > 1 ? "capture-many" : "capture-one", { delay: .3 }); }; // 돌이 놓인 뒤 돌통에
+  // 녹음 목소리(voice.js, 설정 bj.voice.pack) — 맡았으면 true, 아니면 아래 합성 목소리로. 「소리」를 끄면 둘 다 안 냄
+  const vbyo = (...a) => !S.sound || !!(window.Voice && Voice.byo(...a));
   function beep(hi) { // 초읽기를 목소리 대신 삑으로(bj.voice.count === false)
     if (!S.sound) return;
     if (window.Sfx && Sfx.play(hi ? "tick-last" : "tick")) return;
@@ -157,14 +159,15 @@
     const side = g.toPlay;
     if (ava() || (vsAI() && side !== me)) return;
     clk.side = side; clk.left = b.sec;
-    if (!clk.announced[side]) { clk.announced[side] = true; if (getVoice().count !== false) speak("삼십 초", true); }
+    if (!clk.announced[side]) { clk.announced[side] = true; if (getVoice().count !== false && !vbyo("enter", b.sec)) speak("삼십 초", true); }
     clk.timer = setInterval(() => {
       clk.left--;
-      if (clk.left >= 1 && clk.left <= 9) { if (getVoice().count === false) beep(clk.left <= 3); else speak(NUM_KO[10 - clk.left]); }
+      if (clk.left >= 1 && clk.left <= 9) { if (getVoice().count === false) beep(clk.left <= 3); else if (!vbyo("count", 10 - clk.left)) speak(NUM_KO[10 - clk.left]); }
+      else if (clk.left >= 10 && (b.sec - clk.left) % 10 === 0 && getVoice().count !== false && S.sound && window.Voice && Voice.on()) Voice.byo("elapsed", b.sec - clk.left); // 녹음: 10초 · 20초 …
       if (clk.left <= 0) {
         clk.per[side]--;
-        if (clk.per[side] <= 0) { speak("열. 시간패입니다"); g.timeLoss(side); endGame(); return; }
-        speak(clk.per[side] === 1 ? "열. 마지막 초읽기, 삼십 초" : "열. 초읽기 " + NUM_KO[clk.per[side]] + " 번 남았습니다");
+        if (clk.per[side] <= 0) { if (!vbyo("loss")) speak("열. 시간패입니다"); g.timeLoss(side); endGame(); return; }
+        if (!vbyo("period", clk.per[side], b.sec)) speak(clk.per[side] === 1 ? "열. 마지막 초읽기, 삼십 초" : "열. 초읽기 " + NUM_KO[clk.per[side]] + " 번 남았습니다");
         clk.left = b.sec;
       }
       renderPlayers();
@@ -401,7 +404,7 @@
   function getWorker() {
     if (workerReady) return workerReady;
     workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=10", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      worker = new Worker(new URL("play_net.js?v=11", location.href)); // v: 바꾸면 옛 사본을 안 씀
       worker.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
@@ -653,7 +656,8 @@
     stopClock(); busy = false; ghost = -1; judge = null;
     const o = g.over;
     sfx("game-end");
-    speak("대국을 종료합니다. " + o.text.replace(/ — /, ". ").replace(/(\d+)\.5집/, "$1집 반") + ". " + (vsAI() ? (o.winner === me ? "잘 두셨습니다. " : "수고하셨습니다. ") : "두 분 수고하셨습니다. ") + "복기해 볼까요?", true);
+    const endTalk = () => speak("대국을 종료합니다. " + o.text.replace(/ — /, ". ").replace(/(\d+)\.5집/, "$1집 반") + ". " + (vsAI() ? (o.winner === me ? "잘 두셨습니다. " : "수고하셨습니다. ") : "두 분 수고하셨습니다. ") + "복기해 볼까요?", true);
+    if (window.Voice) Voice.after(endTalk); else endTalk();
     say(o.how === "score" ? "계가 — " + o.text : o.text, "ok");
     if (vsAI()) {
       const won = o.winner === me;
@@ -705,7 +709,7 @@
     tab = "play"; showSetup(false); persist(); renderAll();
     window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "baduk" } }));
     sfx("baduk-start");
-    speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` + (g.toPlay === me ? "먼저 두세요." : "상대가 먼저 둡니다.") : (hc ? "백이 먼저 둡니다." : "흑이 먼저 둡니다.")) + " 잘 부탁드립니다.");
+    if (!(S.sound && window.Voice && Voice.on() && Voice.start())) speak("대국을 시작합니다. " + (vsAI() ? `${CNAME(me)}을 잡으셨습니다. ` + (g.toPlay === me ? "먼저 두세요." : "상대가 먼저 둡니다.") : (hc ? "백이 먼저 둡니다." : "흑이 먼저 둡니다.")) + " 잘 부탁드립니다.");
     if (isAiTurn()) aiMove(); else startClock();
   }
 
@@ -901,18 +905,27 @@
     const vr = h("div", "pr-opt"); vr.appendChild(h("span", "pr-lab", "초읽기 목소리"));
     const vb = h("div", "pr-voice"), sel = document.createElement("select"), list = voiceList();
     sel.setAttribute("aria-label", "초읽기 목소리");
-    list.forEach(o => { const op = document.createElement("option"); op.value = o.id; op.textContent = o.t; sel.appendChild(op); });
-    const cur = voiceId(getVoice());
-    sel.value = list.some(o => o.id === cur) ? cur : list[0].id;
-    const pickV = () => { const [name, p, r] = sel.value.split("|"); setVoice({ name, pitch: +p || 1, rate: +r || 1 }); };
-    sel.addEventListener("change", () => { pickV(); speak("삼십 초. 하나, 둘, 셋"); });
-    const tryb = h("button", "btn", "들어 보기"); tryb.type = "button"; tryb.addEventListener("click", () => { pickV(); const was = S.sound; S.sound = true; speak("대국을 시작합니다. 삼십 초. 하나, 둘, 셋"); S.sound = was; });
+    const REC = window.Voice ? Voice.packs.map(o => ({ id: "rec:" + o.id, t: "🎙 " + o.t })) : [];
+    const og = (label, arr) => { const gr = document.createElement("optgroup"); gr.label = label; arr.forEach(o => { const op = document.createElement("option"); op.value = o.id; op.textContent = o.t; gr.appendChild(op); }); sel.appendChild(gr); };
+    if (REC.length) og("녹음 목소리(아나운서)", REC);
+    og("기기 합성 목소리", list);
+    const cur = window.Voice && Voice.on() ? "rec:" + Voice.pack() : voiceId(getVoice());
+    sel.value = REC.concat(list).some(o => o.id === cur) ? cur : (REC[0] || list[0]).id;
+    const pickV = () => {
+      if (sel.value.startsWith("rec:")) { Voice.setPack(sel.value.slice(4)); return; }
+      if (window.Voice) Voice.setPack("");
+      const [name, p, r] = sel.value.split("|"); setVoice({ name, pitch: +p || 1, rate: +r || 1 });
+    };
+    const hear = full => { if (window.Voice && Voice.on()) Voice.preview(); else speak(full ? "대국을 시작합니다. 삼십 초. 하나, 둘, 셋" : "삼십 초. 하나, 둘, 셋"); };
+    sel.addEventListener("change", () => { pickV(); if (S.sound) hear(false); renderSettings(); });
+    const tryb = h("button", "btn", "들어 보기"); tryb.type = "button"; tryb.addEventListener("click", () => { pickV(); const was = S.sound; S.sound = true; hear(true); S.sound = was; });
     const cnt = h("label", "pr-cnt", '<input type="checkbox"> 초읽기를 목소리로 <small>(끄면 삑 소리)</small>');
     cnt.querySelector("input").checked = getVoice().count !== false;
     cnt.querySelector("input").addEventListener("change", e => setVoice({ count: e.target.checked }));
     vb.appendChild(sel); vb.appendChild(tryb); vb.appendChild(cnt);
     const nko = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)).length : 0;
     vb.appendChild(h("small", "sub", !window.speechSynthesis ? "이 브라우저는 음성 합성이 없어요." :
+      window.Voice && Voice.on() ? "녹음 목소리: 대국 시작 · 초읽기(10초 · 20초 · 하나~열 · 남은 횟수 · 시간패)를 사람 목소리로. 대국 끝 알림은 기기 목소리로." :
       (nko ? `이 기기의 한국어 목소리 ${nko}개` : "이 기기에 한국어 목소리가 없어 기본 목소리를 씁니다") + " + 높낮이 · 빠르기로 바꾼 목소리. 대국 시작 · 끝 알림도 이 목소리로."));
     vr.appendChild(vb); box.appendChild(vr);
     box.appendChild(chips("소리", "sound", [{ v: true, t: "돌 소리 · 목소리" }, { v: false, t: "끄기" }], renderSettings));
@@ -989,8 +1002,8 @@
       if (!list.includes(S.rank)) S.rank = fitRank(S.opp, S.rank);
       box.appendChild(chips("AI 세기", "rank", list.map(r => ({ v: r, t: rankName(r) }))));
       box.appendChild(h("p", "sub pr-plan", S.opp === "ai"
-        ? "9급~5단은 그 급수 사람이 둘 법한 수(KataGo 사람 흉내 모델 — 세기를 잰 것은 5급~2단). <b>프로</b>는 2023년 프로 기보 흉내에 수읽기를 더함, <b>최강</b>은 KataGo 그대로(프로보다 훨씬 셈). 프로 · 최강은 한 수에 몇 초."
-        : "브라우저 AI 는 5급~2단만 KataGo 와 두어 세기를 맞췄어요. 9급~6급 · 3단~5단은 미루어 정한 값이라 실제와 다를 수 있어요(3단 이상은 KataGo 권함)."));
+        ? "9급~5단은 그 급수 사람이 둘 법한 수(KataGo 사람 흉내 모델). <b>프로</b>는 2023년 프로 기보 흉내에 수읽기를 더함, <b>최강</b>은 KataGo 그대로(프로보다 훨씬 셈). 프로 · 최강은 한 수에 몇 초."
+        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 19줄로 두어 맞췄어요(7급 · 8급 · 4단은 이웃 급수 사이 값). 3단~5단은 KataGo 흉내보다 조금 센 편이에요."));
     }
     if (ava()) {   // 흑 · 백 AI 고르기(고르기 칸) · 빠르기
       const opts = [].concat(webOK() ? RANKS.map(r => ["web:" + r, "브라우저 AI " + rankName(r)]) : [], aiReady() ? kgRanks().map(r => ["ai:" + r, "KataGo " + rankName(r)]) : []);
