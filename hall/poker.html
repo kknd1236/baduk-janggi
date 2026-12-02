@@ -7,13 +7,14 @@
 <title>포커</title>
 <meta name="description" content="양관 카드방 포커 — 손님 셋과 치는 텍사스 홀덤(노리밋). 돈은 놀이 안의 냥뿐입니다.">
 <link rel="stylesheet" href="hall.css">
-<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="nori.css?v=60">
 <link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="rules_visual.css?v=6">
 <script src="ambient.js"></script>
 </head>
 <body>
 <main class="nori-wrap pk-wrap">
-  <p class="pk-practice" id="pkPractice" hidden><b>연습 중</b> · 냥이 오가지 않습니다(연습용 칩)</p>
+  <p class="pk-practice" id="pkPractice" hidden><b>연습 중</b> · 냥 안 오감(연습용 칩)</p>
   <div class="pk-ask" id="pkAsk" hidden>
     <p>포커가 처음이세요? 냥이 걸리지 않는 <b>연습</b>으로 먼저 해 볼까요?</p>
     <button type="button" class="nbtn main" id="pkAskYes">연습으로 해 보기</button>
@@ -83,11 +84,12 @@
   <p class="pk-fine">냥은 놀이 안에서만 쓰는 엽전입니다. 실제 돈이 아니며 결제 · 환전 · 상품은 없습니다.</p>
   <div class="pk-def" id="pkDef" role="status" hidden></div>
 </main>
-<script src="wallet.js"></script>
-<script src="nori_table.js"></script>
+<script src="wallet.js?v=2"></script>
+<script src="nori_table.js?v=3"></script>
 <script src="cards.js"></script>
-<script src="poker_ai.js"></script>
+<script src="poker_ai.js?v=2"></script>
 <script src="sfx.js"></script>
-<script src="poker.js"></script>
+<script src="poker.js?v=2"></script>
+<script src="rules_visual.js?v=6"></script>
 </body>
 </html>

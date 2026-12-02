@@ -42,7 +42,7 @@
 .gs-cg div .hw { margin-left: calc(var(--hw-w) * -.55); }
 .gs-cg.pi div { max-width: calc(var(--hw-w) * 5.6); }
 .gs-opp .gs-caps { --hw-w: 19px; gap: 2px 5px; }
-#meCaps { --hw-w: 25px; margin: 4px 0; }
+#meCaps { --hw-w: 25px; margin: 4px 0; min-height: calc(var(--hw-w) * 1.6 + 13px); }   /* 패 한 줄 높이를 미리 잡아 첫 패를 먹어도 손패가 안 밀림 */
 
 /* 바닥 · 더미 */
 .gs-mid { display: flex; align-items: center; gap: 6px; margin: 8px 0; padding: 6px 0; border-top: 1px dashed rgba(255,255,255,.18); border-bottom: 1px dashed rgba(255,255,255,.18); }
@@ -100,7 +100,8 @@
 
 .gs-practice { margin: 6px 0 0; padding: 6px 10px; text-align: center; font-size: 14px; font-weight: 700; border: 2px dashed var(--brass); border-radius: 8px; background: var(--card); }
 .gs-practice[hidden] { display: none; }
-.gs-coach { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 13px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+/* 연습 설명 칸은 높이를 고정 — 글 길이가 바뀌어도 아래 손패가 들썩이지 않게(넘치면 칸 안에서 스크롤) */
+.gs-coach { box-sizing: border-box; height: 134px; overflow-y: auto; overscroll-behavior: contain; margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 13px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
 .gs-coach[hidden] { display: none; }
 .gs-coach p { margin: 2px 0; }
 .gs-coach .gs-news { border-left: 3px solid var(--brass); padding-left: 6px; }
@@ -141,7 +142,7 @@
   .gs-opphand .hw + .hw { margin-left: -4px; }
   .gs-opp .gs-caps { --hw-w: 15px; min-height: 24px; }
   .gs-me { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; }
-  #meCaps { margin: 0; min-height: 32px; }
+  #meCaps { margin: 0; min-height: calc(var(--hw-w) * 1.6 + 13px); }
   .gs-status, .gs-coach, .gs-hand, .gs-handbtns { grid-column: 1 / -1; }
   .gs-status { margin: 0 0 2px; }
   .gs-hand { gap: 6px; }

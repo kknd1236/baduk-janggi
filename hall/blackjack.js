@@ -244,12 +244,12 @@
   // 판이 끝난 뒤 왜 이기고 졌는지(손 하나)
   function reason(round, res, i) {
     var h = res.hands[i], d = value(round.dealer).total, t = h.total;
-    if (h.result === 'blackjack') return '처음 두 장이 A 와 10 값 카드(블랙잭)라서 이겼어요. 블랙잭은 건 돈의 1.5배를 따요.';
-    if (h.result === 'bust') return '내 합이 ' + j(t, '으로') + ' 21 을 넘었어요(버스트). 딜러 패와 상관없이 져요.';
-    if (round.dealerNatural()) return h.result === 'push' ? '나도 딜러도 블랙잭이라 비겼어요.' : '딜러가 처음 두 장으로 블랙잭이었어요. 블랙잭은 다른 모든 합을 이겨요.';
-    if (h.result === 'win') return d > 21 ? '딜러가 ' + j(d, '으로') + ' 21 을 넘어서 이겼어요.' : '내 ' + j(t, '이') + ' 딜러 ' + d + ' 보다 21 에 더 가까워서 이겼어요.';
-    if (h.result === 'push') return '둘 다 ' + j(t, '이라') + ' 비겼어요. 건 돈은 그대로 돌려받아요.';
-    return '딜러 ' + j(d, '이') + ' 내 ' + t + ' 보다 21 에 더 가까워서 졌어요.';
+    if (h.result === 'blackjack') return '처음 두 장이 A 와 10 값 카드(블랙잭)라 이김. 블랙잭은 건 돈의 1.5배를 땀.';
+    if (h.result === 'bust') return '내 합이 ' + j(t, '으로') + ' 21 을 넘음(버스트). 딜러 패와 상관없이 짐.';
+    if (round.dealerNatural()) return h.result === 'push' ? '나도 딜러도 블랙잭이라 비김.' : '딜러가 처음 두 장으로 블랙잭. 블랙잭은 다른 모든 합을 이김.';
+    if (h.result === 'win') return d > 21 ? '딜러가 ' + j(d, '으로') + ' 21 을 넘어 이김.' : '내 ' + j(t, '이') + ' 딜러 ' + d + ' 보다 21 에 더 가까워 이김.';
+    if (h.result === 'push') return '둘 다 ' + j(t, '이라') + ' 비김. 건 돈은 그대로 돌려받음.';
+    return '딜러 ' + j(d, '이') + ' 내 ' + t + ' 보다 21 에 더 가까워 짐.';
   }
 
   var BJ = { DECKS: DECKS, MIN: MIN, value: value, isNatural: isNatural, needShuffle: needShuffle, Round: Round, noteOf: noteOf, strategy: strategy, WORD: WORD, bustOdds: bustOdds, why: why, reason: reason, josa: j };
@@ -351,7 +351,7 @@
     Object.keys(NAME).forEach(function (k) { var b = $('b-' + k); b.disabled = !a[k]; b.classList.remove('advised'); });
     if (!$('insure').hidden) {
       var price = round.insurancePrice();
-      $('insureText').textContent = '딜러 앞장이 A 입니다. 인슈어런스(보험) ' + N.fmt(price) + '을 들까요? 딜러가 블랙잭이면 2:1 로 받습니다.';
+      $('insureText').textContent = '딜러 앞장이 A. 인슈어런스(보험) ' + N.fmt(price) + '을 들까? 딜러가 블랙잭이면 2:1 로 받음.';
       $('b-ins').disabled = !practice && window.BJWallet.balance() < price;
     }
     var hint = $('hint'), text = '';
@@ -361,7 +361,7 @@
       return;
     }
     if ($('hintOn').checked && playing && !busy) {
-      if (round.phase === 'insurance') text = '기본 전략: 인슈어런스는 들지 않습니다.';
+      if (round.phase === 'insurance') text = '기본 전략: 인슈어런스 안 듦.';
       else if (a.hit) {
         var k = strategy(round.hand().cards, round.up(), a);
         $('b-' + k).classList.add('advised');
@@ -393,39 +393,39 @@
     if (lastMove) lines.push(['bj-last', lastMove]);
     if (round.phase === 'insurance') {
       var price = round.insurancePrice();
-      lines.push(['bj-now', '딜러의 앞장이 A 예요. 엎어 둔 뒷장이 10 값 카드(10 · J · Q · K)면 딜러는 블랙잭이에요. 그래서 「인슈어런스(보험)」를 들지 물어봐요.']);
+      lines.push(['bj-now', '딜러 앞장이 A. 엎어 둔 뒷장이 10 값 카드(10 · J · Q · K)면 딜러는 블랙잭. 그래서 「인슈어런스(보험)」를 들지 물음.']);
       var box = coachText(lines), ul = box.appendChild(document.createElement('ul'));
-      para(ul, 'li', '인슈어런스 들기: ' + N.fmt(price) + '을 따로 걸어요. 딜러가 블랙잭이면 ' + N.fmt(price * 3) + '을 받고, 아니면 이 돈을 잃어요.');
-      para(ul, 'li', '안 들기: 보험 없이 그대로 해요.');
+      para(ul, 'li', '인슈어런스 들기: ' + N.fmt(price) + '을 따로 걺. 딜러가 블랙잭이면 ' + N.fmt(price * 3) + '을 받고, 아니면 이 돈을 잃음.');
+      para(ul, 'li', '안 들기: 보험 없이 그대로.');
       para(box, 'bj-best', '좋은 선택: 안 들기');
-      para(box, 'bj-why', '뒷장이 10 값일 가능성은 약 31% 예요. 본전이 되려면 33% 는 되어야 해서, 보험은 오래 하면 손해예요.');
+      para(box, 'bj-why', '뒷장이 10 값일 가능성은 약 31%. 본전이 되려면 33% 는 되어야 해서, 보험은 오래 하면 손해.');
       $('b-noins').classList.add('advised');
       return;
     }
     if (!a.hit) return;
     var h = round.hand(), cards = h.cards, v = value(cards);
-    lines.push(['bj-now', (round.hands.length > 1 ? (round.active + 1) + '번 손: ' : '') + '내 카드 합은 ' + (v.soft && v.total < 21 ? '소프트 ' : '') + v.total + ', 딜러 앞장은 ' + u + ' 예요. 21 을 넘지 않으면서 딜러보다 크면 이겨요.' +
-      (v.soft && v.total < 21 ? ' 「소프트」는 A 를 11 로 세고 있다는 뜻이고, 넘칠 것 같으면 1 로 바뀌어요.' : '')]);
+    lines.push(['bj-now', (round.hands.length > 1 ? (round.active + 1) + '번 손: ' : '') + '내 카드 합 ' + (v.soft && v.total < 21 ? '소프트 ' : '') + v.total + ', 딜러 앞장 ' + u + '. 21 을 넘지 않으면서 딜러보다 크면 이김.' +
+      (v.soft && v.total < 21 ? ' 「소프트」는 A 를 11 로 세는 중이란 뜻(넘칠 것 같으면 1 로 바뀜).' : '')]);
     var box2 = coachText(lines), list = box2.appendChild(document.createElement('ul'));
     var odds = bustOdds(cards);
-    para(list, 'li', '히트: 카드를 한 장 더 받아요. ' + (odds ? '21 을 넘어 바로 질 가능성은 약 ' + odds + '% 예요.' : '이번 한 장은 무엇이 와도 21 을 넘지 않아요.'));
-    para(list, 'li', '스탠드: 그만 받고 지금 합 ' + j(v.total, '으로') + ' 딜러와 겨뤄요.');
-    if (a.double) para(list, 'li', '더블: 건 돈을 두 배(' + N.fmt(h.bet * 2) + ')로 하고 딱 한 장만 더 받아요.');
-    if (a.split) para(list, 'li', '스플릿: 같은 두 장을 두 손으로 나눠요. 둘째 손에 ' + N.fmt(round.bet) + '을 더 걸어요.');
+    para(list, 'li', '히트: 한 장 더 받음. ' + (odds ? '21 을 넘어 바로 질 가능성 약 ' + odds + '%.' : '이번 한 장은 뭐가 와도 21 을 안 넘음.'));
+    para(list, 'li', '스탠드: 그만 받고 지금 합 ' + j(v.total, '으로') + ' 딜러와 겨룸.');
+    if (a.double) para(list, 'li', '더블: 건 돈을 두 배(' + N.fmt(h.bet * 2) + ')로 하고 딱 한 장만 더 받음.');
+    if (a.split) para(list, 'li', '스플릿: 같은 두 장을 두 손으로 나눔. 둘째 손에 ' + N.fmt(round.bet) + '을 더 걺.');
     var k = strategy(cards, up, a);
     $('b-' + k).classList.add('advised');
     para(box2, 'bj-best', '좋은 선택: ' + NAME[k]);
-    para(box2, 'bj-why', why(k, cards, up) + ' (오래 했을 때 평균적으로 좋다는 뜻이고, 이번 판에 꼭 이긴다는 뜻은 아니에요.)');
+    para(box2, 'bj-why', why(k, cards, up) + ' (오래 했을 때 평균적으로 좋다는 뜻 — 이번 판에 꼭 이긴다는 뜻은 아님.)');
   }
   // 고른 수를 다음 설명 머리에 남긴다
   function remember(kind) {
     if (!practice) return;
     if (kind === 'insurance' || kind === 'noinsurance') {
-      lastMove = kind === 'insurance' ? '방금: 인슈어런스를 들었어요(권한 것은 안 들기).' : '방금: 인슈어런스를 안 들었어요. 좋은 선택이에요.';
+      lastMove = kind === 'insurance' ? '방금: 인슈어런스 듦(권한 것은 안 들기).' : '방금: 인슈어런스 안 듦 — 좋은 선택.';
       return;
     }
     var best = strategy(round.hand().cards, round.up(), canAct());
-    lastMove = '방금: 「' + NAME[kind] + '」' + (best === kind ? ' — 좋은 선택이었어요.' : ' — 권한 것은 「' + NAME[best] + '」였어요.');
+    lastMove = '방금: 「' + NAME[kind] + '」' + (best === kind ? ' — 좋은 선택.' : ' — 권한 것은 「' + NAME[best] + '」.');
   }
 
   /* ── 연습 켜고 끄기 ── */
@@ -460,18 +460,18 @@
     drawButtons();
   }
   function finishPractice(res) {
-    var net = res.net, money = '실제였다면: 모두 ' + N.fmt(res.staked) + '을 걸고 ' + N.fmt(res.payout) + '을 돌려받아 ' + (net ? N.signed(net) : '본전') + '이에요.';
+    var net = res.net, money = '실제였다면: 모두 ' + N.fmt(res.staked) + '을 걸고 ' + N.fmt(res.payout) + '을 돌려받아 ' + (net ? N.signed(net) : '본전') + '.';
     var lines = res.hands.map(function (h, i) { return (res.hands.length > 1 ? (i + 1) + '번 손: ' : '') + reason(round, res, i); });
-    if (res.insurance.bet) lines.push('인슈어런스는 ' + (res.insurance.payout ? '딜러가 블랙잭이라 ' + N.fmt(res.insurance.payout) + '을 받았어요.' : '딜러가 블랙잭이 아니라 ' + N.fmt(res.insurance.bet) + '을 잃었어요.'));
+    if (res.insurance.bet) lines.push('인슈어런스는 ' + (res.insurance.payout ? '딜러가 블랙잭이라 ' + N.fmt(res.insurance.payout) + '을 받음.' : '딜러가 블랙잭이 아니라 ' + N.fmt(res.insurance.bet) + '을 잃음.'));
     var result = net > 0 ? 'win' : net < 0 ? 'lose' : 'push';
-    say(result === 'win' ? '연습 판 — 이겼어요.' : result === 'lose' ? '연습 판 — 졌어요.' : '연습 판 — 본전이에요.');
+    say(result === 'win' ? '연습 판 — 이김.' : result === 'lose' ? '연습 판 — 짐.' : '연습 판 — 본전.');
     coachText((lastMove ? [['bj-last', lastMove]] : []).concat(lines.map(function (x) { return ['bj-why', x]; }), [['bj-best', money]]));
     round = null;
     busy = false;
     drawButtons();
     drawModes();
     var box = T.result({ net: net, result: result }, {
-      title: { win: '연습: 이겼어요', lose: '연습: 졌어요', push: '연습: 비겼어요' }[result],
+      title: { win: '연습: 이김', lose: '연습: 짐', push: '연습: 비김' }[result],
       detail: lines.concat(money).join('\n'), button: '연습 한 판 더', onNext: practiceRound
     });
     box.querySelector('.nt-net').textContent = '냥은 그대로';
@@ -496,11 +496,11 @@
     snd('coin-stack');
     if (!shoe.length || needShuffle(shoe.length)) {
       snd('card-shuffle', { delay: .15 });
-      say(shoe.length ? '패가 4분의 1 남아 다시 섞습니다.' : '새 패 6벌을 섞습니다.');
+      say(shoe.length ? '패가 4분의 1 남아 다시 섞음.' : '새 패 6벌 섞음.');
       shuffleShoe();
       await wait(600);
     }
-    say('패를 나눕니다.');
+    say('패 나누는 중…');
     round = new Round(amount, draw);
     drawButtons();
     drawModes();
@@ -529,12 +529,12 @@
       put(handEls[round.active].cards, round.fill());
       await wait(300);
     }
-    if (round.phase === 'insurance') { busy = false; drawTotals(false); drawButtons(); say('인슈어런스를 정하세요.'); return; }
+    if (round.phase === 'insurance') { busy = false; drawTotals(false); drawButtons(); say('인슈어런스를 정해.'); return; }
     if (round.phase === 'player') {
       busy = false;
       drawTotals(false);
       drawButtons();
-      say(round.hands.length > 1 ? (round.active + 1) + '번 손 차례입니다.' : '어떻게 할까요?');
+      say(round.hands.length > 1 ? (round.active + 1) + '번 손 차례' : '어떻게 할까?');
       return;
     }
     busy = true;
@@ -544,7 +544,7 @@
     await wait(350);
     C.flip(dealerBox.children[1], true);
     snd('card-flip', { land: .3 });
-    if (dealerPlays) say('딜러 차례입니다.');
+    if (dealerPlays) say('딜러 차례');
     await wait(450);
     $('dealerTotal').textContent = totalText(round.dealer.slice(0, 2), round.dealerNatural());
     while (round.phase === 'dealer') {
@@ -576,7 +576,7 @@
       return (res.hands.length > 1 ? (i + 1) + '번 손 ' : '나 ') + totalText(round.hands[i].cards, round.natural(i)) + ' : ' + dealer + ' — ' + (h.doubled ? '더블 ' : '') + WORD[h.result];
     });
     if (res.insurance.bet) lines.push('인슈어런스 ' + N.fmt(res.insurance.bet) + (res.insurance.payout ? ' 성공, ' + N.fmt(res.insurance.payout) + ' 받음' : ' 실패'));
-    say(row.result === 'win' ? '이겼습니다.' : row.result === 'lose' ? '졌습니다.' : '본전입니다.');
+    say(row.result === 'win' ? '이김!' : row.result === 'lose' ? '짐.' : '본전.');
     round = null;
     id = null;
     busy = false;
@@ -597,7 +597,7 @@
   function nextRound() {
     $('again').hidden = true;
     clearTable();
-    say('돈을 걸어 주세요.');
+    say('걸 돈을 골라.');
     coachText([]);
     bar.open();
   }
@@ -651,7 +651,7 @@
     round.insure(take);
     drawButtons();
     if (!round.dealerNatural()) {
-      say('딜러는 블랙잭이 아닙니다.' + (take ? ' 인슈어런스는 잃습니다.' : ''));
+      say('딜러는 블랙잭 아님.' + (take ? ' 인슈어런스는 잃음.' : ''));
       await wait(900);
     }
     await advance();
@@ -692,7 +692,7 @@
   // 냥이 걸린 판 중에 교재로 나가면 띠의 링크처럼 한 번 묻는다
   $('rules').addEventListener('click', function (e) {
     var link = e.target.closest('a[href]');
-    if (link && T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
+    if (link && T.playing() && !window.confirm('판이 안 끝났어. 나갔다 오면 건 돈은 잃은 셈. 나갈까?')) e.preventDefault();
   });
   if (C.credit) para($('rules'), 'bj-credit', C.credit);
   drawShoe();

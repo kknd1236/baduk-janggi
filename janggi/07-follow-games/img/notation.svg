@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 460" width="430" height="460" role="img" font-family="sans-serif">
+<title>기보 읽는 법 — 79졸78 은 7째 줄 9째 칸의 졸이 7째 줄 8째 칸으로, 02마83 은 0째 줄 2째 칸의 마가 8째 줄 3째 칸으로</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="34" y="30" width="372" height="412" rx="5" fill="#e3bd6f"/>
+<line x1="60" y1="56" x2="60" y2="416" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="100" y1="56" x2="100" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="140" y1="56" x2="140" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="180" y1="56" x2="180" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="220" y1="56" x2="220" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="260" y1="56" x2="260" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="300" y1="56" x2="300" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="340" y1="56" x2="340" y2="416" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="380" y1="56" x2="380" y2="416" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="60" y1="56" x2="380" y2="56" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="60" y1="96" x2="380" y2="96" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="136" x2="380" y2="136" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="176" x2="380" y2="176" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="216" x2="380" y2="216" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="256" x2="380" y2="256" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="296" x2="380" y2="296" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="336" x2="380" y2="336" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="376" x2="380" y2="376" stroke="#3a2a12" stroke-width="0.8"/>
+<line x1="60" y1="416" x2="380" y2="416" stroke="#3a2a12" stroke-width="1.6"/>
+<line x1="180" y1="56" x2="260" y2="136" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="260" y1="56" x2="180" y2="136" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="180" y1="336" x2="260" y2="416" stroke="#3a2a12" stroke-width=".8"/>
+<line x1="260" y1="336" x2="180" y2="416" stroke="#3a2a12" stroke-width=".8"/>
+<text x="60" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">1</text>
+<text x="100" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">2</text>
+<text x="140" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">3</text>
+<text x="180" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">4</text>
+<text x="220" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">5</text>
+<text x="260" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">6</text>
+<text x="300" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">7</text>
+<text x="340" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">8</text>
+<text x="380" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">9</text>
+<text x="20" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">1</text>
+<text x="20" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">2</text>
+<text x="20" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">3</text>
+<text x="20" y="181" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">4</text>
+<text x="20" y="221" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">5</text>
+<text x="20" y="261" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">6</text>
+<text x="20" y="301" text-anchor="middle" font-size="13" font-weight="700" fill="#b3261e">7</text>
+<text x="20" y="341" text-anchor="middle" font-size="13" font-weight="700" fill="#b3261e">8</text>
+<text x="20" y="381" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3d1a">9</text>
+<text x="20" y="421" text-anchor="middle" font-size="13" font-weight="700" fill="#b3261e">0</text>
+<text x="20" y="24" text-anchor="middle" font-size="10" fill="#5a3d1a">줄\칸</text>
+<polygon points="373.3,280.0 386.7,280.0 396.0,289.3 396.0,302.7 386.7,312.0 373.3,312.0 364.0,302.7 364.0,289.3" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6" opacity=".35" stroke-dasharray="3 2"/><text x="380" y="302" text-anchor="middle" font-size="16" font-weight="700" fill="#1f5f4a" opacity=".35">졸</text>
+<line x1="363" y1="296" x2="359" y2="296" stroke="#b3261e" stroke-width="3" marker-end="url(#ah)"/>
+<polygon points="333.3,280.0 346.7,280.0 356.0,289.3 356.0,302.7 346.7,312.0 333.3,312.0 324.0,302.7 324.0,289.3" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="340" y="302" text-anchor="middle" font-size="16" font-weight="700" fill="#1f5f4a">졸</text>
+<text x="380" y="274" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">79</text><text x="340" y="274" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">78</text>
+<polygon points="93.3,400.0 106.7,400.0 116.0,409.3 116.0,422.7 106.7,432.0 93.3,432.0 84.0,422.7 84.0,409.3" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6" opacity=".35" stroke-dasharray="3 2"/><text x="100" y="422" text-anchor="middle" font-size="16" font-weight="700" fill="#1f5f4a" opacity=".35">마</text>
+<line x1="108" y1="401" x2="134" y2="355" stroke="#b3261e" stroke-width="3" marker-end="url(#ah)"/>
+<polygon points="133.3,320.0 146.7,320.0 156.0,329.3 156.0,342.7 146.7,352.0 133.3,352.0 124.0,342.7 124.0,329.3" fill="#f7efdc" stroke="#1f5f4a" stroke-width="1.6"/><text x="140" y="342" text-anchor="middle" font-size="16" font-weight="700" fill="#1f5f4a">마</text>
+<text x="76" y="421" text-anchor="end" font-size="12" font-weight="700" fill="#b3261e">02</text><text x="162" y="324" font-size="12" font-weight="700" fill="#b3261e">83</text>
+</svg>

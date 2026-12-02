@@ -21,11 +21,13 @@
   // ── 설정과 상태
   const SKEY = "bj.omok.settings", CUR = "bj.omok.cur", GKEY = "bj.omok.games", LOG = "bj.omok.log";
   const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-  const DEF = { opp: "ai", level: 2, rule: "free", color: "black", byo: "none", confirm: coarse, sound: true, threat: false, status: true, aiB: 3, aiW: 4, speed: 1000 };
+  const DEF = { opp: "ai", level: 2, rule: "free", color: "black", byo: "none", confirm: coarse, sound: true, threat: false, status: true, aiB: 3, aiW: 4, speed: 2500 };
   let S = Object.assign({}, DEF, store.get(SKEY, {}));
+  const SPD = v => [800, 2500, 6000].includes(+v) ? +v : !v ? 2500 : +v <= 300 ? 800 : +v <= 1000 ? 2500 : 6000; // AI 대 AI 수 사이(12-02 사용자 「2~3배 느리게」 — 옛 0.3/1/2~2.5초 → 0.8/2.5/6초)
+  S.speed = SPD(S.speed);
   const saveS = () => store.set(SKEY, S);
   let g = null, me = 1, view = null, ghost = -1, cursor = -1, busy = false, fresh = -1, gameId = 0, recId = 0, tab = "play";
-  let hint = null, pendingCur = null, paused = false;
+  let hint = null, pendingCur = null, paused = false, aiFail = false; // aiFail: AI 가 못 둠 → 그때만 「AI 다시 두기」(AI 대 AI 줄 흔들림 막음)
   let root, svg, msgEl, ui = {};
 
   // ── 판 모양 · 색 — 바둑과 같은 목록, bj.boardStyle.omok 에 따로 기억
@@ -52,7 +54,7 @@
       o.connect(a).connect(audio.destination); o.start(t); o.stop(t + len + .02);
     } catch (e) { /* 소리 없음 */ }
   }
-  function clack() { if (!S.sound) return; if (window.Sfx && Sfx.play("stone")) return; tone(1500, .3, .09, "triangle"); }
+  function clack() { if (!S.sound) return; if (window.Sfx && Sfx.play("stone")) return; try { const a = new Audio("sfx/stone-go-" + (1 + Math.floor(Math.random() * 4)) + ".wav"); a.volume = .8; const p = a.play(); if (p) p.catch(() => {}); } catch (e) {} } // 못 쓰면 사용자 바둑알 원본(합성음 안 씀)
   function sfx(name) { if (S.sound && window.Sfx) Sfx.play(name); }
   const vbyo = (...a) => !S.sound || !!(window.Voice && Voice.byo(...a)); // 녹음 목소리(voice.js)가 맡으면 true
   function beep(hi) { if (!S.sound) return; if (window.Sfx && Sfx.play(hi ? "tick-last" : "tick")) return; tone(hi ? 1320 : 880, .25, .15); }
@@ -75,6 +77,9 @@
   const LV = n => AI.LEVELS[Math.max(1, Math.min(6, +n || 1)) - 1];
   const lvText = n => LV(n).name + "(" + LV(n).grade + ")";
   const levelOf = c => ava() ? (c === 1 ? +S.aiB : +S.aiW) : +S.level;
+  // AI 사범 캐릭터(sabeom_face.js, 12-02): AI 가 두는 쪽이면 얼굴 · 이름, 사람이면 null
+  const SF = window.SabeomFace;
+  const charOf = c => (SF && (ava() || (vsAI() && c !== me)) ? SF.omok(levelOf(c), LV(levelOf(c))) : null);
   const nameOf = c => ava() ? lvText(levelOf(c)) : vsAI() ? (c === me ? "나" : lvText(S.level)) : (g && g.meta && (c === 1 ? g.meta.black : g.meta.white)) || CNAME(c);
   const isAiTurn = () => !!g && !g.over && (ava() ? !paused : vsAI() && g.toPlay !== me);
 
@@ -86,7 +91,7 @@
     if (workerDead || !window.Worker || location.protocol === "file:") return here();
     if (!worker) {
       try {
-        worker = new Worker("omok_ai.js?v=1");
+        worker = new Worker("omok_ai.js?v=2");
         worker.onmessage = e => { const p = pending.get(e.data.id); if (!p) return; pending.delete(e.data.id); e.data.error ? p.rej(new Error(e.data.error)) : p.res(e.data.res); };
         worker.onerror = () => { workerDead = true; worker = null; pending.forEach(p => p.here()); pending.clear(); };
       } catch (e) { workerDead = true; return here(); }
@@ -216,7 +221,7 @@
     fresh = -1;
   }
 
-  function say(t, cls) { msgEl.textContent = t; msgEl.className = "msg " + (cls || ""); }
+  function say(t, cls) { msgEl.textContent = t; msgEl.title = t; msgEl.className = "msg " + (cls || ""); }
 
   // ── 착점
   function pointFromEvent(e) {
@@ -228,16 +233,16 @@
   }
   function onPoint(i) {
     if (!g || i < 0) return;
-    if (view !== null) { say("지난 수를 보는 중이에요. ⏭ 를 눌러 끝 수로 가면 이어 둘 수 있어요."); return; }
-    if (g.over) { say("대국이 끝났어요. 새 판을 열거나 ◀ ▶ 로 복기해 보세요."); return; }
-    if (ava()) { say("AI 끼리 두는 판이에요. ⏸ 로 멈추고 ◀ ▶ 로 지난 수를 볼 수 있어요."); return; }
-    if (busy || isAiTurn()) { say("상대가 생각 중이에요…"); return; }
+    if (view !== null) { say("지난 수 보는 중 — ⏭ 로 끝 수에 가면 이어 둠"); return; }
+    if (g.over) { say("대국 끝 — 새 판 또는 ◀ ▶ 복기"); return; }
+    if (ava()) { say("AI 끼리 두는 판 — ⏸ 멈춤 · ◀ ▶ 지난 수"); return; }
+    if (busy || isAiTurn()) { say("상대 생각 중…"); return; }
     const why = g.why(i);
     if (why) {
       say(why === "occupied" ? "이미 돌이 있는 자리예요." : `${label(i)} 은 금수! ${R.WHY[why]}`, "no");
       ghost = -1; drawBoard(); renderConfirm(); return;
     }
-    if (S.confirm && ghost !== i) { ghost = i; drawBoard(); renderConfirm(); say(`${label(i)} 에 둘까요? 같은 자리를 한 번 더 누르거나 [여기 착점]`); return; }
+    if (S.confirm && ghost !== i) { ghost = i; drawBoard(); renderConfirm(); say(`${label(i)} 에 둘까? 한 번 더 누르거나 [여기 착점]`); return; }
     commit(i);
   }
   function commit(i) {
@@ -250,12 +255,13 @@
     if (g.over) return endGame();
     persist(); renderAll();
     if (isAiTurn()) {
-      if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, +S.speed || 1000); }
+      if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, SPD(S.speed)); }
       else aiMove();
     } else startClock();
   }
   async function aiMove() {
     if (!g || busy || g.over) return;
+    aiFail = false;
     const id = gameId, c = g.toPlay, n = g.moves.length, t0 = Date.now();
     busy = true; stopClock(); renderAll();
     if (!ava()) say(`${nameOf(c)}(${CNAME(c)})가 생각 중…`);
@@ -264,19 +270,20 @@
       await new Promise(res => setTimeout(res, Math.max(0, (ava() ? 0 : 450) - (Date.now() - t0))));   // 너무 빨리 두면 놓은 줄 모름
       if (id !== gameId || !g || g.over || g.moves.length !== n) return;
       busy = false;
+      if (ava() && paused) { renderAll(); return; } // 멈춘 사이에 온 수는 버림(이어 보기에서 다시 생각)
       if (r.i < 0 || g.play(r.i).err) { g.resign(c); return endGame(); }
       fresh = r.i; knock();
       say(`${g.moves.length}수 ${CNAME(c)} ${label(r.i)}.${ava() ? " " + nameOf(3 - c) + " 차례." : " 당신 차례."}`);
       afterMove();
     } catch (e) {
       if (id !== gameId) return;
-      busy = false; renderAll(); say("AI 가 응답하지 않아요: " + (e.message || e) + " — [AI 다시 두기]", "no");
+      busy = false; aiFail = true; renderAll(); say("AI 응답 없음: " + (e.message || e) + " — [AI 다시 두기]", "no");
     }
   }
   // ── 힌트
   async function runHint() {
-    if (!myTurn()) { say("내 차례에 힌트를 볼 수 있어요."); return; }
-    if (hint && hint.n === g.moves.length) { hint = null; drawBoard(); say("힌트를 껐어요."); return; }
+    if (!myTurn()) { say("힌트는 내 차례에"); return; }
+    if (hint && hint.n === g.moves.length) { hint = null; drawBoard(); say("힌트 끔"); return; }
     const id = gameId, n = g.moves.length;
     say("힌트를 찾는 중…");
     const r = await ask(reqNow(6, { time: 900 }));
@@ -310,7 +317,7 @@
     if (!g || busy || !g.moves.length || ava()) return;
     g.undo();
     if (vsAI()) while (g.moves.length && g.toPlay !== me) g.undo();
-    ghost = -1; hint = null; say("한 수 물렀습니다."); persist(); renderAll();
+    ghost = -1; hint = null; say("한 수 무름"); persist(); renderAll();
     if (isAiTurn()) aiMove(); else startClock();
   }
   function resign() {
@@ -330,7 +337,7 @@
     me = vsAI() ? (S.color === "white" ? 2 : S.color === "nigiri" ? (Math.random() < .5 ? 1 : 2) : 1) : 1;
     g.meta = vsAI() || ava() ? { black: nameOf(1), white: nameOf(2), event: "오목 대국실" } : { black: "흑", white: "백", event: "오목 대국실" };
     resetClock();
-    say(`${R.RULES[g.rule]} — 흑이 먼저 둡니다.` + (ava() ? ` 흑 ${nameOf(1)} · 백 ${nameOf(2)}, 지켜보세요.` : vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
+    say(`${R.RULES[g.rule]} — 흑 먼저` + (ava() ? ` 흑 ${nameOf(1)} · 백 ${nameOf(2)}, 지켜보세요.` : vsAI() ? ` 당신은 ${CNAME(me)}.` : ""));
     tab = "play"; showSetup(false); persist(); renderAll();
     window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "omok" } }));
     sfx("baduk-start");
@@ -355,7 +362,7 @@
     const cur = store.get(CUR, null); if (!cur) return false;
     try {
       g = R.Game.fromSGF(cur.sgf); Object.assign(S, cur.S || {}); me = cur.me || 1; recId = cur.recId || 0; resetClock(); view = null; paused = false;
-      say(`지난 대국을 이어 둡니다(${g.moves.length}수까지).`); return true;
+      say(`지난 대국 이어 둠(${g.moves.length}수)`); return true;
     } catch (e) { store.del(CUR); return false; }
   }
   function download(text, name) {
@@ -371,7 +378,7 @@
       resetClock(); tab = "play"; showSetup(false); persist(); renderAll();
       say(`내 대국을 열었어요 — ${oppText(rec)} · ${R.RULES[g.rule]} · ${g.moves.length}수${rec.result ? " · " + rec.result : ""}. ` + (rec.done ? "◀ ▶ 로 복기해 보세요." : "이어 둡니다."), "ok");
       if (!rec.done && isAiTurn()) aiMove(); else startClock();
-    } catch (e) { say("기보를 열지 못했어요: " + e.message, "no"); }
+    } catch (e) { say("기보 못 엶: " + e.message, "no"); }
   }
   function loadText(text, name) {
     try {
@@ -381,8 +388,8 @@
       g = ng; S.opp = "human"; me = 1; resetClock(); view = null; recId = 0; tab = "play"; paused = false;
       saveRec({ done: true, name: name ? "가져온 기보 " + name.replace(/\.sgf$/i, "") : "가져온 기보" });
       showSetup(false); persist(); renderAll();
-      say(`기보를 불러왔습니다(${g.moves.length}수). ◀ ▶ 로 돌려 보거나 끝에서 이어 두세요.`, "ok");
-    } catch (e) { say("기보를 읽지 못했어요: " + e.message, "no"); }
+      say(`기보 불러옴(${g.moves.length}수) — ◀ ▶ 로 보거나 끝에서 이어 둠`, "ok");
+    } catch (e) { say("기보 못 읽음: " + e.message, "no"); }
   }
   function onFile(e) {
     const f = e.target.files[0]; if (!f) return;
@@ -413,7 +420,7 @@
     const n = g.moves.length;
     k = Math.max(0, Math.min(n, k));
     view = k === n ? null : k; ghost = -1; mot = null;
-    if (view === null) { say(`${n}수 — 끝 수입니다.` + (g.over ? " " + g.over.text : "")); if (!g.over) startClock(); }
+    if (view === null) { say(`${n}수 — 끝 수` + (g.over ? " " + g.over.text : "")); if (!g.over) startClock(); }
     else { stopClock(); const m = k ? g.moves[k - 1] : null; say(`${k}수째 판(모두 ${n}수)${m ? " — " + CNAME(m.c) + " " + label(m.i) : ""}`); }
     renderAll();
     if (view === null && ava() && isAiTurn() && !busy) aiMove();
@@ -452,6 +459,7 @@
     const close = h("button", "btn", "닫기"); close.type = "button"; close.addEventListener("click", () => { box.hidden = true; }); head.appendChild(close);
     box.appendChild(head);
     box.appendChild(lookChips(renderSettings));
+    if (SF && SF.settingRow) box.appendChild(SF.settingRow(() => { renderSettings(); renderSetup(); if (g) renderPlayers(); }));   // 12-03 사범 얼굴 모양(지금 · 옛 PC 게임풍 · 격투 대전풍)
     box.appendChild(chips("소리", "sound", [{ v: true, t: "돌 소리 · 목소리" }, { v: false, t: "끄기" }], renderSettings));
     if (window.Sfx) { const r = h("div", "pr-opt"); r.appendChild(h("span", "pr-lab", "효과음 음량")); r.appendChild(Sfx.control("")); box.appendChild(r); }
     box.appendChild(chips("착점 확인", "confirm", [{ v: true, t: "켜기 <small>두 번 눌러 착점</small>" }, { v: false, t: "끄기" }], renderSettings));
@@ -462,11 +470,49 @@
       .concat([[!Voice.on(), "기기 목소리", () => { Voice.setPack(""); renderSettings(); }]])));
     box.appendChild(h("p", "sub", "초읽기 목소리 고르기는 바둑 대국실 설정과 함께 씁니다."));
   }
+  // 12-03: 룰 줄의 삼삼 · 사사 · 장목 작은 그림(글자 높이, 위아래 음수 여백이라 줄 높이 그대로) — 검은 돌 + 붉은 × 가 그 자리
+  const ruleIco = (key, label) => {
+    const G = { "33": [4, [[0, 2], [1, 2], [2, 0], [2, 1]], [2, 2]], "44": [4, [[0, 3], [1, 3], [2, 3], [3, 0], [3, 1], [3, 2]], [3, 3]], "6": [6, [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]], [5, 1]] }[key];
+    const n = G[0], rows = key === "6" ? 3 : n, w = 3.5 * 2 + (n - 1) * 5, hh = 3.5 * 2 + (rows - 1) * 5, P = v => 3.5 + v * 5;
+    let s = `<svg class="om-rule-ico" viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" role="img" aria-label="${label}"><title>${label}</title><rect width="${w}" height="${hh}" rx="2" fill="#e3bd6f"/>`;
+    for (let i = 0; i < n; i++) s += `<path d="M${P(i)} 1.5V${hh - 1.5}" stroke="#3a2a12" stroke-width=".35"/>`;
+    for (let j = 0; j < rows; j++) s += `<path d="M1.5 ${P(j)}H${w - 1.5}" stroke="#3a2a12" stroke-width=".35"/>`;
+    G[1].forEach(([x, y]) => { s += `<circle cx="${P(x)}" cy="${P(y)}" r="2.1" fill="#181818"/>`; });
+    const [x, y] = G[2].map(P);
+    return s + `<path d="M${x - 1.9} ${y - 1.9}L${x + 1.9} ${y + 1.9}M${x + 1.9} ${y - 1.9}L${x - 1.9} ${y + 1.9}" stroke="#c0281c" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  };
+  const I33 = ruleIco("33", "삼삼: 열린 삼 둘이 한꺼번에"), I44 = ruleIco("44", "사사: 사 둘이 한꺼번에"), I6 = ruleIco("6", "장목: 여섯 이상 이어짐");
   const RULE_NOTE = {
     free: "<b>자유룰</b> — 돌 다섯(또는 그 이상)이 먼저 이어지면 이겨요. 아무 데나 둘 수 있어요. 처음이라면 이걸로!",
-    renju: "<b>렌주룰</b> — 먼저 두는 흑만 <b>삼삼 · 사사 · 장목(여섯 이상)</b> 자리에 둘 수 없어요(금수, 판에 × 표시). 백은 자유이고 여섯 이상도 이겨요.",
-    korean: "<b>일반룰</b> — 흑 · 백 모두 <b>삼삼</b>은 둘 수 없어요. 꼭 다섯이어야 이기고, 여섯 이상은 이긴 것이 아니에요. 사삼 · 사사는 돼요."
+    renju: `<b>렌주룰</b> — 먼저 두는 흑만 <b>삼삼${I33} · 사사${I44} · 장목${I6}</b> 자리에 못 둬요(금수, 판에 ×). 백은 자유, 여섯 이상도 이겨요.`,
+    korean: `<b>일반룰</b> — 흑 · 백 모두 <b>삼삼${I33}</b>은 못 둬요. 꼭 다섯이어야 이기고, 여섯 이상은 승이 아니에요. 사삼 · 사사는 돼요.`
   };
+  // 대국 시작 화면의 초읽기 목소리 고르기(12-02, 바둑 · 장기 대국실과 같은 모양) — 녹음 1~3 · 기기 목소리 · 삑. 누르면 짧게 들려 줌
+  function voiceChips() {
+    const cur = getVoice().count === false ? "beep" : window.Voice && Voice.on() ? "rec:" + Voice.pack() : "tts";
+    const opts = (window.Voice ? Voice.packs.map(o => ({ v: "rec:" + o.id, t: "🎙 " + o.t.replace("녹음 ", "") })) : [])
+      .concat([{ v: "tts", t: "기기 목소리" }, { v: "beep", t: "삑 소리" }]);
+    const hear = v => {
+      const was = S.sound; S.sound = true;
+      if (v === "beep") { beep(false); setTimeout(() => beep(false), 1000); setTimeout(() => beep(true), 2000); }
+      else if (v.startsWith("rec:")) Voice.say(["t30", "tl1", "tl2", "tl3"]);
+      else { if (window.Voice) Voice.stop(); speak("삼십 초. 하나, 둘, 셋"); }
+      S.sound = was;
+    };
+    const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", "목소리"));
+    const box = h("div", "levels"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "초읽기 목소리");
+    opts.forEach(o => {
+      const b = h("button", "chip" + (cur === o.v ? " on" : ""), o.t); b.type = "button"; b.setAttribute("aria-pressed", cur === o.v);
+      b.addEventListener("click", () => {
+        store.set("bj.voice", Object.assign(getVoice(), { count: o.v !== "beep" }));
+        if (o.v !== "beep" && window.Voice) Voice.setPack(o.v.startsWith("rec:") ? o.v.slice(4) : "");
+        hear(o.v); renderSetup();
+      });
+      box.appendChild(b);
+    });
+    const t = h("button", "chip", "▶ 들어 보기"); t.type = "button"; t.addEventListener("click", () => hear(cur)); box.appendChild(t);
+    row.appendChild(box); return row;
+  }
   function renderSetup() {
     const box = ui.setup; if (!box) return;
     box.textContent = "";
@@ -492,11 +538,13 @@
       first.appendChild(ok); box.appendChild(first);
     }
     box.appendChild(chips("규칙", "rule", Object.keys(R.RULES).map(k => ({ v: k, t: R.RULES[k] }))));
-    box.appendChild(h("p", "om-rule-note", RULE_NOTE[S.rule] + ` <a href="book.html?f=${encodeURIComponent("omok/01-rules/README.md")}">그림으로 보기</a>`));
+    // 12-03: 세 규칙 글을 한 칸에 겹쳐 두고 고른 것만 보임 — 칸 높이는 늘 가장 긴 글이라, 규칙을 바꿔도 아래 칸이 움직이지 않음
+    const link = ` <a href="book.html?f=${encodeURIComponent("omok/01-rules/README.md")}">그림으로 보기</a>`;
+    box.appendChild(h("div", "om-rule-note", Object.keys(RULE_NOTE).map(k => `<p${k === S.rule ? "" : ' class="off" aria-hidden="true"'}>${RULE_NOTE[k]}${link}</p>`).join("")));
     box.appendChild(chips("상대", "opp", [{ v: "ai", t: "AI <small>여섯 단계</small>" }, { v: "human", t: "사람끼리 <small>한 기기</small>" }, { v: "aivai", t: "AI 대 AI <small>관전</small>" }]));
     if (vsAI()) {
-      box.appendChild(chips("AI 세기", "level", AI.LEVELS.map(l => ({ v: l.lv, t: `${l.name} <small>${l.grade}</small>` }))));
-      box.appendChild(h("p", "sub pr-plan", `<b>${LV(S.level).name}</b> — ${LV(S.level).who}`));
+      box.appendChild(chips("AI 세기", "level", AI.LEVELS.map(l => ({ v: l.lv, t: `${SF ? SF.mini(SF.omok(l.lv, l)) : ""}${l.name} <small>${l.grade}</small>` }))));
+      box.appendChild(SF ? h("div", "", SF.card(SF.omok(S.level, LV(S.level)))) : h("p", "sub pr-plan", `<b>${LV(S.level).name}</b> — ${LV(S.level).who}`));
       box.appendChild(chips("내 돌", "color", [{ v: "black", t: "흑 <small>먼저(선)</small>" }, { v: "white", t: "백" }, { v: "nigiri", t: "돌 가리기" }]));
     }
     if (ava()) {
@@ -504,12 +552,15 @@
         const row = h("div", "pr-opt"), name = k === "aiB" ? "흑 AI" : "백 AI"; row.appendChild(h("span", "pr-lab", name));
         const sel = h("select", "pr-sel"); sel.setAttribute("aria-label", name);
         AI.LEVELS.forEach(l => { const o = h("option"); o.value = l.lv; o.textContent = `${l.name}(${l.grade})`; o.selected = +S[k] === l.lv; sel.appendChild(o); });
-        sel.addEventListener("change", () => { S[k] = +sel.value; saveS(); });
+        sel.addEventListener("change", () => { S[k] = +sel.value; saveS(); vsBox(); });
         row.appendChild(sel); box.appendChild(row);
       });
-      box.appendChild(chips("빠르기", "speed", [{ v: 300, t: "빠르게" }, { v: 1000, t: "보통" }, { v: 2500, t: "천천히" }]));
+      const vsEl = h("div"), vsBox = () => { if (SF) vsEl.innerHTML = SF.vs(SF.omok(S.aiB, LV(S.aiB)), SF.omok(S.aiW, LV(S.aiW)), "흑", "백"); };
+      vsBox(); box.appendChild(vsEl);
+      box.appendChild(chips("빠르기", "speed", [{ v: 800, t: "빠르게" }, { v: 2500, t: "보통" }, { v: 6000, t: "천천히" }]));
     }
     box.appendChild(chips("초읽기", "byo", [{ v: "none", t: "없음" }, { v: "30x3", t: "30초 3회" }, { v: "30x5", t: "30초 5회" }]));
+    if (S.byo && S.byo !== "none") box.appendChild(voiceChips());
     box.appendChild(h("p", "sub", '착점 확인 · 소리 · 판 모양은 <button class="btn" type="button" data-open-set>⚙ 설정</button> 에서.'));
     box.lastChild.querySelector("[data-open-set]").addEventListener("click", openSettings);
     const log = store.get(LOG, []).slice(0, 5);
@@ -538,9 +589,10 @@
         const running = clk.side === c, left = running ? clk.left : b.sec;
         clock = `<span class="pr-clock${running && left <= 10 ? " hurry" : ""}">${left}<small>초 · ${"●".repeat(Math.max(0, clk.per[c]))}${"○".repeat(Math.max(0, b.n - clk.per[c]))}</small></span>`;
       }
-      return `<div class="pr-pl${turn ? " turn" : ""}"><i class="pr-st ${c === 1 ? "b" : "w"}"></i><b></b><small>${CNAME(c)}${c === 1 ? " · 선" : ""}</small>${clock}</div>`;
+      const ch = charOf(c), st = `<i class="pr-st ${c === 1 ? "b" : "w"}"></i>`;
+      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${CNAME(c)}${c === 1 ? " · 선" : ""}${ch ? " · " + esc(ch.rank) : ""}</small>${clock}</div>`;
     }).join("");
-    ui.players.querySelectorAll(".pr-pl b").forEach((x, k) => { x.textContent = nameOf(k + 1) + (busy && g.toPlay === k + 1 ? " · 생각 중…" : ""); });
+    ui.players.querySelectorAll(".pr-pl b").forEach((x, k) => { const ch = charOf(k + 1); x.textContent = (ch ? ch.name : nameOf(k + 1)) + (busy && g.toPlay === k + 1 ? " · 생각 중…" : ""); });
   }
   function renderConfirm() {
     ui.confirm.hidden = !(ghost >= 0 && S.confirm && view === null);
@@ -549,7 +601,7 @@
   function renderStatus() {
     const on = S.status && g && !g.over && view === null;
     ui.status.hidden = !on;
-    if (on) ui.status.textContent = "형세 · " + AI.status(g.board, g.toPlay, g.rule);
+    if (on) ui.status.textContent = ui.status.title = "형세 · " + AI.status(g.board, g.toPlay, g.rule);
   }
   function renderAll() {
     if (!g) return;
@@ -557,8 +609,8 @@
     const live = view === null, n = g.moves.length;
     ui.info.textContent = `15줄 · ${R.RULES[g.rule]} · ${live ? n : view + "/" + n}수` + (g.over ? " · " + g.over.text : "");
     const A = ui.acts;
-    A.undo.disabled = busy || !n; A.resign.disabled = !!g.over; A.hint.disabled = !myTurn();
-    A.retry.hidden = !((vsAI() || ava()) && isAiTurn() && !busy);
+    A.undo.disabled = !n; A.resign.disabled = !!g.over; A.hint.disabled = !!g.over; // 수마다 잠갔다 풀면 깜빡여서(12-02) — 누르면 처리 함수가 막음
+    A.retry.hidden = !((vsAI() || (ava() && aiFail)) && isAiTurn() && !busy);
     A.pause.hidden = !ava() || !!g.over; A.pause.textContent = paused ? "▶ 이어 보기" : "⏸ 멈춤";
     A.undo.hidden = A.resign.hidden = A.hint.hidden = ava();
     root.querySelector(".om-helps").querySelectorAll("button").forEach(b => { const on = !!S[b.dataset.help]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
@@ -640,7 +692,7 @@
     });
     svg.addEventListener("focus", () => g && cursor >= 0 && drawBoard()); svg.addEventListener("blur", () => g && cursor >= 0 && drawBoard());
     act("place").addEventListener("click", () => { if (ghost >= 0) commit(ghost); });
-    act("unghost").addEventListener("click", () => { ghost = -1; drawBoard(); renderConfirm(); say("취소했어요."); });
+    act("unghost").addEventListener("click", () => { ghost = -1; drawBoard(); renderConfirm(); say("취소"); });
     act("undo").addEventListener("click", undo);
     act("hint").addEventListener("click", runHint);
     act("resign").addEventListener("click", resign);
@@ -653,7 +705,7 @@
     act("save").addEventListener("click", () => {
       if (!g) return;
       const d = new Date(), stamp = ymd(d).replace(/-/g, "") + "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
-      download(g.toSGF(), `오목_${stamp}.sgf`); say("기보를 SGF 로 내려받았어요.");
+      download(g.toSGF(), `오목_${stamp}.sgf`); say("SGF 저장함");
     });
     act("new").addEventListener("click", () => showSetup(true));
     act("settings").addEventListener("click", () => { if (ui.settings.hidden) openSettings(); else ui.settings.hidden = true; });

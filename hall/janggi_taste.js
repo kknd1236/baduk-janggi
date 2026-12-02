@@ -5,21 +5,21 @@
   "use strict";
   const LEVELS = [
     { name: "차(車)", movers: [["R", 0, 9]], blocks: [[0, 4]], stars: [[0, 5], [6, 5], [6, 1]],
-      say: "차는 앞 · 뒤 · 옆으로 쭉쭉! 다른 말에 막히기 전까지 몇 칸이든 갈 수 있어요. 별 세 개를 모아 볼까요?" },
+      say: "차는 앞 · 뒤 · 옆으로 쭉쭉 — 막히기 전까지 몇 칸이든. 별 세 개를 모아 봐!" },
     { name: "마(馬)", movers: [["H", 1, 9]], blocks: [[1, 7]], stars: [[2, 7], [3, 5], [5, 4]],
-      say: "마는 곧게 한 칸 가고 비스듬히 한 칸, 「날 일(日)」 자 모양으로 뛰어요. 곧게 가는 첫 칸이 막히면 그쪽으로는 못 가요(멱)." },
+      say: "마는 곧게 한 칸 + 비스듬히 한 칸, 「날 일(日)」 자로 뜀. 곧게 가는 첫 칸이 막히면 그쪽은 못 가(멱)." },
     { name: "상(象)", movers: [["E", 2, 9]], blocks: [[3, 7]], stars: [[0, 6], [2, 3], [5, 1]],
-      say: "상은 곧게 한 칸, 비스듬히 두 칸 — 마보다 한 칸 더 멀리 가는 「쓸 용(用)」 자 길이에요. 가는 길에 말이 있으면 막혀요." },
+      say: "상은 곧게 한 칸 + 비스듬히 두 칸, 「쓸 용(用)」 자 길. 가는 길에 말이 있으면 막힘." },
     { name: "포(包)", movers: [["C", 1, 7]], blocks: [[1, 4], [4, 7], [6, 2], [4, 6]], stars: [[1, 2], [7, 7], [8, 2]],
-      say: "포는 꼭 다른 말 하나를 뛰어넘어야 움직여요. 넘을 말(다리)이 없으면 못 가요! 그리고 포끼리는 넘지 못해요." },
+      say: "포는 꼭 말 하나를 넘어야 움직임 — 넘을 말(다리)이 없으면 못 가! 포끼리는 못 넘음." },
     { name: "궁 · 사", movers: [["K", 4, 8]], blocks: [], stars: [[3, 7], [5, 9], [3, 9]],
-      say: "궁과 사는 궁성(엑스 자가 그려진 네모) 밖으로 못 나가요. 선을 따라 한 칸씩 — 대각선 선이 있는 곳은 비스듬히도 갈 수 있어요." },
+      say: "궁과 사는 궁성(엑스 자 네모) 밖으로 못 나감. 선 따라 한 칸씩 — 대각선 선이 있으면 비스듬히도." },
     { name: "졸(卒)", movers: [["P", 4, 6]], blocks: [], stars: [[3, 5], [3, 3], [4, 1]],
-      say: "졸은 앞이나 옆으로 한 칸. 뒤로는 절대 못 가요! 상대 궁성에 들어가면 선을 따라 앞 대각선으로도 갈 수 있어요." },
+      say: "졸은 앞이나 옆으로 한 칸, 뒤로는 절대 못 가! 상대 궁성 안에선 선 따라 앞 대각선으로도." },
     { name: "차와 포", movers: [["C", 0, 9], ["R", 4, 9]], blocks: [], stars: [[8, 9], [0, 2]],
-      say: "이번엔 말이 둘! 말을 눌러 고른 다음 움직여요. 포는 다리가 있어야 뛰지요 — 차를 다리로 놓아 줄 수 있을까요?" },
+      say: "이번엔 말이 둘! 눌러 고르고 움직여. 포는 다리가 있어야 뜀 — 차를 다리로 놓아 줄 수 있을까?" },
     { name: "마와 졸", movers: [["H", 2, 8], ["P", 3, 6]], blocks: [], stars: [[4, 5], [2, 3], [5, 2]],
-      say: "졸이 길을 막으면 마가 못 뛰어요(멱). 누구를 먼저 움직일지 생각해 봐요!" }
+      say: "졸이 길을 막으면 마가 못 뜀(멱). 누구를 먼저 움직일까?" }
   ];
 
   // 가장 짧은 길: (말 자리들, 모은 별) 상태로 너비 우선 찾기
@@ -90,7 +90,7 @@
     const msg = box.querySelector(".msg"), sayEl = box.querySelector(".jsay"), chips = box.querySelector(".levels"), countEl = box.querySelector(".jcount");
     let li = 0, ps, sel, got, n, done, setupView = false, autoT = null;
     const stopAuto = () => { clearTimeout(autoT); autoT = null; };
-    const auto = autoSwitch(box, on => { if (!on && autoT) { stopAuto(); msg.textContent = msg.textContent.replace(/ 곧 다음 말로 넘어가요…$/, ""); } });
+    const auto = autoSwitch(box, on => { if (!on && autoT) { stopAuto(); msg.textContent = msg.textContent.replace(/ 곧 다음 말…$/, ""); } });
     const best = LEVELS.map(L => shortest(L, M));
     const KEY = "bj.janggi.taste.v1";
     let cleared; try { cleared = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { cleared = new Set(); }
@@ -117,16 +117,16 @@
         resumeSet("taste", a => { a.level = "말"; a.at["말"] = { id: L.name, ok: true }; });
         const b = best[li];
         msg.className = "msg ok";
-        msg.textContent = n <= b ? `와, 다 모았네! ${n}수 — 가장 짧은 길(${b}수)로 왔구나. 할아버지도 깜짝 놀랐단다.`
-                                 : `다 모았어요! ${n}수. 가장 짧은 길은 ${b}수란다 — 한 번 더 해 볼까?`;
+        msg.textContent = n <= b ? `와, 다 모았네! ${n}수 — 가장 짧은 길(${b}수)로 왔구나.`
+                                 : `다 모았다! ${n}수 · 가장 짧은 길은 ${b}수 — 한 번 더?`;
         renderChips();
         root.dispatchEvent && root.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box, text: "好" } }));
         if (auto.checked) {
           const to = li + 1 < LEVELS.length ? li + 1 : LEVELS.findIndex((_, i) => !cleared.has(i));
-          if (to >= 0) { msg.textContent += " 곧 다음 말로 넘어가요…"; autoT = setTimeout(() => { autoT = null; load(to); }, AUTO_MS); }
-          else msg.textContent += " 여덟 판을 모두 마쳤어요! 이제 박보에 도전해 볼까요?";
+          if (to >= 0) { msg.textContent += " 곧 다음 말…"; autoT = setTimeout(() => { autoT = null; load(to); }, AUTO_MS); }
+          else msg.textContent += " 여덟 판 다 마침! 이제 박보에 도전?";
         }
-      } else { msg.className = "msg"; msg.textContent = L.movers.length > 1 ? "말을 눌러 고르고, 초록 점으로 움직여요." : "초록 점이 갈 수 있는 곳이에요."; }
+      } else { msg.className = "msg"; msg.textContent = L.movers.length > 1 ? "말을 골라 초록 점으로" : "초록 점이 갈 수 있는 곳"; }
       draw({ id: "m" + sel, from });
     }
     function load(i) {
@@ -136,7 +136,7 @@
       ps = L.movers.map(m => [m[1], m[2]]); sel = 0; got = new Set(); n = 0; done = false;
       sayEl.textContent = L.say;
       countEl.textContent = `0수 · 별 0/${L.stars.length}`;
-      msg.className = "msg"; msg.textContent = `${L.name}로 별을 모두 모아 보세요. 초록 점을 누르면 움직여요.`;
+      msg.className = "msg"; msg.textContent = `${L.name}${/^상/.test(L.name) ? "으로" : "로"} 별을 다 모아 봐 — 초록 점을 누르면 움직임`;
       renderChips(); draw();
     }
     function renderChips() {
@@ -154,7 +154,7 @@
     box.querySelector("[data-act=setup]").addEventListener("click", () => {
       if (setupView) { load(li); return; }
       stopAuto(); setupView = true; renderChips(); draw();
-      msg.className = "msg"; msg.textContent = "첫 상차림 한 가지 예: 위가 한(漢 · 빨강), 아래가 초(楚 · 초록). 초가 먼저 둬요.";
+      msg.className = "msg"; msg.textContent = "첫 상차림 예 — 위 한(漢 · 빨강), 아래 초(楚 · 초록) · 초가 먼저";
     });
     // 이어 풀기: 마지막에 하던 판 — 다 모았으면 다음 판(마지막 판이면 안 깬 판), 아니면 그 판
     const r = ((resumeGet("taste") || {}).at || {})["말"];

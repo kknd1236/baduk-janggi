@@ -39,10 +39,10 @@
   }
   // c: { opp: "vs"|"ava"|"human", rank, size, handicap, level, a, b(AI 대 AI 두 편) } → { mult } | { no: 까닭 }
   function odds(c) {
-    if (c.opp === "human") return { no: "사람끼리 두는 판에는 내기를 걸 수 없어요." };
+    if (c.opp === "human") return { no: "사람끼리 두는 판은 내기 못 걺." };
     if (c.opp === "ava") {
-      if (c.a !== c.b) return { no: "AI 대 AI 내기는 두 AI 의 세기가 같을 때만 걸 수 있어요." };
-      if (c.handicap) return { no: "AI 대 AI 내기는 호선만 걸 수 있어요." };
+      if (c.a !== c.b) return { no: "AI 대 AI 내기는 두 AI 세기가 같을 때만." };
+      if (c.handicap) return { no: "AI 대 AI 내기는 호선만." };
       return { mult: 1 };
     }
     let m = B ? (BADUK_RANK[c.rank] || 1) * handiMult(c.handicap) : O ? (OMOK_LV[c.level] || 1) * (c.black && c.rule !== "renju" ? .7 : 1) : JANGGI_LV[c.level] || 1;
@@ -104,17 +104,17 @@
     put(null);
     const row = W.settle(r.id, o);
     if (row) {
-      const word = row.result === "win" ? "이겼습니다" : row.result === "lose" ? "졌습니다" : "돌려받았습니다";
+      const word = row.result === "win" ? "이김" : row.result === "lose" ? "짐" : "돌려받음";
       last = { key: r.key, cls: row.result, text: `${text || word} · ${row.net > 0 ? "+" : ""}${fmt(row.net)}` };
     }
     paint();
     return row;
   }
-  const refund = (why) => { const r = rec(); if (r) close({ payout: r.stake, result: "push", note: `${r.note} · 무효(${why})` }, `내기 무효(${why}) — 건 돈을 돌려받았습니다`); };
+  const refund = (why) => { const r = rec(); if (r) close({ payout: r.stake, result: "push", note: `${r.note} · 무효(${why})` }, `내기 무효(${why}) — 건 돈 돌려받음`); };
   function result(winner, why) { // winner: 편 값 | null(비김)
     const r = rec(); if (!r) return;
     const mine = r.ava ? r.pick : r.me;
-    if (!winner) close({ payout: r.stake, result: "push", note: `${r.note} · ${why}` }, "비겼습니다 — 건 돈을 돌려받았습니다");
+    if (!winner) close({ payout: r.stake, result: "push", note: `${r.note} · ${why}` }, "비김 — 건 돈 돌려받음");
     else if (winner === mine) close({ payout: winAmount(r.stake, r.mult), note: `${r.note} · ${why}` });
     else close({ payout: 0, note: `${r.note} · ${why}` });
   }
@@ -135,7 +135,7 @@
       if (id) put({ id, key: now.key, stake: it.stake, mult: o.mult, note, ava: now.cond.opp === "ava", pick: it.pick,
         me: B || O ? ROOM._state().me : now.g.me, cond: now.cond, moves: now.moves });
       if (id && O) ROOM.helpsOff(); // 내기 판은 도움 표시를 끄고 시작
-      else last = { key: now.key, cls: "push", text: o.no || "돈이 모자라 내기 없이 둡니다." };
+      else last = { key: now.key, cls: "push", text: o.no || "돈이 모자라 내기 없이 둠" };
     }
     paint();
   });
@@ -147,7 +147,7 @@
     if (O) return result(d.over.winner || null, d.over.winner ? d.over.how === "five" ? "다섯" : d.over.text : "비김");
     if (!B) {
       const end = d.end || {}, why = String(end.why || "");
-      if (/빅장/.test(why)) return void close({ payout: r.stake, result: "push", note: `${r.note} · 빅장` }, "빅장 — 건 돈을 돌려받았습니다");
+      if (/빅장/.test(why)) return void close({ payout: r.stake, result: "push", note: `${r.note} · 빅장` }, "빅장 — 건 돈 돌려받음");
       return result(end.winner || null, why);
     }
     const o = d.over || {}, why = o.text || "";
@@ -164,7 +164,7 @@
     const pos = { N: g.N, board: Array.from(g.board), ko: g.ko, toPlay: g.toPlay, komi: g.komi, setupB: g.setup.b.length, setupW: g.setup.w.length,
       moves: g.moves.map(m => ({ c: m.c, i: m.i })), prev: [sn[sn.length - 1], sn[sn.length - 2]].filter(Boolean).map(q => ({ board: Array.from(q.board), ko: q.ko })) };
     return new Promise((res, rej) => {
-      const wk = new Worker("play_net.js?v=12");
+      const wk = new Worker("play_net.js?v=15");
       const t = setTimeout(() => done(new Error("시간 초과")), 90000);
       const done = (err, v) => { clearTimeout(t); wk.terminate(); err ? rej(err) : res(v); };
       wk.onerror = e => done(new Error(e.message || "워커 오류"));
@@ -227,8 +227,8 @@
       intent = null; warn = "";
       if (!on) return;
       const o = odds(setupCond());
-      if (!o.mult) warn = o.no + " 내기 칸을 끄면 그냥 둘 수 있어요.";
-      else if (stake < 100 || !W.canBet(stake)) warn = "걸 돈을 고르세요(엽전을 눌러 쌓기). 내기 칸을 끄면 그냥 둘 수 있어요.";
+      if (!o.mult) warn = o.no + " 내기 칸을 끄면 그냥 둠.";
+      else if (stake < 100 || !W.canBet(stake)) warn = "걸 돈을 골라(엽전을 눌러 쌓기). 내기 칸을 끄면 그냥 둠.";
       if (warn) { block(e); paint(true); return; }
       intent = { stake, pick };
       setTimeout(() => { intent = null; }, 0);
@@ -244,13 +244,13 @@
     if (now.over) return;
     if (B && e.target.closest("[data-act=score]")) {
       const min = Math.round(r.cond.size * r.cond.size / 3);
-      if (now.moves.length < min) { block(e); window.alert(`내기 판의 계가 신청은 ${min}수부터 할 수 있어요(지금 ${now.moves.length}수).`); }
+      if (now.moves.length < min) { block(e); window.alert(`내기 판 계가 신청은 ${min}수부터(지금 ${now.moves.length}수)`); }
       return;
     }
     const v = VOID.find(([sel]) => e.target.closest(sel));
     if (!v || e.target.closest(v[0]).disabled) return;
     if (v[1] === "형세판단" && B && ROOM._state().judge) return;
-    if (!window.confirm(`「${v[1]}」을(를) 쓰면 이번 내기는 무효가 됩니다(건 돈 ${fmt(r.stake)}은 돌려받고, 치부책에 비김으로 남아요). 쓸까요?`)) return block(e);
+    if (!window.confirm(`「${v[1]}」을(를) 쓰면 이 내기는 무효(건 돈 ${fmt(r.stake)} 돌려받음 · 치부책엔 비김). 쓸까?`)) return block(e);
     refund(v[1]);
   }, true);
 
@@ -304,11 +304,11 @@
         coins.appendChild(clr);
         col.appendChild(coins);
         col.appendChild(h("p", "ng-sum", stake ? `건 돈 ${fmt(stake)} · 이기면 ${fmt(winAmount(stake, o.mult))} 받음 (배당 1 : ${o.mult}${o.challenge ? " · 도전" : ""})`
-          : money < 100 ? "가진 돈이 100냥보다 적어 걸 수 없어요. 놀이판의 객주에서 밑천을 빌릴 수 있습니다." : `엽전을 눌러 쌓으세요 (배당 1 : ${o.mult}${o.challenge ? " · 도전" : ""}).`));
-        if (O && setupCond().opp !== "ava") col.appendChild(h("p", "sub ng-msg", "지거나 기권 · 시간패면 잃고, 비기면 돌려받아요. 무르기 · 힌트 · 위협 표시 · 형세 한 줄을 쓰면 무효(돌려받음). 자유 · 일반룰에서 흑을 잡으면 배당이 0.7배예요."));
-        else if (setupCond().opp !== "ava") col.appendChild(h("p", "sub ng-msg", "지거나 기권 · 시간패면 잃고, 비김 · 빅장은 돌려받아요. 무르기 · 조언 · 형세판단 · 해설을 쓰면 무효(돌려받음)."));
+          : money < 100 ? "가진 돈이 100냥 아래라 못 걺 — 놀이판 객주에서 밑천을 빌릴 수 있음" : `엽전을 눌러 쌓기 (배당 1 : ${o.mult}${o.challenge ? " · 도전" : ""}).`));
+        if (O && setupCond().opp !== "ava") col.appendChild(h("p", "sub ng-msg", "지거나 기권 · 시간패면 잃음, 비기면 돌려받음. 무르기 · 힌트 · 위협 표시 · 형세 한 줄을 쓰면 무효(돌려받음). 자유 · 일반룰 흑은 배당 0.7배."));
+        else if (setupCond().opp !== "ava") col.appendChild(h("p", "sub ng-msg", "지거나 기권 · 시간패면 잃음, 비김 · 빅장은 돌려받음. 무르기 · 조언 · 형세판단 · 해설을 쓰면 무효(돌려받음)."));
       }
-      if (r) col.appendChild(h("p", "sub ng-msg", `두던 내기 판(${fmt(r.stake)})이 있어요 — 이어 두지 않고 새 판을 시작하면 그 내기는 진 것으로 닫힙니다.`));
+      if (r) col.appendChild(h("p", "sub ng-msg", `두던 내기 판(${fmt(r.stake)}) 있음 — 이어 두지 않고 새 판을 열면 진 것으로 닫힘`));
       if (warn) col.appendChild(h("p", "ng-warn", warn));
     }
     box.appendChild(col);
@@ -322,7 +322,7 @@
       : `내기 · ${r.ava ? sideName(r.pick) + " 승에 " : "건 돈 "}${fmt(r.stake)} · 이기면 ${fmt(winAmount(r.stake, r.mult))}`;
     else if (last && now && last.key === now.key) { text = last.text; cls = " " + last.cls; }
     if (!text) { if (strip.parentNode) strip.remove(); return; }
-    if (strip.textContent !== text) strip.textContent = text;
+    if (strip.textContent !== text) { strip.textContent = text; strip.title = text; }
     if (strip.className !== "ng-strip" + cls) strip.className = "ng-strip" + cls;
     if (strip.parentNode !== game) game.insertBefore(strip, game.firstChild);
   }

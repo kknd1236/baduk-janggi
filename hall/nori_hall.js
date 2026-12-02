@@ -66,7 +66,7 @@
       var li = h('li', 'nh-dare' + (d.done ? ' done' : ''));
       var seal = h('i', 'nq-seal', '印'); seal.setAttribute('aria-hidden', 'true');
       var t = h('div', null, d.text);
-      t.appendChild(h('small', null, d.done ? '해냈습니다' : d.n + ' / ' + d.need));
+      t.appendChild(h('small', null, d.done ? '해냄' : d.n + ' / ' + d.need));
       li.appendChild(seal); li.appendChild(t);
       box.appendChild(li);
     });
@@ -115,7 +115,7 @@
     var box = $('nhTable');
     box.textContent = '';
     var games = Object.keys(NAME).filter(function (g) { return W.stats(g).rounds; });
-    if (!games.length) { box.appendChild(h('p', 'nh-fine', '아직 냥을 걸고 친 판이 없습니다.')); return; }
+    if (!games.length) { box.appendChild(h('p', 'nh-fine', '아직 냥 걸고 친 판 없음')); return; }
     var table = h('table'), tr = table.createTHead().insertRow();
     ['놀이', '판', '승률', '연승', '큰 판', '손익'].forEach(function (x) { tr.appendChild(h('th', null, x)); });
     var body = table.createTBody();
@@ -138,14 +138,14 @@
     var box = $('nhStory'), now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     box.textContent = '';
     var rows = W.history().filter(function (r) { return r.t >= from && r.kind === 'round' && r.result === 'win' && r.net > 0; });
-    if (!rows.length) { box.appendChild(h('p', 'nh-fine', '이달에 이긴 판이 아직 없습니다.')); return; }
+    if (!rows.length) { box.appendChild(h('p', 'nh-fine', '이달에 이긴 판 아직 없음')); return; }
     var r = rows.reduce(function (a, b) { return score(b) > score(a) ? b : a; });
     var d = new Date(r.t), hour = d.getHours();
     var when = hour < 6 ? '깊은 밤' : hour < 11 ? '아침' : hour < 17 ? '한낮' : hour < 21 ? '저녁' : '밤';
     var before = r.bal - r.net;
-    var tail = r.net >= before ? '주머니가 한 판에 갑절이 넘게 불었습니다.' : r.bet && r.payout >= r.bet * 3 ? '건 돈이 몇 곱이 되어 돌아왔습니다.' : '자산은 ' + N.fmt(r.bal) + '이 되었습니다.';
+    var tail = r.net >= before ? '주머니가 한 판에 갑절 넘게 불었다.' : r.bet && r.payout >= r.bet * 3 ? '건 돈이 몇 곱으로 돌아왔다.' : '자산은 ' + N.fmt(r.bal) + '이 됐다.';
     var p = h('div', 'nh-story');
-    p.appendChild(h('p', null, date(r.t) + ' ' + when + ', ' + (NAME[r.game] || r.game) + ' 자리. ' + (r.bet ? N.fmt(r.bet) + '을 걸고 ' : '') + N.signed(r.net) + '을 거두었습니다. ' + tail));
+    p.appendChild(h('p', null, date(r.t) + ' ' + when + ', ' + (NAME[r.game] || r.game) + ' 자리. ' + (r.bet ? N.fmt(r.bet) + '을 걸고 ' : '') + N.signed(r.net) + '을 거뒀다. ' + tail));
     if (r.note) p.appendChild(h('p', 'nh-fine', '치부책 적바림: ' + r.note));
     box.appendChild(p);
   }
@@ -174,7 +174,7 @@
       }
       cal.appendChild(c);
     }
-    $('nhMonthSum').textContent = played ? '이달 ' + played + '판 · 손익 ' + N.signed(total) : '이 달에는 친 판이 없습니다.';
+    $('nhMonthSum').textContent = played ? '이달 ' + played + '판 · 손익 ' + N.signed(total) : '이달엔 친 판 없음';
   }
 
   /* ── 손님 도감 ── */
@@ -196,7 +196,7 @@
         var ol = card.appendChild(h('ol'));
         g[4].forEach(function (line, i) {
           var open = r.w >= NEED[i];
-          ol.appendChild(h('li', open ? '' : 'locked', open ? line : NEED[i] + '번 이기면 풀립니다'));
+          ol.appendChild(h('li', open ? '' : 'locked', open ? line : NEED[i] + '번 이기면 풀림'));
         });
         grid.appendChild(card);
       });

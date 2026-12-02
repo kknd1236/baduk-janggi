@@ -23,6 +23,8 @@
   const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   const DEF = { opp: "human", rank: "1d", size: 19, handicap: 4, color: "black", byo: "30x3", confirm: coarse, sound: true };
   let S = Object.assign({}, DEF, store.get("bj.play.settings", {}));
+  const SPD = v => [800, 2500, 6000].includes(+v) ? +v : !v ? 2500 : +v <= 300 ? 800 : +v <= 1000 ? 2500 : 6000; // AI 대 AI 수 사이(12-02 사용자 「2~3배 느리게」 — 옛 0.3/1/2~2.5초 → 0.8/2.5/6초)
+  S.speed = SPD(S.speed);
   let g = null, me = 1, view = null, ghost = -1, cursor = -1, busy = false, scoring = null, marks = [], fresh = -1, gameId = 0;
   let reviewData = null, judge = null, advice = null, recId = 0, tab = "play";
   // 판 모양 · 색 — 처음 한 번 고르고(bj.boardStyle.baduk), 다음부터는 그대로. 설정에서 바꿈.
@@ -80,21 +82,7 @@
   function clack(soft) {
     if (!S.sound) return;
     if (window.Sfx && Sfx.play(soft ? "stone-soft" : "stone")) return; // 녹음(sfx.js), 못 쓰면 아래 합성음
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === "suspended") audio.resume();
-      const t = audio.currentTime, len = .09;
-      const buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
-      const src = audio.createBufferSource(); src.buffer = buf;
-      const bp = audio.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = soft ? 1400 : 2300; bp.Q.value = 2.2;
-      const g1 = audio.createGain(); g1.gain.value = soft ? .5 : 1.1;
-      src.connect(bp).connect(g1).connect(audio.destination); src.start(t);
-      const o = audio.createOscillator(), g2 = audio.createGain();
-      o.type = "sine"; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(90, t + .08);
-      g2.gain.setValueAtTime(soft ? .15 : .35, t); g2.gain.exponentialRampToValueAtTime(.001, t + .1);
-      o.connect(g2).connect(audio.destination); o.start(t); o.stop(t + .12);
-    } catch (e) { /* 소리 없음 */ }
+    try { const a = new Audio("sfx/stone-go-" + (1 + Math.floor(Math.random() * 4)) + ".wav"); a.volume = soft ? .35 : .8; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* 소리 없음 */ } // 녹음을 못 쓰면 사용자가 준 바둑알 원본을 <audio> 로(합성음 안 씀)
   }
   // 목소리: 장기 대국실과 함께 쓰는 키 bj.voice = { name(SpeechSynthesisVoice.name, 빈 = 기본 한국어), rate, count(false 면 초읽기를 삑으로), pitch(바둑만 씀) }.
   //   기기마다 한국어 목소리가 다르니, 있는 목소리에 높낮이 · 빠르기를 바꾼 것을 더 둔다. 고르기 칸의 값은 "이름|높낮이|빠르기".
@@ -290,7 +278,7 @@
     return x;
   }
 
-  function say(t, cls) { msgEl.textContent = t; msgEl.className = "msg " + (cls || ""); }
+  function say(t, cls) { msgEl.textContent = t; msgEl.title = t; msgEl.className = "msg " + (cls || ""); }
   const vsAI = () => S.opp === "ai" || S.opp === "web";
   // AI 대 AI 관전(2026-11-29): 흑 · 백 AI 를 따로 고른다 — S.aiB · S.aiW = "web:1d"(브라우저 AI) | "ai:pro"(KataGo), S.speed = 수 사이 쉼(ms)
   const ava = () => S.opp === "aivai";
@@ -305,8 +293,13 @@
     return { eng, rank: fitRank(eng, r) };
   }
   const aiName = c => { const a = sideAI(c == null ? 3 - me : c); return (a.eng === "web" ? "브라우저 AI " : "KataGo ") + rankName(a.rank); };
-  let paused = false;
+  let paused = false, aiFail = false; // aiFail: AI 가 수를 못 냄 → 그때만 「AI 다시 두기」(AI 대 AI 에서 수마다 단추가 들락거려 줄이 흔들리던 것 막음)
   const isAiTurn = () => !!g && !g.over && !scoring && (ava() ? !paused : vsAI() && g.toPlay !== me);
+  // AI 사범 캐릭터(sabeom_face.js): AI 가 두는 쪽이면 { name, title, rank, … }, 사람이면 null
+  const SF = window.SabeomFace;
+  const charOf = c => { if (!SF || !(ava() || (vsAI() && c !== me))) return null; const a = sideAI(c), ch = SF.baduk(a.rank, a.eng), SB = window.Sabeom;
+    return SB && SB.pick && g ? SB.dress(ch, SB.pick({ vsAI: vsAI(), rank: a.rank, size: g.N, handicap: g.handicap })) : ch; };   // 수련장에서 고른 사범의 판이면 그 사범 얼굴
+  const callName = c => { const ch = charOf(c); return ch ? ch.name : nameOf(c); };   // 안내 줄에서 부르는 이름(사범 이름)
   const nameOf = c => ava() ? aiName(c) : vsAI() ? (c === me ? "나" : aiName(c)) : (g.meta && (c === 1 ? g.meta.black : g.meta.white)) || CNAME(c);
 
   // ── 착점
@@ -330,13 +323,13 @@
       const on = !scoring.has(grp[0]); grp.forEach(k => on ? scoring.add(k) : scoring.delete(k));
       clack(true); drawBoard(); renderScore(); return;
     }
-    if (view !== null) { say("지난 수를 보는 중이에요. ⏭ 를 눌러 끝 수로 가면 이어 둘 수 있어요."); return; }
-    if (g.over) { say("대국이 끝났어요. 새 판을 열거나 복기해 보세요."); return; }
-    if (ava()) { say("AI 끼리 두는 판이에요. ⏸ 로 멈추고 ◀ ▶ 로 지난 수를 볼 수 있어요."); return; }
-    if (busy || isAiTurn()) { say("상대가 생각 중이에요…"); return; }
+    if (view !== null) { say("지난 수 보는 중 — ⏭ 로 끝 수에 가면 이어 둠"); return; }
+    if (g.over) { say("대국 끝 — 새 판 또는 복기"); return; }
+    if (ava()) { say("AI 끼리 두는 판 — ⏸ 멈춤 · ◀ ▶ 지난 수"); return; }
+    if (busy || isAiTurn()) { say("상대 생각 중…"); return; }
     const r = g.tryPlay(i, g.toPlay);
     if (r.err) { say(ERR[r.err] || "둘 수 없는 자리예요.", "no"); ghost = -1; drawBoard(); renderConfirm(); return; }
-    if (S.confirm && ghost !== i) { ghost = i; drawBoard(); renderConfirm(); say(`${GB.label(i, g.N)} 에 둘까요? 같은 자리를 한 번 더 누르거나 [여기 착점]`); return; }
+    if (S.confirm && ghost !== i) { ghost = i; drawBoard(); renderConfirm(); say(`${GB.label(i, g.N)} 에 둘까? 한 번 더 누르거나 [여기 착점]`); return; }
     commit(i);
   }
   function commit(i) {
@@ -357,7 +350,7 @@
     judge = null;
     persist(); renderAll();
     if (isAiTurn()) {
-      if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, +S.speed || 1000); }
+      if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, SPD(S.speed)); }
       else aiMove();
     } else startClock();
   }
@@ -365,37 +358,39 @@
   // ── AI 차례
   async function aiMove() {
     if (!g || busy) return;
+    aiFail = false;
     const A = sideAI(g.toPlay);
     if (A.eng === "web") return webMove();
-    if (!aiReady()) { say("AI 가 준비되지 않았어요. 다리를 켜고 [AI 다시 두기]를 누르거나, 사람끼리 이어 두세요.", "no"); renderAll(); return; }
+    if (!aiReady()) { aiFail = true; say("AI 준비 안 됨 — 다리를 켜고 [AI 다시 두기]", "no"); renderAll(); return; }
     const id = gameId, c = g.toPlay;
-    busy = true; stopClock(); renderAll(); say(`${nameOf(c)}(${CNAME(c)})가 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
+    busy = true; stopClock(); renderAll(); say(`${callName(c)}(${CNAME(c)}) 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
     try {
       const r = await post("/genmove", payload({ color: c === 1 ? "B" : "W", rank: A.rank }), 120000);
       if (id !== gameId || !g || g.over) return;
       busy = false;
+      if (ava() && paused) { renderAll(); return; } // 멈춘 사이에 온 수는 버림
       const i = GB.fromGTP(r.move, g.N);
       if (i == null) throw new Error("알 수 없는 수: " + r.move);
       applyAi(c, i);
     } catch (e) {
       if (id !== gameId) return;
-      busy = false; renderAll();
-      say("AI 응답이 없어요: " + (e.message || e) + " — [AI 다시 두기]", "no");
+      busy = false; aiFail = true; renderAll();
+      say("AI 응답 없음: " + (e.message || e) + " — [AI 다시 두기]", "no");
     }
   }
   // AI 가 고른 수 놓기: i = 자리, -1 쉼, -2 기권
   function applyAi(c, i, note) {
-    if (i === -2) { g.resign(c); say(`${nameOf(c)}가 돌을 던졌습니다(불계).`); return endGame(); }
+    if (i === -2) { g.resign(c); say(`${callName(c)}(${CNAME(c)}) 돌을 던짐(불계)`); return endGame(); }
     if (i === -1) {
       const pr = g.pass();
-      if (pr.bothPassed) { say("AI 도 쉬었습니다. 계가로 넘어갑니다."); return enterScoring(); }
-      say("AI 가 쉬었습니다. 더 둘 곳이 없으면 [쉼]을 눌러 계가로.");
+      if (pr.bothPassed) { say("AI 도 쉼 — 계가로"); return enterScoring(); }
+      say("AI 쉼 — 둘 곳 없으면 [쉼] 눌러 계가");
     } else {
       if (g.play(i).err) g.play(i, true);
       fresh = i; knock();
       const cap = g.moves[g.moves.length - 1].captured.length;
       capSound(cap);
-      say(`${g.moves.length}수 ${CNAME(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}.${ava() ? " " + nameOf(3 - c) + " 차례." : " 당신 차례."}${note || ""}`);
+      say(`${g.moves.length}수 ${CNAME(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}.${ava() ? " " + callName(3 - c) + " 차례." : " 당신 차례."}${note || ""}`);
     }
     afterMove();
   }
@@ -406,7 +401,7 @@
   function getWorker() {
     if (workerReady) return workerReady;
     workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=12", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      worker = new Worker(new URL("play_net.js?v=15", location.href)); // v: 바꾸면 옛 사본을 안 씀
       worker.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
@@ -433,25 +428,26 @@
     const N2 = g.N * g.N, cand = [];
     for (let i = 0; i < N2; i++) if (g.legal(i)) cand.push([i, logits[i]]);
     cand.push([-1, passLogit]);
-    return PlayNet.pick(cand, g.moves.length, sideAI(g.toPlay).rank);
+    return PlayNet.pick(cand, g.moves.length, sideAI(g.toPlay).rank, null, { board: g.board, N: g.N, c: g.toPlay });
   }
   async function webMove() {
     const id = gameId, c = g.toPlay;
     busy = true; stopClock(); renderAll();
     try {
-      if (!worker) say("브라우저 AI 가 신경망을 읽는 중…(처음 한 번, 약 6MB)");
+      if (!worker) say("신경망 읽는 중…(처음 한 번, 약 6MB)");
       await getWorker();
       if (id !== gameId) return;
-      say(`브라우저 AI(${CNAME(c)})가 생각 중… 몇 초 걸려요.`);
+      say(`${callName(c)}(${CNAME(c)}) 생각 중…`);
       const r = await webPolicy();
       if (id !== gameId || !g || g.over) return;
       busy = false;
+      if (ava() && paused) { renderAll(); return; } // 멈춘 사이에 온 수는 버림(이어 보기에서 다시 생각)
       const m = pickMove(r.policy, r.pass);
       applyAi(c, m.i, ` (신경망 ${r.ms < 1000 ? r.ms + "ms" : (r.ms / 1000).toFixed(1) + "초"}${r.backend === "webgpu" ? " · GPU" : ""})`);
     } catch (e) {
       if (id !== gameId) return;
-      busy = false; renderAll();
-      say("브라우저 AI 를 쓸 수 없어요: " + (e.message || e) + " — [AI 다시 두기]", "no");
+      busy = false; aiFail = true; renderAll();
+      say("브라우저 AI 못 씀: " + (e.message || e) + " — [AI 다시 두기]", "no");
     }
   }
 
@@ -481,7 +477,7 @@
       }
     }
     if (!webOK()) throw new Error("KataGo 도 브라우저 AI 도 쓸 수 없어요(웹 서버로 열어 주세요)");
-    if (!worker) say("브라우저 AI 가 신경망을 읽는 중…(처음 한 번, 약 6MB)");
+    if (!worker) say("신경망 읽는 중…(처음 한 번, 약 6MB)");
     await getWorker();
     const [r] = await webEval([posOf(g)]), sg = c === 1 ? 1 : -1, own = new Float32Array(N * N);
     for (let k = 0; k < N * N; k++) own[k] = sg * r.own[k];
@@ -501,8 +497,9 @@
 
   // ── 형세판단: 누르면 판 위에 영역 · 죽은 돌, 몇 집 유리 · 승률. 다시 누르면 끔.
   async function toggleJudge() {
-    if (judge) { judge = null; renderAll(); say("형세판단 표시를 껐어요."); return; }
-    if (!g || scoring || view !== null || busy) return;
+    if (judge) { judge = null; renderAll(); say("형세판단 끔"); return; }
+    if (!g || scoring || view !== null) return;
+    if (busy) { say("AI 가 둔 뒤 다시 누르기"); return; }
     const id = gameId, n = g.moves.length, N = g.N;
     judge = { n, busy: true }; renderAll();
     say(`형세판단 중… (${aiReady() ? "KataGo" : "브라우저 AI"})`);
@@ -519,7 +516,7 @@
       }
       judge = Object.assign(a, { n, dead, tb, tw: tw + g.komi });
       renderAll();
-      say(`형세판단(${a.src}) — ${leadText(a.leadB)} · 흑 승률 ${pct(a.winB)}. 다시 누르면 꺼져요.`, "ok");
+      say(`형세판단(${a.src}) — ${leadText(a.leadB)} · 흑 승률 ${pct(a.winB)}`, "ok");
     } catch (e) {
       if (id !== gameId) return;
       judge = null; renderAll(); say("형세판단 실패: " + (e.message || e), "no");
@@ -536,7 +533,7 @@
 
   // ── AI 조언 탭: 지금 판의 추천 수 몇 개 + 승률 · 집 차이
   async function runAdvice() {
-    if (!g || scoring || view !== null) { say("끝 수의 판에서 조언을 받을 수 있어요."); return; }
+    if (!g || scoring || view !== null) { say("끝 수에서만 조언"); return; }
     const id = gameId, n = g.moves.length;
     advice = { n, busy: true }; renderAdvice();
     try {
@@ -597,7 +594,7 @@
       resetClock(); tab = "play"; showSetup(false); persist(); renderAll();
       say(`내 기보를 열었어요 — ${oppText(rec)} · ${g.moves.length}수${rec.result ? " · " + rec.result : ""}. ` + (rec.done ? (reviewData ? "아래에 AI 해설이 있어요." : "[AI 해설]로 해설을 붙일 수 있어요.") : "이어 둡니다."), "ok");
       if (!rec.done && isAiTurn()) aiMove(); else startClock();
-    } catch (e) { say("기보를 열지 못했어요: " + e.message, "no"); }
+    } catch (e) { say("기보 못 엶: " + e.message, "no"); }
   }
   function renderGames(box) {
     if (!box) return;
@@ -630,13 +627,13 @@
   // ── 계가
   async function enterScoring() {
     stopClock(); scoring = new Set(); ghost = -1; view = null; renderAll();
-    say("계가 — 죽은 돌(사석)을 눌러 표시하세요. 네모는 집입니다. 다 됐으면 [계가 확정].");
+    say("계가 — 사석을 눌러 표시, 다 되면 [계가 확정]");
     if (aiReady()) {
       try {
         const r = await post("/dead", payload(), 30000);
         if (!scoring) return;
         r.dead.forEach(v => { const i = GB.fromGTP(v, g.N); if (i >= 0) scoring.add(i); });
-        say("AI 가 사석을 짐작해 표시했어요(×). 틀린 곳은 돌을 눌러 고치고 [계가 확정].");
+        say("AI 가 사석 표시(×) — 틀린 곳은 눌러 고치고 [계가 확정]");
         drawBoard(); renderScore();
       } catch (e) { /* 손으로 표시 */ }
     }
@@ -652,7 +649,7 @@
       `<p class="pr-res">→ ${s.text}(지금 표시대로)</p>`;
   }
   function confirmScore() { if (!scoring) return; const s = g.finishScore(scoring); scoring = null; say("계가 — " + s.text); endGame(); }
-  function cancelScore() { scoring = null; g.passes = 0; say("대국을 이어 둡니다."); renderAll(); if (isAiTurn()) aiMove(); else startClock(); }
+  function cancelScore() { scoring = null; g.passes = 0; say("대국 이어 둠"); renderAll(); if (isAiTurn()) aiMove(); else startClock(); }
 
   function endGame() {
     stopClock(); busy = false; ghost = -1; judge = null;
@@ -681,7 +678,7 @@
     if (g.over) g.over = null;
     g.undo();
     if (vsAI()) while (g.moves.length && g.toPlay !== me) g.undo();
-    ghost = -1; marks = []; judge = null; advice = null; say("한 수 물렀습니다."); persist(); renderAll();
+    ghost = -1; marks = []; judge = null; advice = null; say("한 수 무름"); persist(); renderAll();
     if (isAiTurn()) aiMove(); else startClock();
   }
   function resign() {
@@ -722,14 +719,14 @@
     const cur = store.get("bj.play.cur", null); if (!cur) return false;
     try {
       g = GB.fromSGF(cur.sgf); Object.assign(S, cur.S || {}); me = cur.me || 1; recId = cur.recId || 0; resetClock();
-      say(`지난 대국을 이어 둡니다(${g.moves.length}수까지).`); return true;
+      say(`지난 대국 이어 둠(${g.moves.length}수)`); return true;
     } catch (e) { store.del("bj.play.cur"); return false; }
   }
   function saveSGF() {
     if (!g) return;
     const d = new Date(), stamp = ymd(d).replace(/-/g, "") + "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
     downloadText(g.toSGF(), `대국_${stamp}.sgf`);
-    say("기보를 SGF 로 내려받았어요.");
+    say("SGF 저장함");
   }
   function loadSGFText(text, name) {
     try {
@@ -741,7 +738,7 @@
       showSetup(false); persist(); renderAll();
       say(`기보를 불러왔습니다${name ? " — " + name : ""} (${g.moves.length}수${g.meta.result ? " · 결과 " + g.meta.result : ""}). ◀ ▶ 로 돌려 보거나 끝에서 이어 두세요.`, "ok");
       startClock();
-    } catch (e) { say("기보를 읽지 못했어요: " + e.message, "no"); }
+    } catch (e) { say("기보 못 읽음: " + e.message, "no"); }
   }
 
   // ── 지난 수 보기
@@ -750,7 +747,7 @@
     const n = g.moves.length;
     k = Math.max(0, Math.min(n, k));
     view = k === n ? null : k; ghost = -1; marks = []; judge = null;
-    if (view === null) { say(`${n}수 — 끝 수입니다.`); startClock(); } else { stopClock(); say(`${k}수째 판(모두 ${n}수)`); }
+    if (view === null) { say(`${n}수 — 끝 수`); startClock(); } else { stopClock(); say(`${k}수째 판(모두 ${n}수)`); }
     renderAll();
     if (view === null && ava() && isAiTurn() && !busy) aiMove();
   }
@@ -903,6 +900,7 @@
     const close = h("button", "btn", "닫기"); close.type = "button"; close.addEventListener("click", () => { box.hidden = true; }); head.appendChild(close);
     box.appendChild(head);
     box.appendChild(lookChips(renderSettings));
+    if (SF && SF.settingRow) box.appendChild(SF.settingRow(() => { renderSettings(); renderSetup(); if (g) renderPlayers(); }));   // 12-03 사범 얼굴 모양(지금 · 옛 PC 게임풍 · 격투 대전풍)
     // 목소리
     const vr = h("div", "pr-opt"); vr.appendChild(h("span", "pr-lab", "초읽기 목소리"));
     const vb = h("div", "pr-voice"), sel = document.createElement("select"), list = voiceList();
@@ -969,6 +967,32 @@
     });
     row.appendChild(box); return row;
   }
+  // 대국 시작 화면의 초읽기 목소리 고르기(12-02) — 녹음 1~3 · 기기 목소리(자세한 것은 ⚙ 설정) · 삑. 누르면 짧게 들려 줌
+  function voiceChips() {
+    const cur = getVoice().count === false ? "beep" : window.Voice && Voice.on() ? "rec:" + Voice.pack() : "tts";
+    const opts = (window.Voice ? Voice.packs.map(o => ({ v: "rec:" + o.id, t: "🎙 " + o.t.replace("녹음 ", "") })) : [])
+      .concat([{ v: "tts", t: "기기 목소리" }, { v: "beep", t: "삑 소리" }]);
+    const hear = v => {
+      const was = S.sound; S.sound = true;
+      if (v === "beep") { beep(false); setTimeout(() => beep(false), 1000); setTimeout(() => beep(true), 2000); }
+      else if (v.startsWith("rec:")) Voice.say(["t30", "tl1", "tl2", "tl3"]);
+      else { if (window.Voice) Voice.stop(); speak("삼십 초. 하나, 둘, 셋"); }
+      S.sound = was;
+    };
+    const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", "목소리"));
+    const box = h("div", "levels"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "초읽기 목소리");
+    opts.forEach(o => {
+      const b = h("button", "chip" + (cur === o.v ? " on" : ""), o.t); b.type = "button"; b.setAttribute("aria-pressed", cur === o.v);
+      b.addEventListener("click", () => {
+        if (o.v === "beep") setVoice({ count: false });
+        else { setVoice({ count: true }); if (window.Voice) Voice.setPack(o.v.startsWith("rec:") ? o.v.slice(4) : ""); }
+        hear(o.v); renderSetup();
+      });
+      box.appendChild(b);
+    });
+    const t = h("button", "chip", "▶ 들어 보기"); t.type = "button"; t.addEventListener("click", () => hear(cur)); box.appendChild(t);
+    row.appendChild(box); return row;
+  }
   function renderSetup() {
     const box = ui.setup; if (!box) return;
     box.textContent = "";
@@ -1003,9 +1027,10 @@
       const list = S.opp === "ai" ? kgRanks() : RANKS;
       if (!list.includes(S.rank)) S.rank = fitRank(S.opp, S.rank);
       box.appendChild(chips("AI 세기", "rank", list.map(r => ({ v: r, t: rankName(r) }))));
+      if (SF) { const SB = window.Sabeom, ch = SF.baduk(S.rank, S.opp); box.appendChild(h("div", "", SF.card(SB && SB.pick ? SB.dress(ch, SB.pick({ vsAI: true, rank: S.rank, size: S.size, handicap: S.handicap })) : ch))); }   // 고른 사범의 판이면 그 사범
       box.appendChild(h("p", "sub pr-plan", S.opp === "ai"
         ? "9급~5단은 그 급수 사람이 둘 법한 수(KataGo 사람 흉내 모델). <b>프로</b>는 2023년 프로 기보 흉내에 수읽기를 더함, <b>최강</b>은 KataGo 그대로(프로보다 훨씬 셈). 프로 · 최강은 한 수에 몇 초."
-        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 19줄로 두어 맞췄어요. 6급~8급은 세기 차이가 작고, 3단~5단은 KataGo 흉내보다 조금 센 편이에요."));
+        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 19줄로 두어 맞췄어요. 6급~8급은 세기 차이가 작아요."));
     }
     if (ava()) {   // 흑 · 백 AI 고르기(고르기 칸) · 빠르기
       const opts = [].concat(webOK() ? RANKS.map(r => ["web:" + r, "브라우저 AI " + rankName(r)]) : [], aiReady() ? kgRanks().map(r => ["ai:" + r, "KataGo " + rankName(r)]) : []);
@@ -1016,11 +1041,14 @@
         const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", k === "aiB" ? "흑 AI" : "백 AI"));
         const sel = document.createElement("select"); sel.className = "pr-sel"; sel.setAttribute("aria-label", k === "aiB" ? "흑 AI" : "백 AI");
         opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = S[k] === v; sel.appendChild(o); });
-        sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); });
+        sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); vsBox(); });
         row.appendChild(sel); box.appendChild(row);
       });
-      if (!S.speed) S.speed = 1000;
-      box.appendChild(chips("빠르기", "speed", [{ v: 300, t: "빠르게" }, { v: 1000, t: "보통" }, { v: 2500, t: "천천히" }]));
+      const vsEl = h("div"), sideCh = k => { const [e, r] = String(S[k]).split(":"); return SF.baduk(r, e); };
+      const vsBox = () => { if (SF) vsEl.innerHTML = SF.vs(sideCh("aiB"), sideCh("aiW"), "흑", "백"); };
+      vsBox(); box.appendChild(vsEl);
+      S.speed = SPD(S.speed);
+      box.appendChild(chips("빠르기", "speed", [{ v: 800, t: "빠르게" }, { v: 2500, t: "보통" }, { v: 6000, t: "천천히" }]));
       box.appendChild(h("p", "sub pr-plan", "AI 끼리 끝까지 둡니다. 두는 중에 ⏸ 멈춤 · ◀ ▶ 로 지난 수 보기, 계가도 저절로 · 끝나면 「AI 해설」로 승부처."));
     }
     box.appendChild(chips("판", "size", [19, 13, 9].map(n => ({ v: n, t: n + "줄" }))));
@@ -1029,6 +1057,7 @@
     box.appendChild(chips("접바둑", "handicap", [{ v: 0, t: "호선 <small>덤 6.5</small>" }].concat([2, 3, 4, 5, 6, 7, 8, 9].filter(k => k <= maxH).map(k => ({ v: k, t: k + "점" })))));
     if (vsAI() && !S.handicap) box.appendChild(chips("내 돌", "color", [{ v: "black", t: "흑" }, { v: "white", t: "백" }, { v: "nigiri", t: "돌 가리기" }]));
     box.appendChild(chips("초읽기", "byo", [{ v: "none", t: "없음" }, { v: "30x3", t: "30초 3회" }, { v: "30x5", t: "30초 5회" }]));
+    if (S.byo && S.byo !== "none") box.appendChild(voiceChips());
     box.appendChild(h("p", "sub", '착점 확인 · 소리 · 초읽기 목소리 · 판 모양은 <button class="btn" type="button" data-open-set>⚙ 설정</button> 에서.'));
     box.lastChild.querySelector("[data-open-set]").addEventListener("click", () => openSettings());
     const w = planWeek(), adv = planAdvice(w);
@@ -1061,9 +1090,10 @@
         const running = clk.side === c, left = running ? clk.left : b.sec;
         clock = `<span class="pr-clock${running && left <= 10 ? " hurry" : ""}">${left}<small>초 · ${"●".repeat(Math.max(0, clk.per[c]))}${"○".repeat(Math.max(0, b.n - clk.per[c]))}</small></span>`;
       }
-      return `<div class="pr-pl${turn ? " turn" : ""}"><i class="pr-st ${c === 1 ? "b" : "w"}"></i><b></b><small>따낸 돌 ${g.caps[c]}</small>${clock}</div>`;
+      const ch = charOf(c), st = `<i class="pr-st ${c === 1 ? "b" : "w"}"></i>`;   // AI 사범은 얼굴 · 이름으로(sabeom_face.js, 12-02)
+      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${ch ? esc(ch.rank) + " · " : ""}따낸 돌 ${g.caps[c]}</small>${clock}</div>`;
     }).join("");
-    ui.players.querySelectorAll(".pr-pl b").forEach((x, k) => { x.textContent = nameOf(k + 1) + (busy && g.toPlay === k + 1 ? " · 생각 중…" : ""); });
+    ui.players.querySelectorAll(".pr-pl b").forEach((x, k) => { const ch = charOf(k + 1); x.textContent = (ch ? ch.name : nameOf(k + 1)) + (busy && g.toPlay === k + 1 ? " · 생각 중…" : ""); });
   }
   function renderConfirm() {
     ui.confirm.hidden = !(ghost >= 0 && S.confirm && view === null);
@@ -1075,14 +1105,15 @@
     const live = view === null, n = g.moves.length;
     ui.info.textContent = `${g.N}줄 · ${g.handicap >= 2 ? g.handicap + "점 접바둑" : "호선"} · 덤 ${g.komi} · ${live ? n : view + "/" + n}수` + (g.over ? " · " + g.over.text : "");
     const A = ui.acts;
-    const can = live && !g.over && !scoring && !busy && !isAiTurn();
-    A.pass.disabled = !can; A.undo.disabled = busy || !!scoring || !n; A.resign.disabled = !!g.over || !!scoring;
-    A.score.hidden = !!scoring || !!g.over; A.score.disabled = busy;
-    A.retry.hidden = !((vsAI() || ava()) && isAiTurn() && !busy);
+    // AI 가 생각하는 동안(busy · AI 차례)에도 단추를 잠갔다 풀지 않음 — 수마다 흐려졌다 돌아와 깜빡였음(12-02). 눌렀을 때 처리 함수가 막음
+    const can = live && !g.over && !scoring;
+    A.pass.disabled = !can; A.undo.disabled = !!scoring || !n; A.resign.disabled = !!g.over || !!scoring;
+    A.score.hidden = !!scoring || !!g.over; A.score.disabled = false;
+    A.retry.hidden = !((vsAI() || (ava() && aiFail)) && isAiTurn() && !busy);
     A.pause.hidden = !ava() || !!g.over; A.pause.textContent = paused ? "▶ 이어 보기" : "⏸ 멈춤";
     A.pass.hidden = A.undo.hidden = A.resign.hidden = ava(); if (ava()) A.score.hidden = true;
     A.review.hidden = !((aiReady() || webOK()) && n >= 2 && (g.over || S.opp === "human"));
-    A.judge.disabled = !live || !!scoring || busy || !!(judge && judge.busy) || !(aiReady() || webOK());
+    A.judge.disabled = !live || !!scoring || !(aiReady() || webOK());
     ui.scoreActs.hidden = !scoring;
     renderReview();
   }
@@ -1169,7 +1200,7 @@
     // 키보드 자리 표시가 있을 때만 다시 그림 — 누르는 도중(포커스)에 판을 갈아 끼우면 첫 누름이 사라진다
     svg.addEventListener("focus", () => g && cursor >= 0 && drawBoard()); svg.addEventListener("blur", () => g && cursor >= 0 && drawBoard());
     act("place").addEventListener("click", () => { if (ghost >= 0) commit(ghost); });
-    act("unghost").addEventListener("click", () => { ghost = -1; drawBoard(); renderConfirm(); say("취소했어요."); });
+    act("unghost").addEventListener("click", () => { ghost = -1; drawBoard(); renderConfirm(); say("취소"); });
     // 휴대폰 19줄은 한 칸이 손가락보다 작다 — 빗나간 자리를 다시 누르지 않고 한 칸씩 옮긴다(둘 수 없는 자리는 건너뜀, 2026-12-02)
     ui.confirm.querySelector(".pr-nudge").addEventListener("click", e => {
       const b = e.target.closest("[data-nudge]"); if (!b || ghost < 0 || !g) return;
@@ -1177,7 +1208,7 @@
       let x = ghost % N, y = (ghost / N) | 0;
       for (;;) {
         x += dx; y += dy;
-        if (x < 0 || y < 0 || x >= N || y >= N) { say("더 옮길 자리가 없어요(판 끝)."); return; }
+        if (x < 0 || y < 0 || x >= N || y >= N) { say("판 끝 — 더 못 옮김"); return; }
         const i = y * N + x;
         if (!g.tryPlay(i, g.toPlay).err) { ghost = i; break; }
       }

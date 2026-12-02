@@ -265,12 +265,15 @@
     }
     var odds = toCall / (money + toCall);
     var heavy = toCall >= p.stack * 0.5 && toCall > s.ante * 3;   // 가진 돈의 절반이 넘는 콜
+    // 땡 · 광땡을 쥐고는 누가 얼마를 걸어도 죽지 않는다(아래 다이 갈래로 가기 전에 받기)
+    var ttaeng = p.cards.length === 2 && ev(p.cards[0], p.cards[1]).score > 100;
     if (adj > 0.86 - persona.aggr * 0.22) {
       if (adj > 0.9 && r < persona.aggr * 0.35 && has.allin) return { type: 'allin', mood: 'value' };
       if (r < 0.3 + persona.aggr * 0.5) { var up = pick(r < 0.4 ? ['half', 'ddadang', 'quarter'] : ['ddadang', 'quarter'], 'value'); if (up) return up; }
       return pick(['call']);
     }
     if (bluff && toCall <= money / 3 && r < 0.4) { var f = pick(['half', 'ddadang'], 'bluff'); if (f) return f; }
+    if (ttaeng) return pick(['call', 'allin']);
     if (heavy) return adj > 0.4 * persona.tight ? pick(['call']) : pick(['die']);
     if (adj >= odds * persona.tight) return pick(['call']);
     if (toCall <= s.ante && r < 0.75 - persona.tight * 0.3) return pick(['call']);
@@ -331,6 +334,7 @@
     if (win >= 0.78 && (t = first(['ddadang', 'quarter']))) return out(t, '아주 좋은 패예요. 받고 더 올려도 좋아요.');
     if (p.cards.length === 1 && toCall <= s.ante && win >= 0.12) return out('call', '아직 한 장뿐이고 값이 싸요. 둘째 장을 보고 정해도 늦지 않아요.');
     var stay = list.indexOf('call') >= 0 ? 'call' : 'die';
+    if (p.cards.length === 2 && ev(p.cards[0], p.cards[1]).score > 100) return out(stay, '땡 이상은 아주 센 패예요. 크게 걸어와도 받아 볼 만해요.');
     if (toCall >= p.stack * 0.5 && toCall > s.ante * 3 && win < 0.45) return out('die', '가진 돈의 절반 넘게 걸어야 하는데 이길 가망이 그만큼 높지 않아요.');
     if (win >= price * 1.15) return out(stay, '낼 돈에 견주어 따올 돈이 커서, 이 정도 가망이면 받아 볼 만해요.');
     return out('die', '이길 가망이 낮아요. 여기서 그만두면 더 잃지 않아요.');

@@ -1,0 +1,51 @@
+/* AI 사범 얼굴(sabeom_face.js) — 선수 칸 · 설정 창. 2026-12-02
+   선수 칸은 크기를 고정: 얼굴 칸 너비 = --sf, 얼굴은 두 줄(이름 · 작은 글) 높이 안에 들어가서 칸 높이가 바뀌지 않음.
+   대국실 화면 크기별 선수 칸 규칙(hall.css, html:has(.pr-game…) .pr-pl 등)보다 이기도록 선택자를 일부러 길게 씀. */
+.sf-svg { display: block; width: 100%; height: 100%; }
+.pr-pl { --sf: 38px; }
+html .pr-game .pr-players > .pr-pl.sf-on { grid-template-columns: var(--sf) minmax(0, 1fr) auto; }
+html .pr-game .pr-players > .pr-pl.jp-pl.sf-on { grid-template-columns: var(--sf) minmax(0, 1fr); }
+.sf-face { grid-row: 1 / 3; grid-column: 1; position: relative; width: var(--sf); height: var(--sf); display: block; flex: none; }
+/* 돌(바둑 · 오목) · 楚漢(장기) 표시는 얼굴 오른쪽 아래에 작은 배지로 */
+html .pr-pl.sf-on .sf-face > i.pr-st { position: absolute; right: -3px; bottom: -2px; width: 15px; height: 15px; margin: 0; box-shadow: 0 0 0 1.5px var(--card, #fff); }
+html .pr-pl.sf-on .sf-face > i.jp-mark { position: absolute; right: -4px; bottom: -3px; width: 16px; height: 16px; font-size: 10px; line-height: 1; border-width: 1px; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--card, #fff); }
+@media (orientation: portrait) {
+  html:has(.pr-game:not([hidden])) .pr-pl { --sf: 34px; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  html:has(.pr-game:not([hidden])) .pr-pl { --sf: 30px; }
+  html .pr-pl.sf-on .sf-face > i.pr-st { width: 12px; height: 12px; }
+  html .pr-pl.sf-on .sf-face > i.jp-mark { width: 14px; height: 14px; font-size: 9px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  html:has(.pr-game:not([hidden])) .pr-pl { --sf: 28px; }
+  html .pr-pl.sf-on .sf-face > i.pr-st { width: 11px; height: 11px; }
+  html .pr-pl.sf-on .sf-face > i.jp-mark { width: 13px; height: 13px; font-size: 8.5px; }
+}
+
+/* 수련장 사범 명부 · 대국실 사범 띠 · 「오늘 배울 것」(sabeom.js 의 .sb-mark) — 한자 동그라미 대신 얼굴 */
+.sb-mark.sb-face { padding: 0; border: 0; background: none; overflow: hidden; }
+
+/* 고르기 칩 안 작은 얼굴 */
+.sf-mini { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; margin-right: 5px; }
+
+/* 설정 창 소개 카드 — 높이 고정(글은 두 줄까지, 넘치면 …) */
+.sf-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; margin: 8px 0 6px; padding: 8px 12px;
+  border: 1px solid var(--line-soft, var(--line)); border-radius: 14px; background: var(--paper); height: 76px; box-sizing: border-box; }
+.sf-big { width: 56px; height: 56px; display: block; }
+.sf-txt { min-width: 0; display: block; }
+.sf-txt b { font-size: 15px; }
+.sf-txt small { font-size: 12px; color: var(--ink-soft); }
+.sf-card .sf-txt > b, .sf-card .sf-txt > small { white-space: nowrap; }
+.sf-who { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin-top: 2px; }
+
+/* AI 대 AI: 두 사람 나란히 */
+.sf-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; margin: 8px 0 6px; padding: 8px 12px;
+  border: 1px solid var(--line-soft, var(--line)); border-radius: 14px; background: var(--paper); height: 64px; box-sizing: border-box; max-width: 520px; }
+.sf-card { max-width: 640px; }
+.sf-vs1 { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 0; --sf: 44px; }
+.sf-vs1 .sf-face { grid-row: auto; }
+.sf-vs1 .sf-txt b, .sf-vs1 .sf-txt small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-x { font-family: var(--brush, inherit); font-size: 16px; color: var(--ink-soft); }
+.sf-side { position: absolute; right: -4px; bottom: -3px; min-width: 16px; height: 16px; padding: 0 2px; border-radius: 8px; font-style: normal; font-size: 10px; line-height: 16px; text-align: center;
+  background: var(--ink); color: var(--paper); box-shadow: 0 0 0 1.5px var(--paper); box-sizing: border-box; }

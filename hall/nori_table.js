@@ -209,9 +209,9 @@
       el.hidden = info.bal >= W.RELIEF_UNDER || (opts && opts.busy && opts.busy());
       if (el.hidden) return;
       el.textContent = '';
-      el.appendChild(h('div', null, '주머니가 ' + fmt(info.bal) + '뿐입니다.'));
+      el.appendChild(h('div', null, '주머니에 ' + fmt(info.bal) + '뿐.'));
       if (W.canRelief()) el.appendChild(button('nbtn main', '객주에서 밑천 ' + fmt(W.RELIEF) + ' 빌리기', function () { W.relief(); }));
-      else el.appendChild(h('div', null, info.onTable > 0 ? '판에 걸린 돈을 마저 정리하면 객주에서 밑천을 빌릴 수 있습니다.' : '객주는 하루에 한 번만 빌려 줍니다. 내일 다시 들르세요.'));
+      else el.appendChild(h('div', null, info.onTable > 0 ? '판에 걸린 돈을 마저 정리하면 객주에서 밑천을 빌릴 수 있음.' : '객주는 하루에 한 번만 빌려 줌. 내일 다시 들러.'));
     }
     window.addEventListener('bj:wallet', draw);
     draw();
@@ -239,7 +239,7 @@
     var strip = h('div', 'nt-strip');
     // 나가기는 띠 맨 앞에(휴대폰에서 바로가기 막대 끝에 숨던 것, 2026-12-02) — 판이 걸려 있으면 nav.js 의 확인 창이 묻는다
     function guardOld(e) {   // nav.js 가 없을 때만 일한다(있으면 그쪽이 먼저 잡고 여기까지 오지 않음)
-      if (T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
+      if (T.playing() && !window.confirm('판이 안 끝났어. 나갔다 오면 건 돈은 잃은 셈. 나갈까?')) e.preventDefault();
     }
     var exitA = h('a', 'nbtn nt-exit');
     exitA.href = 'nori.html'; exitA.setAttribute('data-exit', ''); exitA.setAttribute('aria-label', '놀이판으로 나가기');
@@ -249,7 +249,7 @@
     window.BJNavGuard = function () {
       if (!T.playing()) return null;
       var s = T.atStake();
-      return { title: '판이 아직 끝나지 않았어요', body: '지금 나가면 이번 판에 건 ' + (s > 0 ? fmt(s) : '돈') + '을 잃은 것으로 칩니다. 다시 와도 이 판은 이어지지 않아요.',
+      return { title: '판이 아직 안 끝남', body: '지금 나가면 이번 판에 건 ' + (s > 0 ? fmt(s) : '돈') + '을 잃은 것으로 침. 다시 와도 이 판은 안 이어짐.',
         ok: '그래도 나가기', cancel: '판 계속하기', danger: true };
     };
     function num(label, cls) {
@@ -295,22 +295,27 @@
     window.addEventListener('pageshow', draw);
     draw();
 
-    if (recovered) note(into, '지난번에 끝내지 못한 판 ' + recovered + '건은 「중단」으로 닫았습니다(건 돈은 돌려받지 못합니다).');
+    if (recovered) note(into, '지난번에 끝내지 못한 판 ' + recovered + '건은 「중단」으로 닫음(건 돈은 못 돌려받음).');
     if (recovered) into.insertBefore(strip, into.firstChild);
     var rel = relief(into, { busy: function () { return T.playing(); } });
     into.insertBefore(rel.el, strip.nextSibling);
 
+    var staked = {};   // 판마다 건 돈(이 화면이 기억) — 판이 다른 화면에서 먼저 닫혔을 때 결과 줄을 만들려고
     T.bet = function (amount, memo, game) {
       var id = W.bet(game || T.game, amount, memo);
-      if (id) { ids.push(id); manual = null; draw(); rel.update(); }
+      if (id) { ids.push(id); staked[id] = amount; manual = null; draw(); rel.update(); }
       return id;
     };
-    T.raise = function (id, amount) { var ok = W.raise(id, amount); draw(); return ok; };
+    T.raise = function (id, amount) { var ok = W.raise(id, amount); if (ok) staked[id] = (staked[id] || 0) + amount; draw(); return ok; };
     T.settle = function (id, o) {
       // 띠에서 먼저 빼 둬야 'bj:wallet' 을 받은 막대 · 밑천 안내가 「판 끝」으로 본다
       var at = ids.indexOf(id);
       if (at >= 0) ids.splice(at, 1);
       var row = W.settle(id, o);
+      // 12-03: 같은 놀이를 다른 탭에서 열면 그쪽 recover 가 이 판을 「중단(건 돈 잃음)」으로 먼저 닫는다 → W.settle 이 null.
+      //   놀이 화면들이 row.result 를 읽다 멈추지 않게, 치부책에 이미 적힌 대로(건 돈 잃음) 결과 줄을 만들어 돌려준다.
+      if (!row) row = { result: 'lose', net: -(staked[id] || 0), payout: 0, bet: staked[id] || 0, note: '중단', gone: true };
+      delete staked[id];
       draw();
       rel.update();
       return row;
@@ -326,9 +331,10 @@
       var box = h('div', 'nt-result r-' + res)   // .win 은 stage.css 의 창 이름이라 앞에 r-;
       box.setAttribute('role', 'alertdialog');
       box.setAttribute('aria-label', '판 결과');
-      box.appendChild(h('h3', null, o.title || { win: '이겼습니다', lose: '졌습니다', push: '비겼습니다' }[res] || '판 끝'));
+      box.appendChild(h('h3', null, row && row.gone ? '중단된 판' : o.title || { win: '이김', lose: '짐', push: '비김' }[res] || '판 끝'));
       box.appendChild(h('div', 'nt-net', signed(net)));
-      if (o.detail) box.appendChild(h('p', null, o.detail));
+      if (row && row.gone) box.appendChild(h('p', null, '다른 화면에서 같은 놀이를 열어 이 판은 「중단」으로 닫힘(건 돈 잃음).'));
+      else if (o.detail) box.appendChild(h('p', null, o.detail));
       var acts = h('div', 'nori-actions');
       var next = button('nbtn main', o.button || '다음 판', function () { T.closeResult(); if (o.onNext) o.onNext(); });
       acts.appendChild(next);
@@ -397,10 +403,10 @@
       bAgain.disabled = !(l >= min && l <= c) || l === amount;
       bAgain.textContent = l >= min ? '다시 걸기 ' + fmt(l) : '다시 걸기';
       bGo.disabled = amount < min || amount > c;
-      msg.textContent = c < min ? '가진 돈이 최소 ' + fmt(min) + '보다 적어 걸 수 없습니다.'
-        : amount && amount < min ? '최소 ' + fmt(min) + '부터 걸 수 있습니다.'
-        : amount && amount + VALUES[0] > c ? (c === max ? '이 판의 최대 액수입니다.' : '가진 돈을 모두 올렸습니다.')
-        : amount ? '' : '엽전을 눌러 쌓으세요.';
+      msg.textContent = c < min ? '가진 돈이 최소 ' + fmt(min) + '보다 적어 걸 수 없음.'
+        : amount && amount < min ? '최소 ' + fmt(min) + '부터 걸 수 있음.'
+        : amount && amount + VALUES[0] > c ? (c === max ? '이 판의 최대 액수.' : '가진 돈을 모두 올림.')
+        : amount ? '' : '엽전을 눌러 쌓기.';
     }
     var bar = {
       el: el,

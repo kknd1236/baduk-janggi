@@ -1,9 +1,10 @@
 /* 배경 음악 — 국악 잔잔한 연주곡 테이프(old_game_training 「길보드」와 같은 짜임, 2026-11-28)
-   · 자료: bgm_data.js(window.BJ_BGM, tools/find_bgm.py 가 만듦) — 테이프 넷: 정악 · 대금 / 가야금 · 거문고 산조 · 민요 / 해금 · 명상 / 고금 · 다도.
+   · 자료: bgm_data.js(window.BJ_BGM, tools/find_bgm.py 가 만듦) — 국악 테이프(정악 · 산조 · 해금 · 고금 · 기원 · 풍류 · 명상)와 삼국지 · 무협 · 클래식 셋 · 재즈(12-03), 열세 개.
    · 엔진(숨긴 유튜브 플레이어)은 바깥 틀 shell.html 에 하나만 있고, 방 페이지는 그 안의 iframe 에서 바뀐다 → 방을 옮겨도 안 끊긴다.
      바깥 틀 없이 방 하나만 열었으면(?noshell) ambient.js 가 이 파일을 그 방에 직접 불러 같은 기억으로 이어 튼다.
    · 단추는 방의 ambient.js 막대(낮밤 · 빗소리 옆)에 있다 — 이 파일은 window.BGM 만 내놓는다.
-   · 방마다 먼저 트는 테이프: <html data-bgm="baduk|janggi|hall|videos">(bgm_data.js 의 rooms). 바둑방은 정악 → 고금, 장기방은 산조 · 민요 → 해금.
+   · 방마다 먼저 트는 테이프: <html data-bgm="baduk|janggi|hall|videos|omok|play|study|nori|cardroom|hwatu …">(bgm_data.js 의 rooms). 바둑방은 거문고 → 고금, 장기방은 산조 · 민요 → 해금, 카드방은 재즈.
+   · 곡마다 vol(음량 배율)이 있으면 음량에 곱한다(12-03, 무협 노래 곡).
      듣는 중에 방을 옮기면 그 곡은 끝까지 듣고, 다음 곡부터 그 방 테이프로 넘어간다(끊지 않음). 곡 목록에서 테이프를 직접 고르면 방을 따라가지 않는다.
    · 어디까지 들었는지(테이프 · 곡 · 위치 · 듣는 중인지)는 이 브라우저에 기억해 이어 튼다. 처음 오면 저절로 튼다.
      자동 재생이 막히면 「▶ 이어 듣기」로 기다리다가 방 어디든 처음 누르는 순간 튼다.
@@ -78,7 +79,9 @@
   if (!(S.focus in FOCUS)) S.focus = "low";
   let inGame = false;
   const focusMul = () => (inGame ? FOCUS[S.focus] : 1);
-  const applyVol = () => { if (mp && ready) try { mp.setVolume(Math.round(S.vol * 10 * (ducked ? .15 : 1) * focusMul())); } catch (e) {} };
+  // 곡마다 음량 배율(bgm_data.js 의 vol, 12-03) — 무협 테이프의 노래처럼 연주곡보다 크게 들리는 곡을 조금 줄인다. 없으면 1.
+  const songVol = () => { const s = songs()[S.ti]; return s && s.vol > 0 ? s.vol : 1; };
+  const applyVol = () => { if (mp && ready) try { mp.setVolume(Math.round(S.vol * 10 * songVol() * (ducked ? .15 : 1) * focusMul())); } catch (e) {} };
 
   function load(t) {
     const s = songs()[S.ti];
@@ -128,7 +131,8 @@
   function setFocus(v) { if (!(v in FOCUS)) return; S.focus = v; applyVol(); changed(); }
 
   /* ---- 방 붙이기: 방 종류 · 영상 소리 줄이기 · 첫 누름에 틀기 ---- */
-  // 놀이판 방(2026-11-29) — bgm_data.js(만들어지는 파일)에 없는 방 종류는 있는 테이프에서 고른다: 로비 · 치부책 / 양관 카드방 / 뒷방 화투판
+  // 놀이판 방(2026-11-29) — 로비 · 치부책 nori / 양관 카드방 cardroom / 뒷방 화투판 hwatu.
+  // 12-03부터 차례는 bgm_data.js 의 rooms(find_bgm.py ROOMS — 카드방은 재즈 · 라운지 먼저)에서 온다. 아래는 옛 자료일 때만 쓰는 예전 값.
   const NORI_ROOMS = { nori: ["haegeum", "pungnyu"], cardroom: ["haegeum", "guqin"], hwatu: ["pungnyu", "sanjo"] };
   function setRoom(kind) {
     roomKind = kind || "other";

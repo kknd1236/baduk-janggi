@@ -204,14 +204,32 @@
     return any ? best : -WIN + ply;
   };
 
-  /* 세기(초보가 배울 수 있게 네 단계). noise: 수마다 더하는 흔들림(100 = 졸 반 개 값), qs: 잡고 잡히기 끝까지 보기 */
+  /* 세기(초보가 배울 수 있게 네 단계). 약한 단계도 아무 수나 두지 않는다(12-02 「헛수 없애기」):
+     모든 수를 자기 깊이로 읽고(잡고 잡히기 끝까지 = qs 는 모든 단계), 그 가운데 좋은 쪽 top 개 안에서,
+     가장 좋은 수보다 cap 이하(100 = 졸 반 개 값)로만 덜 좋은 수를 고른다 — 「그 급수 사람이 둘 법한 덜 좋은 수」.
+     temp: 덜 좋은 수를 고를 확률이 줄어드는 폭(작을수록 가장 좋은 수를 자주 둠). 공짜로 말 내주기 · 잡을 큰 말 두고 딴 수는 cap 에 걸려 안 나옴.
+     약함은 「얕게 읽기(depth)」 + 「비슷한 수 가운데 덜 좋은 쪽」에서 나온다. */
   const LEVELS = {
-    // rank = 추정 급수(사람과 두어 잰 값이 아님) — 단계끼리 · Fairy-Stockfish 와 8판씩 둔 사다리(작업내역 12-02 「장기 세기 사다리」)에서 미루어 정함
-    1: { name: "새싹", rank: "18급", depth: 1, qs: false, noise: 420, ms: 0, say: "눈앞의 말만 봐요. 한 수 앞도 잘 놓쳐요." },
-    2: { name: "동네 꼬마", rank: "12급", depth: 2, qs: true, noise: 160, ms: 0, say: "공짜 말은 잘 잡지만 함정에 잘 빠져요." },
-    3: { name: "동네 형", rank: "9급", depth: 3, qs: true, noise: 45, ms: 0, say: "세 수 앞을 봐요. 실수가 드물어요." },
-    4: { name: "할아버지(진심)", rank: "4급", depth: 9, qs: true, noise: 0, ms: 2000, say: "2초 동안 깊이 읽어요." }
+    // rank = 추정 급수(사람과 두어 잰 값이 아님) — 단계끼리 · Fairy-Stockfish 와 8판씩 둔 사다리(작업내역 12-02 「장기 세기 사다리」 · 「장기 AI 헛수 없애기」)에서 미루어 정함
+    1: { name: "새싹", rank: "14급", depth: 1, qs: true, top: 4, cap: 230, temp: 110, ms: 0, say: "한 수 앞만 봐요. 받아 잡히는 건 알지만 함정은 잘 놓쳐요." },
+    2: { name: "동네 꼬마", rank: "11급", depth: 2, qs: true, top: 3, cap: 140, temp: 70, ms: 0, say: "공짜 말은 잘 잡지만 함정에 잘 빠져요." },
+    3: { name: "동네 형", rank: "9급", depth: 3, qs: true, top: 2, cap: 50, temp: 30, ms: 0, say: "세 수 앞을 봐요. 실수가 드물어요." },
+    4: { name: "할아버지(진심)", rank: "4급", depth: 9, qs: true, ms: 2000, say: "2초 동안 깊이 읽어요." }
   };
+  // 바로 앞에 둔 내 수를 되돌리는 수(같은 말 왔다 갔다) — history 의 key 셋으로 찾는다. 없으면 null
+  function undoMove(history, side) {
+    const n = (history || []).length;
+    if (n < 3) return null;
+    const a = history[n - 3], b = history[n - 2], off = side.length; // a: 내 앞 수 전 · b: 내 앞 수 뒤
+    if (a.slice(0, off) !== side) return null;
+    let f = -1, t = -1;
+    for (let i = 0; i < 90; i++) {
+      const x = a[off + i], y = b[off + i];
+      if (x === y) continue;
+      if (y === ".") f = i; else t = i;
+    }
+    return f >= 0 && t >= 0 ? t * 100 + f : null;
+  }
   const key = st => st.side + st.B.map(p => (p ? (p.side === "cho" ? p.t : p.t.toLowerCase()) : ".")).join("");
 
   function think(st0, level, opts) {
@@ -232,12 +250,23 @@
       return v;
     };
     let best = legal[0], bestV = -Infinity, depthDone = 0;
-    if (!L.ms) { // 모든 수에 점수를 매기고 흔들림을 더해 고른다
+    if (!L.ms) { // 모든 수를 읽고, 좋은 쪽 몇 수 가운데 손해가 한도 안인 수만 골라 둔다
+      const back = undoMove(opts.history, st0.side);
       const sc = legal.map(m => ({ m, v: scoreMove(m, L.depth, -WIN * 2, WIN * 2) }));
-      const top = Math.max(...sc.map(o => o.v));
-      sc.forEach(o => { o.r = o.m === -1 ? (o.v >= top ? Infinity : -Infinity) : o.v + (Math.abs(o.v) >= PWIN - 100 ? 0 : rnd() * L.noise); }); // 쉬기는 가장 좋을 때만
-      sc.sort((a, b) => b.r - a.r);
-      return { move: sc[0].m, score: sc[0].v, depth: L.depth, nodes: S.nodes, ms: Date.now() - t0 };
+      sc.forEach(o => { o.c = o.v - (o.m === back ? 40 : 0); }); // 왔다 갔다는 고를 때만 조금 덜 좋게
+      sc.sort((a, b) => b.c - a.c);
+      const top = sc[0].c;
+      let pick = sc[0];
+      if (Math.abs(sc[0].v) < PWIN - 100) { // 이기는 수 · 지는 판은 흔들지 않음
+        const cand = sc.slice(0, L.top || 1).filter(o => o.m !== -1 && top - o.c <= (L.cap || 0) && Math.abs(o.v) < PWIN - 100);
+        if (cand.length > 1) {
+          const w = cand.map(o => Math.exp(-(top - o.c) / (L.temp || 1)));
+          let r = rnd() * w.reduce((a, b) => a + b, 0), i = 0;
+          while (i < cand.length - 1 && (r -= w[i]) > 0) i++;
+          pick = cand[i];
+        }
+      }
+      return { move: pick.m, score: pick.v, best: sc[0].m, bestScore: sc[0].v, depth: L.depth, nodes: S.nodes, ms: Date.now() - t0 };
     }
     let order = S.order(st0.B, legal.filter(m => m !== -1), 0).concat(legal.includes(-1) ? [-1] : []);
     for (let d = 1; d <= L.depth; d++) {
@@ -257,6 +286,17 @@
       if (Date.now() - t0 > L.ms * 0.45) break; // 다음 깊이는 못 끝낼 것
     }
     return { move: best, score: bestV, depth: depthDone, nodes: S.nodes, ms: Date.now() - t0 };
+  }
+
+  // 수마다 점수(둘 차례에서 본 값, 깊이 depth + 잡고 잡히기 끝까지) — 세기 재는 도구가 「헛수」를 가릴 때 씀
+  function scoreAll(st0, depth, bikMode) {
+    bikMode = bikMode || "score";
+    const S = new Searcher(bikMode, Infinity);
+    return legalMoves(st0, bikMode).map(m => {
+      const r = play(st0, m, bikMode);
+      if (r.end) return { m, v: r.end.winner === st0.side ? WIN : r.end.winner ? -PWIN : 0 };
+      return { m, v: -S.search(clone(r.st), depth - 1, -WIN * 2, WIN * 2, 1, true) };
+    }).sort((a, b) => b.v - a.v);
   }
 
   // ── 기보 표기: 줄(위에서 1~9, 열째 줄은 0) + 칸(왼쪽에서 1~9), 초 쪽에서 본 판. 예) 79졸78 · 한 수 쉼
@@ -314,7 +354,7 @@
     return notes;
   }
 
-  const api = { PTS, DEOM, LIMIT, REPEAT, SETUPS, LEVELS, other, newState, clone, initial, gen, legalMoves, allowedMoves, repeatBanned, keyAfter, inCheck, facing, points, pointsWinner, play, evaluate, think, notation, sqName, key, kingSq, toFen, toUci, fromUci, toPct, turningPoints };
+  const api = { PTS, DEOM, LIMIT, REPEAT, SETUPS, LEVELS, other, newState, clone, initial, gen, legalMoves, allowedMoves, repeatBanned, keyAfter, inCheck, facing, points, pointsWinner, play, evaluate, think, scoreAll, undoMove, notation, sqName, key, kingSq, toFen, toUci, fromUci, toPct, turningPoints };
   if (inWorker) {
     root.onmessage = e => {
       const d = e.data, st = { B: d.state.B.map(p => (p ? PC[p.side + p.t] : null)), side: d.state.side, bik: d.state.bik, passes: d.state.passes, ply: d.state.ply };

@@ -198,7 +198,7 @@
       var s = load();
       s.bal += RELIEF;
       s.relief = { day: dayOf(Date.now()), n: s.relief.n + 1, sum: s.relief.sum + RELIEF };
-      var row = addRow(s, { game: 'wallet', kind: 'relief', bet: 0, payout: RELIEF, net: 0, result: '', note: '객주에서 밑천을 빌림' });
+      var row = addRow(s, { game: 'wallet', kind: 'relief', bet: 0, payout: RELIEF, net: 0, result: '', note: '객주에서 밑천 빌림' });
       write(KEY, s); emit(s, row);
       return row;
     },

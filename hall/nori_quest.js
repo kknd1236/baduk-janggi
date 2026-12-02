@@ -369,7 +369,7 @@
     if (!doc.body) return;
     if (!shelf) { shelf = el('div', 'nq-toasts'); shelf.setAttribute('role', 'status'); shelf.setAttribute('aria-live', 'polite'); doc.body.appendChild(shelf); }
     var list = out;
-    if (out.length > 3) list = [{ kind: 'many', name: '업적 · 도전 ' + out.length + '개를 새로 이뤘습니다' }];
+    if (out.length > 3) list = [{ kind: 'many', name: '업적 · 도전 ' + out.length + '개 새로 이룸' }];
     list.forEach(function (o, i) {
       var box = el('div', 'nq-toast nq-' + o.kind);
       box.appendChild(el('i', 'nq-seal', o.kind === 'dare' ? '印' : '賞'));
@@ -406,7 +406,7 @@
       var a = el('a', 'nq-today'); a.href = 'nori_hall.html#today';
       a.appendChild(el('b', null, '오늘의 도전 ' + list.filter(function (x) { return x.done; }).length + '/' + list.length));
       var next = list.filter(function (x) { return !x.done; })[0];
-      a.appendChild(el('span', null, next ? next.text : '오늘 것은 다 했습니다'));
+      a.appendChild(el('span', null, next ? next.text : '오늘 것 다 해냄'));
       lobby.appendChild(a);
     }
   }

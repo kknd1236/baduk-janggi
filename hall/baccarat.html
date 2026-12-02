@@ -7,8 +7,9 @@
 <title>바카라</title>
 <meta name="description" content="놀이판 양관 카드방의 바카라 — 8벌 푼토 방코. 돈은 놀이 안의 냥뿐입니다.">
 <link rel="stylesheet" href="hall.css">
-<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="nori.css?v=60">
 <link rel="stylesheet" href="baccarat.css">
+<link rel="stylesheet" href="rules_visual.css?v=6">
 <script src="ambient.js"></script>
 </head>
 <body class="bc-page">
@@ -21,7 +22,7 @@
     <span class="bc-mode-btns" role="group" aria-label="판 고르기">
       <button type="button" class="nbtn" id="bcReal" aria-pressed="true">냥 걸고</button><button type="button" class="nbtn" id="bcPrac" aria-pressed="false">연습</button>
     </span>
-    <strong class="bc-practice-tag" id="bcPracTag" hidden>연습 중 · 냥이 오가지 않습니다</strong>
+    <strong class="bc-practice-tag" id="bcPracTag" hidden>연습 중 · 냥 안 오감</strong>
   </div>
   <div class="bc-main">
     <div class="nori-stage bc-stage">
@@ -37,7 +38,7 @@
             <div class="bc-cards nori-upright" id="bcCardsB"></div>
           </section>
         </div>
-        <p class="bc-why nori-upright" id="bcWhy" aria-live="polite">엽전을 고르고, 걸 칸을 누르세요.</p>
+        <p class="bc-why nori-upright" id="bcWhy" aria-live="polite">엽전 고르고 걸 칸을 눌러.</p>
         <div class="bc-spots" id="bcSpots" role="group" aria-label="걸기 칸">
           <button type="button" class="bc-spot bc-pp" data-spot="pp"></button>
           <button type="button" class="bc-spot bc-tie" data-spot="tie"></button>
@@ -113,10 +114,11 @@
     <p class="bc-credit" id="bcCredit" hidden></p>
   </details>
 </main>
-<script src="wallet.js"></script>
-<script src="nori_table.js"></script>
+<script src="wallet.js?v=2"></script>
+<script src="nori_table.js?v=3"></script>
 <script src="cards.js"></script>
 <script src="sfx.js"></script>
-<script src="baccarat.js"></script>
+<script src="baccarat.js?v=2"></script>
+<script src="rules_visual.js?v=6"></script>
 </body>
 </html>

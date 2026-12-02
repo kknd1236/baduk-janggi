@@ -9,6 +9,6 @@
 .ng-sum, .ng-msg, .ng-warn { margin: 4px 0; }
 .ng-msg { font-size: 13px; }
 .ng-warn { color: var(--han, #b3261e); font-weight: 700; }
-.ng-strip { margin: 0 0 8px; padding: 5px 10px; border: 1px solid var(--gold, #c9a24a); border-radius: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ng-strip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 8px; padding: 5px 10px; border: 1px solid var(--gold, #c9a24a); border-radius: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ng-strip.win { font-weight: 700; }
 .ng-strip.lose { color: var(--han, #b3261e); }

@@ -45,9 +45,9 @@
       if (ch === "<") { i++; return atom() & 0xff; }
       if (ch === ">") { i++; return (atom() >> 8) & 0xff; }
       if (ch === "-") { i++; return -atom(); }
-      if (ch === "(") { i++; const v = sum(); ws(); if (s[i] !== ")") fail("괄호 ) 가 빠졌어요"); i++; return v; }
+      if (ch === "(") { i++; const v = sum(); ws(); if (s[i] !== ")") fail("괄호 ) 빠짐"); i++; return v; }
       if (ch === "*") { i++; return pc; }
-      if (ch === "'") { if (s[i + 2] !== "'") fail("글자는 'A' 처럼 써요"); const v = s.charCodeAt(i + 1); i += 3; return v; }
+      if (ch === "'") { if (s[i + 2] !== "'") fail("글자는 'A' 처럼"); const v = s.charCodeAt(i + 1); i += 3; return v; }
       let m;
       const rest = s.slice(i);
       if ((m = /^\$([0-9A-Fa-f]+)/.exec(rest))) { i += m[0].length; return parseInt(m[1], 16); }
@@ -59,12 +59,12 @@
         if (Object.prototype.hasOwnProperty.call(labels, k)) return labels[k];
         unknown = m[0]; return 0;
       }
-      return fail("값을 읽을 수 없어요: " + (rest.trim() || "(빈 자리)"));
+      return fail("못 읽는 값: " + (rest.trim() || "(빈 자리)"));
     }
     function term() { let v = atom(); for (;;) { ws(); if (s[i] === "*") { i++; v *= atom(); } else if (s[i] === "/") { i++; v = Math.floor(v / atom()); } else return v; } }
     function sum() { let v = term(); for (;;) { ws(); if (s[i] === "+") { i++; v += term(); } else if (s[i] === "-") { i++; v -= term(); } else return v; } }
     const v = sum(); ws();
-    if (i < s.length) fail("식 뒤에 남는 글자가 있어요: " + s.slice(i));
+    if (i < s.length) fail("식 뒤에 남는 글자: " + s.slice(i));
     return { v, unknown };
   }
 
@@ -116,7 +116,7 @@
         const err = msg => { if (pass === 2 && !errors.some(e => e.line === n + 1)) errors.push({ line: n + 1, msg }); };
         const val = e => {
           const r = evalExpr(e, labels, pc);
-          if (r.unknown && pass === 2) throw new Error("「" + r.unknown + "」라는 이름(라벨)이 없어요");
+          if (r.unknown && pass === 2) throw new Error("「" + r.unknown + "」라는 이름(라벨)이 없음");
           return r;
         };
         try {
@@ -125,8 +125,8 @@
             continue;
           }
           if (p.label) {
-            if (pass === 1) { if (seen[p.label]) throw Object.assign(new Error("라벨 「" + p.label + "」가 두 번 나와요"), { keep: true }); labels[p.label] = pc; }
-            else if (labels[p.label] !== pc) err("라벨 「" + p.label + "」가 두 번 나오거나 자리가 어긋나요");
+            if (pass === 1) { if (seen[p.label]) throw Object.assign(new Error("라벨 「" + p.label + "」가 두 번 나옴"), { keep: true }); labels[p.label] = pc; }
+            else if (labels[p.label] !== pc) err("라벨 「" + p.label + "」가 두 번 나오거나 자리가 어긋남");
             seen[p.label] = true;
           }
           if (!p.op) continue;
@@ -135,9 +135,9 @@
           if (p.op === "DB" || p.op === "DW") {
             bytes = [];
             splitArgs(p.arg).forEach(a => {
-              if (p.op === "DB" && /^".*"$/.test(a)) { for (const ch of a.slice(1, -1)) { if (ch.charCodeAt(0) > 255) throw new Error("화면에는 영어 · 숫자 · 기호만 나와요: " + ch); bytes.push(ch.charCodeAt(0)); } return; }
+              if (p.op === "DB" && /^".*"$/.test(a)) { for (const ch of a.slice(1, -1)) { if (ch.charCodeAt(0) > 255) throw new Error("화면엔 영어 · 숫자 · 기호만 나옴: " + ch); bytes.push(ch.charCodeAt(0)); } return; }
               const r = val(a);
-              if (p.op === "DB") { if (pass === 2 && (r.v < -128 || r.v > 255)) throw new Error("DB 값은 0~255 예요: " + a); bytes.push(r.v & 0xff); }
+              if (p.op === "DB") { if (pass === 2 && (r.v < -128 || r.v > 255)) throw new Error("DB 값은 0~255: " + a); bytes.push(r.v & 0xff); }
               else bytes.push(r.v & 0xff, (r.v >> 8) & 0xff);
             });
             len = bytes.length;
@@ -146,7 +146,7 @@
             bytes = new Array(Math.max(0, cnt)).fill(fill & 0xff); len = bytes.length;
           } else {
             const tab = C.BY_NAME[p.op];
-            if (!tab) throw Object.assign(new Error("모르는 명령이에요: " + p.op + (/:$/.test(p.op) ? "" : " (라벨이면 뒤에 : 를 붙여요)")), { keep: true });
+            if (!tab) throw Object.assign(new Error("모르는 명령: " + p.op + (/:$/.test(p.op) ? "" : " (라벨이면 뒤에 : 붙이기)")), { keep: true });
             let sh = operandShape(p.arg);
             if (sh.kind === "acc" && tab.acc == null) sh = { kind: "plain", expr: p.arg };   // 라벨 이름이 A 인 경우
             let v = 0, r = null;
@@ -165,20 +165,20 @@
               }
               modes[n] = mode;
             } else mode = modes[n];
-            if (mode == null || tab[mode] == null) throw Object.assign(new Error(p.op + " 명령은 「" + (p.arg || "값 없음") + "」 꼴을 쓸 수 없어요"), { keep: true });
-            if (sh.kind === "none" && mode !== "imp" && mode !== "acc") throw Object.assign(new Error(p.op + " 뒤에 값이 필요해요"), { keep: true });
+            if (mode == null || tab[mode] == null) throw Object.assign(new Error(p.op + " 명령은 「" + (p.arg || "값 없음") + "」 꼴을 못 씀"), { keep: true });
+            if (sh.kind === "none" && mode !== "imp" && mode !== "acc") throw Object.assign(new Error(p.op + " 뒤에 값이 있어야 함"), { keep: true });
             len = C.LEN[mode];
             if (pass === 2) {
               bytes = [tab[mode]];
               if (mode === "rel") {
                 const off = v - (pc + 2);
-                if (off < -128 || off > 127) throw new Error("갈림(" + p.op + ")은 앞뒤 128바이트까지만 갈 수 있어요. JMP 를 같이 쓰세요");
+                if (off < -128 || off > 127) throw new Error("갈림(" + p.op + ")은 앞뒤 128바이트까지만 감. JMP 를 같이 써");
                 bytes.push(off & 0xff);
               } else if (len === 2) {
-                if (mode === "imm" ? (v < -128 || v > 255) : (v < 0 || v > 255)) throw new Error("이 자리에는 $00~$FF 만 들어가요: " + p.arg);
+                if (mode === "imm" ? (v < -128 || v > 255) : (v < 0 || v > 255)) throw new Error("이 자리엔 $00~$FF 만: " + p.arg);
                 bytes.push(v & 0xff);
               } else if (len === 3) {
-                if (v < 0 || v > 0xffff) throw new Error("주소는 $0000~$FFFF 예요: " + p.arg);
+                if (v < 0 || v > 0xffff) throw new Error("주소는 $0000~$FFFF: " + p.arg);
                 bytes.push(v & 0xff, v >> 8);
               }
             }

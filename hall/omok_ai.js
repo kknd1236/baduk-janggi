@@ -1,7 +1,8 @@
 /* 오목 AI — 여섯 단계. window.OmokAI · 웹 워커(new Worker("omok_ai.js")) · node(require) 겸용. 규칙은 omok_rules.js.
    choose({ board, toPlay, rule, level, time? }) → { i, why, ms }
-     1 콩이(입문)     둘레에 놓기. 다섯도 가끔 놓치고, 그럴듯한 수 가운데 아무거나.
-     2 보리(초급)     다섯은 만들고 막는다. 상대의 삼은 자주 놓친다.
+     모든 단계: 다섯은 꼭 만들고, 상대 사는 꼭 막고, 모양과 상관없는 빈 자리는 두지 않는다(실수는 그럴듯한 수 안에서만).
+     1 콩이(입문)     모양 점수 상위 몇 수 가운데 아무거나. 상대 삼을 자주 놓친다.
+     2 보리(초급)     좋은 모양 위주, 상대의 삼은 가끔 놓친다.
      3 다람(중급)     모양 점수가 가장 높은 자리(한 수 앞).
      4 연화(유단)     몇 수 앞(알파베타) + 짧은 사 연속.
      5 묵 사범(사범)   사 연속(VCF) 깊게, 상대의 사 연속도 미리 막음, 알파베타 반복 심화.
@@ -234,6 +235,29 @@
   }
 
   const pickTop = (arr, k, rnd) => arr[Math.min(arr.length - 1, Math.floor(rnd() * Math.min(k, arr.length)))];
+  // 그 자리가 어느 쪽에게든 모양(열린 이 이상)과 닿는가
+  const relevant = m => m.att >= 24 || m.def >= 24;
+  // 상대의 위협(열린 삼 · 사삼 · 쌍삼 자리)이 있을 때 그것을 풀어 주는 수(막기 · 내 사). 위협 없으면 null
+  function threatFix(b, c, rule, list) {
+    const open = threats(b, c, rule).open;
+    if (!open.length) return null;
+    const pool = list.slice(0, 24);
+    for (const q of open) if (!pool.some(m => m.p === q)) { const m = list.find(m => m.p === q); if (m) pool.push(m); }
+    const opp = 3 - c;
+    const hard = q => { const s = R.shape(b, q, opp, rule); return s.openFour || s.fours >= 2 || (s.fours && s.threes); };
+    return pool.filter(m => {
+      b[m.p] = c;
+      const k = maxKind(b, m.p, c);
+      let ok = k >= FOUR;
+      if (!ok) {
+        const left = threats(b, c, rule).open;
+        // 쌍삼 자리만 남으면 내 열린 삼으로 맞받는 것도 된다. 열린 사 · 사삼 · 사사 자리는 꼭 막아야 함
+        ok = !(k >= OPEN3 ? left.filter(hard) : left).length;
+      }
+      b[m.p] = 0;
+      return ok;
+    }).sort((a, z) => z.s - a.s);
+  }
 
   function choose(req) {
     const t0 = now(), rule = req.rule || "free", c = req.toPlay, opp = 3 - c, lv = Math.max(1, Math.min(6, req.level || 3));
@@ -252,22 +276,35 @@
     let list = ordered(b, c, rule).filter(m => legal(m.p));
     if (!list.length) { for (let p = 0; p < N2; p++) if (legal(p)) return done(p, "only"); return done(-1, "none"); }
 
+    // 다섯 만들기 · 상대 사 막기는 모든 단계가 한다
     const winNow = R.winPoints(b, c, rule);
-    if (winNow.length && (lv > 1 || rnd() < .75)) return done(winNow[0], "five");
+    if (winNow.length) return done(winNow[0], "five");
     const mustBlock = R.winPoints(b, opp, rule).filter(legal);
-    if (mustBlock.length && (lv > 1 || rnd() < .65)) return done(mustBlock[0], "block5");
+    if (mustBlock.length) return done(mustBlock[0], "block5");
 
-    if (lv === 1) {
-      if (rnd() < .5) return done(pickTop(list, 9, rnd).p, "loose");
-      return done(pickTop(list, 3, rnd).p, "shape");
-    }
-    if (lv === 2) {
-      const blind = rnd() < .45;       // 상대 삼을 못 봄
-      const l2 = list.map(m => ({ p: m.p, s: m.att + m.def * (blind ? .12 : .8) + rnd() * 60 })).sort((a, z) => z.s - a.s);
-      return done(pickTop(l2, rnd() < .25 ? 4 : 1, rnd).p, "shape");
-    }
-    if (lv === 3) {
-      const l3 = list.map(m => ({ p: m.p, s: m.s * (1 + rnd() * .12) + rnd() * 20 })).sort((a, z) => z.s - a.s);
+    // 약한 단계(1~3): 실수는 「그럴듯한 수」 안에서만 — 엉뚱한 빈 자리 · 아무 상관 없는 수는 두지 않는다
+    if (lv <= 3) {
+      const fix = threatFix(b, c, rule, list);
+      if (fix && fix.length) {
+        // 상대 열린 삼 · 쌍삼: 다람은 늘 막고, 보리는 가끔, 콩이는 자주 놓친다(놓칠 땐 제 공격 모양에 정신이 팔린 수)
+        const miss = lv === 1 ? .35 : lv === 2 ? .12 : 0;
+        if (rnd() >= miss) list = fix;
+        else {
+          const att = list.filter(m => m.att >= 24).sort((a, z) => z.att - a.att);
+          list = att.length ? att.slice(0, 3) : fix;
+        }
+      }
+      const rel = list.filter(relevant);
+      if (rel.length) list = rel;
+      const top = list[0].s, floor = lv === 1 ? .3 : lv === 2 ? .5 : .7;
+      const pool = list.filter(m => m.s >= top * floor);
+      if (lv === 1) return done(pickTop(pool, 4, rnd).p, "shape");
+      if (lv === 2) {
+        const blind = rnd() < .35;       // 급하지 않은 상대 모양은 덜 본다
+        const l2 = pool.map(m => ({ p: m.p, s: m.att + m.def * (blind ? .3 : .8) + rnd() * 40 })).sort((a, z) => z.s - a.s);
+        return done(pickTop(l2, rnd() < .25 ? 3 : 1, rnd).p, "shape");
+      }
+      const l3 = pool.map(m => ({ p: m.p, s: m.s * (1 + rnd() * .12) + rnd() * 20 })).sort((a, z) => z.s - a.s);
       return done(l3[0].p, "shape");
     }
 
@@ -280,7 +317,8 @@
     }
     // 후보
     let cand = list.slice(0, lv === 4 ? 10 : 14).map(m => m.p);
-    if (mustBlock.length) cand = [mustBlock[0]];
+    const fix = threatFix(b, c, rule, list);
+    if (fix && fix.length) cand = fix.slice(0, 14).map(m => m.p);   // 상대 위협은 막는 수 · 내 사 · (쌍삼엔) 맞삼 안에서만 읽는다
     else {
       const hot = list.filter(m => maxKind(b, m.p, opp) === OPEN4);
       if (hot.length) cand = list.filter(m => maxKind(b, m.p, opp) >= FOUR || maxKind(b, m.p, c) >= FOUR).map(m => m.p).slice(0, 14);
@@ -291,8 +329,10 @@
       if (R.vcf(b, opp, rule, 10, { nodes: 0, limit: 5000 })) {
         // 지금 막아야 함: 후보를 넓혀 막는 수를 찾는다
         const safe = [];
-        for (const m of list.slice(0, 40)) { if (!gives(m.p)) safe.push(m.p); if (safe.length >= 8 || now() > end - budget * .4) break; }
-        if (safe.length) cand = safe;
+        const pool = fix && fix.length ? fix.concat(list.filter(m => fix.indexOf(m) < 0)) : list;   // 위협을 푸는 수부터
+        for (const m of pool.slice(0, 40)) { if (!gives(m.p)) safe.push(m.p); if (safe.length >= 8 || now() > end - budget * .4) break; }
+        const both = fix && fix.length ? safe.filter(p => fix.some(m => m.p === p)) : [];
+        if (safe.length) cand = both.length ? both : safe;
       } else {
         const safe = cand.filter(p => !gives(p));
         if (safe.length) cand = safe;

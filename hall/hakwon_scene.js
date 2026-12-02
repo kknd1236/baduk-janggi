@@ -130,7 +130,7 @@
   }
 
   function mount(box, actions) {
-    const svg = el("svg", { viewBox: "0 0 1000 600", role: "group", "aria-label": "컴퓨터 학원 — 문과 방 안 물건을 눌러 보세요" });
+    const svg = el("svg", { viewBox: "0 0 1000 600", role: "group", "aria-label": "컴퓨터 학원 — 문과 방 안 물건을 눌러 봐" });
     const scroller = box.closest(".stage") || box;
     if (scroller !== box) svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
     const centre = () => { if (scroller.scrollWidth > scroller.clientWidth + 4) scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) * .4; };

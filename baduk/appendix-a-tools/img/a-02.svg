@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 500" width="390" height="500" role="img" font-family="sans-serif">
+<title>SGF 좌표와 교재 좌표 — pd 는 Q16, dp 는 D4, pq 는 Q3, dd 는 D16</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5326"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="390" height="500" rx="6" fill="#fbf6ea"/>
+<rect x="24" y="24" width="338" height="338" rx="4" fill="#e3bd6f"/>
+<line x1="40" y1="40" x2="40" y2="346" stroke="#3a2a12" stroke-width="1.4"/>
+<line x1="40" y1="40" x2="346" y2="40" stroke="#3a2a12" stroke-width="1.4"/>
+<line x1="57" y1="40" x2="57" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="57" x2="346" y2="57" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="74" y1="40" x2="74" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="74" x2="346" y2="74" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="91" y1="40" x2="91" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="91" x2="346" y2="91" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="108" y1="40" x2="108" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="108" x2="346" y2="108" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="125" y1="40" x2="125" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="125" x2="346" y2="125" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="142" y1="40" x2="142" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="142" x2="346" y2="142" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="159" y1="40" x2="159" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="159" x2="346" y2="159" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="176" y1="40" x2="176" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="176" x2="346" y2="176" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="193" y1="40" x2="193" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="193" x2="346" y2="193" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="210" y1="40" x2="210" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="210" x2="346" y2="210" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="227" y1="40" x2="227" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="227" x2="346" y2="227" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="244" y1="40" x2="244" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="244" x2="346" y2="244" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="261" y1="40" x2="261" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="261" x2="346" y2="261" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="278" y1="40" x2="278" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="278" x2="346" y2="278" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="295" y1="40" x2="295" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="295" x2="346" y2="295" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="312" y1="40" x2="312" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="312" x2="346" y2="312" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="329" y1="40" x2="329" y2="346" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="40" y1="329" x2="346" y2="329" stroke="#3a2a12" stroke-width="0.7"/>
+<line x1="346" y1="40" x2="346" y2="346" stroke="#3a2a12" stroke-width="1.4"/>
+<line x1="40" y1="346" x2="346" y2="346" stroke="#3a2a12" stroke-width="1.4"/>
+<circle cx="91" cy="91" r="2.4" fill="#3a2a12"/>
+<circle cx="91" cy="193" r="2.4" fill="#3a2a12"/>
+<circle cx="91" cy="295" r="2.4" fill="#3a2a12"/>
+<circle cx="193" cy="91" r="2.4" fill="#3a2a12"/>
+<circle cx="193" cy="193" r="2.4" fill="#3a2a12"/>
+<circle cx="193" cy="295" r="2.4" fill="#3a2a12"/>
+<circle cx="295" cy="91" r="2.4" fill="#3a2a12"/>
+<circle cx="295" cy="193" r="2.4" fill="#3a2a12"/>
+<circle cx="295" cy="295" r="2.4" fill="#3a2a12"/>
+<text x="40" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">a</text>
+<text x="40" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">A</text>
+<text x="14" y="44" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">a</text>
+<text x="372" y="44" font-size="10.5" text-anchor="middle" fill="#3a2a12">19</text>
+<text x="57" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">b</text>
+<text x="57" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">B</text>
+<text x="14" y="61" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">b</text>
+<text x="372" y="61" font-size="10.5" text-anchor="middle" fill="#3a2a12">18</text>
+<text x="74" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">c</text>
+<text x="74" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">C</text>
+<text x="14" y="78" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">c</text>
+<text x="372" y="78" font-size="10.5" text-anchor="middle" fill="#3a2a12">17</text>
+<text x="91" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">d</text>
+<text x="91" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">D</text>
+<text x="14" y="95" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">d</text>
+<text x="372" y="95" font-size="10.5" text-anchor="middle" fill="#3a2a12">16</text>
+<text x="108" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">e</text>
+<text x="108" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">E</text>
+<text x="14" y="112" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">e</text>
+<text x="372" y="112" font-size="10.5" text-anchor="middle" fill="#3a2a12">15</text>
+<text x="125" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">f</text>
+<text x="125" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">F</text>
+<text x="14" y="129" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">f</text>
+<text x="372" y="129" font-size="10.5" text-anchor="middle" fill="#3a2a12">14</text>
+<text x="142" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">g</text>
+<text x="142" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">G</text>
+<text x="14" y="146" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">g</text>
+<text x="372" y="146" font-size="10.5" text-anchor="middle" fill="#3a2a12">13</text>
+<text x="159" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">h</text>
+<text x="159" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">H</text>
+<text x="14" y="163" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">h</text>
+<text x="372" y="163" font-size="10.5" text-anchor="middle" fill="#3a2a12">12</text>
+<text x="176" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">i</text>
+<text x="176" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">J</text>
+<text x="14" y="180" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">i</text>
+<text x="372" y="180" font-size="10.5" text-anchor="middle" fill="#3a2a12">11</text>
+<text x="193" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">j</text>
+<text x="193" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">K</text>
+<text x="14" y="197" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">j</text>
+<text x="372" y="197" font-size="10.5" text-anchor="middle" fill="#3a2a12">10</text>
+<text x="210" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">k</text>
+<text x="210" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">L</text>
+<text x="14" y="214" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">k</text>
+<text x="372" y="214" font-size="10.5" text-anchor="middle" fill="#3a2a12">9</text>
+<text x="227" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">l</text>
+<text x="227" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">M</text>
+<text x="14" y="231" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">l</text>
+<text x="372" y="231" font-size="10.5" text-anchor="middle" fill="#3a2a12">8</text>
+<text x="244" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">m</text>
+<text x="244" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">N</text>
+<text x="14" y="248" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">m</text>
+<text x="372" y="248" font-size="10.5" text-anchor="middle" fill="#3a2a12">7</text>
+<text x="261" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">n</text>
+<text x="261" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">O</text>
+<text x="14" y="265" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">n</text>
+<text x="372" y="265" font-size="10.5" text-anchor="middle" fill="#3a2a12">6</text>
+<text x="278" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">o</text>
+<text x="278" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">P</text>
+<text x="14" y="282" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">o</text>
+<text x="372" y="282" font-size="10.5" text-anchor="middle" fill="#3a2a12">5</text>
+<text x="295" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">p</text>
+<text x="295" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">Q</text>
+<text x="14" y="299" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">p</text>
+<text x="372" y="299" font-size="10.5" text-anchor="middle" fill="#3a2a12">4</text>
+<text x="312" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">q</text>
+<text x="312" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">R</text>
+<text x="14" y="316" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">q</text>
+<text x="372" y="316" font-size="10.5" text-anchor="middle" fill="#3a2a12">3</text>
+<text x="329" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">r</text>
+<text x="329" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">S</text>
+<text x="14" y="333" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">r</text>
+<text x="372" y="333" font-size="10.5" text-anchor="middle" fill="#3a2a12">2</text>
+<text x="346" y="18" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">s</text>
+<text x="346" y="377" font-size="10.5" text-anchor="middle" fill="#3a2a12">T</text>
+<text x="14" y="350" font-size="10.5" text-anchor="middle" font-weight="700" fill="#2b5c8a">s</text>
+<text x="372" y="350" font-size="10.5" text-anchor="middle" fill="#3a2a12">1</text>
+<circle cx="295" cy="91" r="7.8" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="295" y="95" font-size="10" text-anchor="middle" font-weight="700" fill="#fff">1</text>
+<circle cx="91" cy="295" r="7.8" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<text x="91" y="299" font-size="10" text-anchor="middle" font-weight="700" fill="#111">2</text>
+<circle cx="295" cy="312" r="7.8" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="295" y="316" font-size="10" text-anchor="middle" font-weight="700" fill="#fff">3</text>
+<circle cx="91" cy="91" r="7.8" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<text x="91" y="95" font-size="10" text-anchor="middle" font-weight="700" fill="#111">4</text>
+<rect x="14" y="396" width="362" height="92" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="28" y="416" font-size="12" font-weight="700" fill="#2b5c8a">SGF (파랑, 왼쪽 위부터)</text>
+<text x="362" y="416" font-size="12" text-anchor="end" font-weight="700" fill="#3a2a12">교재 (가로 A~T · 세로 아래부터)</text>
+<text x="28" y="440" font-size="13" font-weight="700" fill="#2b5c8a">B[pd]</text>
+<text x="86" y="440" font-size="13" fill="#3a2a12">흑 1 = Q16</text>
+<text x="195" y="440" font-size="13" font-weight="700" fill="#2b5c8a">W[dp]</text>
+<text x="253" y="440" font-size="13" fill="#3a2a12">백 2 = D4</text>
+<text x="28" y="466" font-size="13" font-weight="700" fill="#2b5c8a">B[pq]</text>
+<text x="86" y="466" font-size="13" fill="#3a2a12">흑 3 = Q3</text>
+<text x="195" y="466" font-size="13" font-weight="700" fill="#2b5c8a">W[dd]</text>
+<text x="253" y="466" font-size="13" fill="#3a2a12">백 4 = D16</text>
+</svg>

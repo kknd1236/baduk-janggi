@@ -846,3 +846,20 @@ button, a, label, select, summary, .btn, .chip, .room, .mi,
   html:has(.pr-game:not([hidden])) .pr-confirm .btn { min-height: 40px; }
   html:has(.pr-game:not([hidden])) .pr-nudge .btn { min-width: 38px; }
 }
+
+/* 대국 중 줄 흔들림 막기(12-02 사용자 「아래가 흔들려 · 깜빡여 · 글이 길면 … 으로, 칸이 안 내려가게」 — 바둑 · 오목 · 장기 공통)
+   선수 칸 이름 뒤 「· 생각 중…」, 안내 · 형세 한 줄이 한 줄 ↔ 두 줄로 바뀌며 아래 단추 · 탭이 수마다 들썩였음.
+   대국 화면의 이런 글은 모두 한 줄로 두고, 넘치면 … (전체 글은 마우스를 올리면 보임 — say() 가 title 에 넣음). */
+.pr-game :is(.pr-pl b, .pr-pl > small, .pr-info, .msg, .om-status) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; min-width: 0; }
+.pr-game .msg { display: block; line-height: 1.7; min-height: 1.7em; }
+.pr-game .om-status { display: block; min-height: 0; }
+
+/* 문제 칸(사활 · 끝내기 · 박보 · 맛보기)이 글 길이로 움직이지 않게 (2026-12-03, 12-02 사용자 「게임 화면은 움직이면 안 돼 · 글이 길면 …」)
+   · 판 위 제목 줄 · 박보 정보 줄은 한 줄, 넘치면 …(전체 글은 title)
+   · 안내 글 칸은 높이 고정(사활 · 박보 · 맛보기 3줄, 끝내기 4줄) — 정답 풀이처럼 긴 글은 칸 안에서 스크롤, 아래 단추가 밀리지 않음 */
+:is(#tsumego, #yose, #puzzle) .ptitle, #bakbo .binfo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#tsumego, #yose, #taste, #bakbo, #puzzle) .msg { line-height: 1.55; height: calc(3 * 1.55em); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#yose .msg { height: calc(4 * 1.55em); }
+/* · 급 고르기 줄(판 바로 위)은 한 줄 가로 스크롤 — 푼 수 · 서랍 칩이 생기고 없어지며 줄 수가 바뀌어 판이 오르내리던 것(폰 38px)을 막음 */
+:is(#tsumego, #yose, #taste, #bakbo, #puzzle) .levels { contain: inline-size; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+:is(#tsumego, #yose, #taste, #bakbo, #puzzle) .levels .chip { flex: none; white-space: nowrap; }

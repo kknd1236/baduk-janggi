@@ -7,14 +7,15 @@
 <title>블랙잭</title>
 <meta name="description" content="놀이판 양관 카드방의 블랙잭 — 돈은 놀이 안의 냥뿐입니다.">
 <link rel="stylesheet" href="hall.css">
-<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="nori.css?v=60">
 <link rel="stylesheet" href="blackjack.css">
+<link rel="stylesheet" href="rules_visual.css?v=6">
 <script src="ambient.js"></script>
 </head>
 <body class="bj-page">
 <main class="nori-wrap">
   <h1 class="bj-title">블랙잭 <small>양관 카드방</small></h1>
-  <p class="bj-practice-banner" id="pracBanner" role="status" hidden>연습 중 · 냥이 오가지 않습니다</p>
+  <p class="bj-practice-banner" id="pracBanner" role="status" hidden>연습 중 · 냥 안 오감</p>
   <div class="bj-layout">
     <div class="nori-stage">
       <div class="nori-felt bj-table" id="table">
@@ -24,7 +25,7 @@
           <div class="bj-cards" id="dealerCards"></div>
         </section>
         <p class="bj-print" aria-hidden="true">블랙잭 3 : 2 · 딜러는 17 에서 멈춤</p>
-        <p class="bj-say nori-upright" id="say" aria-live="polite">돈을 걸어 주세요.</p>
+        <p class="bj-say nori-upright" id="say" aria-live="polite">돈을 걸어 줘.</p>
         <section class="bj-hands" id="hands" aria-label="내 손"></section>
       </div>
     </div>
@@ -89,10 +90,11 @@
     </div>
   </div>
 </main>
-<script src="wallet.js"></script>
-<script src="nori_table.js"></script>
+<script src="wallet.js?v=2"></script>
+<script src="nori_table.js?v=3"></script>
 <script src="cards.js"></script>
 <script src="sfx.js"></script>
-<script src="blackjack.js"></script>
+<script src="blackjack.js?v=2"></script>
+<script src="rules_visual.js?v=6"></script>
 </body>
 </html>

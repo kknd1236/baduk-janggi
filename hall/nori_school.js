@@ -94,7 +94,9 @@
     var who = -1, rec = null, guard = 0;
     while (s.phase !== 'over' && guard++ < 500) {
       if (s.phase === 'draw' || s.phase === 'resolve') { G.step(s); continue; }
-      var a = AI.choose(s, AI.PROFILES[(s.turn + seat) % 3]);
+      // 실험에서 정해 둘 고 · 스톱(첫 고 · 그 사람 다음 차례)은 굴려 보기(rollout)를 건너뜀
+      var fixed = s.phase === 'gostop' && (who < 0 || s.turn === who);
+      var a = AI.choose(s, AI.PROFILES[(s.turn + seat) % 3], fixed);
       if (s.phase === 'gostop') {
         if (who < 0) {
           who = s.turn;
@@ -222,11 +224,11 @@
         link('#daily', '오늘의 다섯 문제 ' + done + ' / 5', 'nbtn main'),
         link('#wrong', '오답 서랍 ' + w + '문제')
       ]),
-      soft(keys.length ? '지금까지 ' + keys.length + '문제를 풀었고, 처음에 바로 맞힌 비율은 ' + Math.round(first * 100 / keys.length) + '% 예요.' :
-        '문제를 풀면 여기에 기록이 쌓여요. 기록은 이 기기에만 남아요.')
+      soft(keys.length ? '푼 문제 ' + keys.length + '개 · 첫 정답률 ' + Math.round(first * 100 / keys.length) + '%' :
+        '풀면 여기에 기록이 쌓임. 기록은 이 기기에만 남음.')
     ]));
     root.append(box('족보 · 셈 문제', [
-      soft('놀이를 고르고 입문부터 풀어 보세요. 틀려도 괜찮아요 — 풀이를 읽고 오답 서랍에서 다시 만나요.'),
+      soft('놀이를 골라 입문부터. 틀려도 괜찮아 — 풀이 읽고 오답 서랍에서 다시.'),
       h('div', { class: 'ns-games' }, GAMES.map(function (g) {
         var all = D.problems.filter(function (p) { return p.g === g[0]; });
         var tried = all.filter(function (p) { return rec.p[p.id]; });
@@ -281,7 +283,7 @@
         if (ctx.onAnswer) ctx.onAnswer(p, ok, i);
         [].forEach.call(opts.children, function (b, n) { b.disabled = true; if (n === p.a) b.classList.add('ok'); else if (n === k) b.classList.add('no'); });
         why.hidden = false;
-        why.append(h('b', { class: ok ? 'ok' : 'no' }, ok ? '맞았어요. ' : '아쉬워요. '), p.x, ok ? '' : h('div', { class: 'ns-soft' }, '이 문제는 오답 서랍에 넣었어요.'));
+        why.append(h('b', { class: ok ? 'ok' : 'no' }, ok ? '정답! ' : '오답 — '), p.x, ok ? '' : h('div', { class: 'ns-soft' }, '오답 서랍에 넣음.'));
         next.hidden = false;
         next.focus({ preventScroll: true });
         why.scrollIntoView({ block: 'nearest' });
@@ -306,8 +308,8 @@
     }
     function finish() {
       holder.textContent = '';
-      holder.append(box('끝까지 왔어요', [
-        h('p', {}, asked ? '이번에 ' + asked + '문제 가운데 ' + right + '문제를 맞혔어요.' : '푼 문제가 없어요.'),
+      holder.append(box('끝', [
+        h('p', {}, asked ? '이번에 ' + asked + '문제 중 ' + right + '문제 맞힘.' : '푼 문제 없음.'),
         h('div', { class: 'ns-row' }, [link('#home', '문제 방으로', 'nbtn main'), wrongIds().length ? link('#wrong', '오답 서랍 ' + wrongIds().length + '문제') : null].concat(ctx.after || []))
       ]));
     }
@@ -332,7 +334,7 @@
   }
   function playWrong() {
     var ids = wrongIds();
-    if (!ids.length) return root.append(box('오답 서랍', [h('p', {}, '서랍이 비어 있어요. 틀린 문제가 생기면 여기에 모이고, 다시 맞히면 빠져요.'), link('#home', '문제 방으로')]));
+    if (!ids.length) return root.append(box('오답 서랍', [h('p', {}, '서랍이 비었음. 틀린 문제는 여기 모이고, 다시 맞히면 빠짐.'), link('#home', '문제 방으로')]));
     quiz(ids, { title: '오답 서랍' });
   }
 
@@ -416,13 +418,13 @@
   }
 
   /* ════════ 확률 실험실 ════════ */
-  var LABS = [['prob', '확률이 뭐예요'], ['long', '길게 하면'], ['double', '두 배로 걸기'], ['hand', '내 패 확률'], ['go', '고를 하면']];
+  var LABS = [['prob', '확률이란'], ['long', '길게 하면'], ['double', '두 배로 걸기'], ['hand', '내 패 확률'], ['go', '고를 하면']];
   function lab(which) {
     root.append(h('div', { class: 'ns-row' }, LABS.map(function (l) {
       return h('a', { class: 'nbtn', href: '#lab=' + l[0], 'aria-current': which === l[0] ? 'page' : null }, l[1]);
     })));
     if (!which) {
-      root.append(box('확률 실험실', [h('p', {}, '단추를 눌러 수천 번을 대신 해 보는 곳이에요. 냥은 한 푼도 들지 않아요.'), h('ul', {}, [
+      root.append(box('확률 실험실', [h('p', {}, '단추를 눌러 수천 번을 대신 해 보는 곳. 냥은 한 푼도 안 듦.'), h('ul', {}, [
         ['prob', '동전과 주사위 — 확률과 기댓값'], ['long', '블랙잭 · 바카라를 1만 판 하면 어떻게 될까'], ['double', '「잃으면 두 배」는 왜 안 될까'],
         ['hand', '내 패가 이길 확률(섯다 · 포커)과 족보표'], ['go', '고스톱에서 고를 하면 더 날까']
       ].map(function (x) { return h('li', {}, h('a', { href: '#lab=' + x[0] }, x[1])); }))]));
@@ -445,12 +447,12 @@
           { min: 0, max: 1, label: '동전 앞면 비율', xText: fmt(flips.length) + '번', yText: function (v) { return Math.round(v * 100) + '%'; } }),
         key([['avg', '지금까지 앞면이 나온 비율'], ['theory', '절반(50%)']]));
     }
-    root.append(box('확률이 뭐예요', [
-      h('p', {}, '「확률」은 어떤 일이 얼마나 자주 일어나는지를 수로 나타낸 거예요. 동전 앞면은 두 가지 가운데 하나라 2분의 1, 곧 50% 예요.'),
-      h('p', {}, '그런데 10번 던지면 꼭 5번 앞면일까요? 직접 던져 보세요.'),
+    root.append(box('확률이란', [
+      h('p', {}, '「확률」은 어떤 일이 얼마나 자주 일어나는지를 수로 나타낸 것. 동전 앞면은 두 가지 중 하나라 2분의 1, 곧 50%.'),
+      h('p', {}, '그럼 10번 던지면 꼭 5번 앞면일까? 직접 던져 봐.'),
       h('div', { class: 'ns-row' }, [10, 100, 1000].map(function (n) { return btn(fmt(n) + '번 던지기', function () { toss(n); }); }).concat([btn('처음부터', function () { flips = []; heads = 0; toss(0); })])),
       out,
-      soft('적게 던지면 들쭉날쭉하지만, 많이 던질수록 50%에 가까워져요. 그리고 앞면이 다섯 번 이어졌다고 다음에 뒷면이 더 잘 나오지는 않아요. 동전은 지난 일을 기억하지 않아요.')
+      soft('적게 던지면 들쭉날쭉, 많이 던질수록 50%에 가까워짐. 앞면이 다섯 번 이어져도 다음에 뒷면이 더 잘 나오진 않아. 동전은 지난 일을 기억 못 해.')
     ]));
     // 주사위
     var dice = [0, 0, 0, 0, 0, 0], dout = h('div');
@@ -462,7 +464,7 @@
         key([['theory', '고르게 나온다면(' + fmt(total) + ' ÷ 6)']]));
     }
     root.append(box('주사위', [
-      h('p', {}, '주사위의 6은 여섯 가지 가운데 하나 — 6분의 1, 약 17% 예요.'),
+      h('p', {}, '주사위의 6은 여섯 가지 중 하나 — 6분의 1, 약 17%.'),
       h('div', { class: 'ns-row' }, [6, 60, 600].map(function (n) { return btn(fmt(n) + '번 굴리기', function () { roll(n); }); }).concat([btn('처음부터', function () { dice = [0, 0, 0, 0, 0, 0]; roll(0); })])),
       dout
     ]));
@@ -476,7 +478,7 @@
       var step = Math.max(1, Math.floor(times / 300)), pts = path.filter(function (_, i) { return i % step === 0; });
       pts.push(path[times]);
       var mean = (win - 5) / 6;
-      candy.append(h('p', {}, fmt(times) + '번 해서 사탕 ' + (path[times] >= 0 ? fmt(path[times]) + '개를 얻었어요.' : fmt(-path[times]) + '개를 잃었어요.')),
+      candy.append(h('p', {}, fmt(times) + '번 해서 사탕 ' + (path[times] >= 0 ? fmt(path[times]) + '개 얻음.' : fmt(-path[times]) + '개 잃음.')),
         lineChart([{ y: pts, cls: 'avg' }, { y: pts.map(function (_, i) { return mean * Math.min(times, i * step); }), cls: 'theory' }], { base: 0, label: '사탕 개수 변화', xText: fmt(times) + '번' }),
         key([['avg', '내 사탕'], ['theory', '평균으로 기대되는 만큼']]));
     }
@@ -484,15 +486,15 @@
       kind.textContent = '';
       var sum = win - 5;
       kind.append(h('p', {}, '여섯 번에 한 번꼴로 6이 나온다고 치면: 6이 한 번 → +' + win + '개, 아닌 다섯 번 → −5개. 합쳐서 ' + (sum > 0 ? '+' + sum : sum) + '개.'),
-        h('p', {}, sum < 0 ? '한 번에 평균 6분의 ' + (-sum) + '개씩 잃는 셈이에요. 한두 번은 딸 수 있어도 오래 하면 사탕이 줄어요.' : sum === 0 ? '더하고 빼면 0 — 누구에게도 유리하지 않은 공평한 놀이예요.' : '평균으로 얻는 놀이예요. 놀이를 차린 사람이라면 이런 조건은 절대 내놓지 않겠지요.'));
+        h('p', {}, sum < 0 ? '한 번에 평균 6분의 ' + (-sum) + '개씩 잃는 셈. 한두 번은 따도 오래 하면 사탕이 줄어.' : sum === 0 ? '더하고 빼면 0 — 누구에게도 유리하지 않은 공평한 놀이.' : '평균으로 얻는 놀이. 놀이를 차린 쪽이라면 이런 조건은 절대 안 내놓지.'));
     }
     root.append(box('사탕 놀이 — 기댓값', [
-      h('p', {}, '주사위를 굴려 6이 나오면 친구가 사탕을 주고, 아니면 내가 사탕 1개를 줘요. 6이 나왔을 때 몇 개를 받아야 공평할까요?'),
+      h('p', {}, '주사위를 굴려 6이면 친구가 사탕을 주고, 아니면 내가 1개를 줘. 6일 때 몇 개 받아야 공평할까?'),
       choose('6이면 받는 사탕', [[3, '3개'], [4, '4개'], [5, '5개'], [6, '6개']], win, function (v) { win = v; path = [0]; candy.textContent = ''; explain(); }),
       kind,
       h('div', { class: 'ns-row' }, [6, 60, 600].map(function (n) { return btn(fmt(n) + '번 하기', function () { play(n); }); })),
       candy,
-      soft('「한 번 할 때 평균 얼마를 얻거나 잃는가」를 기댓값이라고 해요. 놀이판의 「딜러 몫」은 이 기댓값이 내 쪽에서 마이너스라는 뜻이에요.')
+      soft('「한 번 할 때 평균 얼마를 얻거나 잃는가」가 기댓값. 놀이판의 「딜러 몫」은 이 기댓값이 내 쪽에서 마이너스라는 뜻.')
     ]));
     explain();
   }
@@ -504,12 +506,12 @@
   function edgePicture() {
     var rows = [['블랙잭 기본 전략', EDGE.bj.basic], ['바카라 뱅커', EDGE.bc.banker], ['바카라 플레이어', EDGE.bc.player], ['블랙잭 감(17까지 받기)', EDGE.bj.greedy], ['블랙잭 감(12부터 서기)', EDGE.bj.scared], ['바카라 타이', EDGE.bc.tie]];
     return box('딜러 몫(하우스 엣지)', [
-      h('p', {}, '100냥을 걸 때마다 평균으로 몇 냥이 돌아오고, 몇 냥이 놀이를 차린 쪽에 남는지예요. 붉은 부분이 딜러 몫.'),
+      h('p', {}, '100냥 걸 때마다 평균 몇 냥이 돌아오고 몇 냥이 차린 쪽에 남는지. 붉은 부분이 딜러 몫.'),
       h('div', {}, rows.map(function (r) {
         return h('div', { class: 'ns-edge' }, [h('div', { class: 'lbl' }, [h('span', {}, r[0]), h('span', {}, '평균 ' + (100 - r[1] * 100).toFixed(1) + '냥 돌아옴 · 딜러 몫 ' + (r[1] * 100).toFixed(1) + '냥')]),
           h('div', { class: 'bar', 'aria-hidden': 'true' }, [h('i', { style: 'width:' + (100 - r[1] * 100) + '%' }), h('b')])]);
       })),
-      soft('몫이 작아 보여도 판마다 다시 떼여요. 100냥씩 1만 판이면 건 돈이 모두 100만 냥이라, 1%만 남아도 1만 냥이 사라져요. 블랙잭 수는 이 앱 규칙(6벌 · 소프트 17 멈춤)에서 잰 어림값이에요.')
+      soft('몫이 작아 보여도 판마다 다시 떼임. 100냥씩 1만 판이면 건 돈이 모두 100만 냥이라, 1%만 남아도 1만 냥이 사라져. 블랙잭 수는 이 앱 규칙(6벌 · 소프트 17 멈춤)에서 잰 어림값.')
     ]);
   }
   function labLong() {
@@ -521,7 +523,7 @@
     }
     function run() {
       gen++;
-      go.disabled = true; out.textContent = '계산하는 중…';
+      go.disabled = true; out.textContent = '계산 중…';
       var g = game, k = kind, n = rounds;
       loadRules(LONG[g].file).then(function (R) {
         var step = n / 200, paths = [], finals = [], p = 0, i = 0, net = 0, path = [0], player = null;
@@ -545,13 +547,13 @@
             h('div', { class: 'ns-big' }, [stat('평균 손익', signed(mean), mean > 0 ? 'up' : 'down'), stat('딴 사람', up + '명 / 10명'),
               stat('100냥 걸 때 평균', (mean / n >= 0 ? '+' : '−') + Math.abs(mean / n).toFixed(2) + '냥', mean > 0 ? 'up' : 'down'),
               stat('가장 잘 된 · 안 된 사람', signed(Math.max.apply(null, finals)) + ' · ' + signed(Math.min.apply(null, finals)))]),
-            soft('이론대로라면 ' + fmt(n) + '판 뒤 평균 ' + signed(-edge * BET * n) + '. 한 번의 결과는 운에 따라 위아래로 크게 흔들려요. 몫이 작은 쪽(1% 안팎)은 1만 판에도 따는 사람이 꽤 나와요. 하지만 판이 늘수록 점선 쪽으로 모여요.' + (k === 'tie' ? ' 타이는 몫이 커서 아래로 쭉 내려가요.' : '')));
+            soft('이론대로라면 ' + fmt(n) + '판 뒤 평균 ' + signed(-edge * BET * n) + '. 한 번의 결과는 운 따라 위아래로 크게 흔들림. 몫이 작은 쪽(1% 안팎)은 1만 판에도 따는 사람이 꽤 나와. 그래도 판이 늘수록 점선 쪽으로 모임.' + (k === 'tie' ? ' 타이는 몫이 커서 아래로 쭉 내려감.' : '')));
         });
-      }).catch(function () { go.disabled = false; out.textContent = '놀이 규칙 파일을 읽지 못했어요. 파일을 바로 연 경우에는 이 실험이 되지 않아요.'; });
+      }).catch(function () { go.disabled = false; out.textContent = '놀이 규칙 파일을 못 읽음. 파일을 바로 열면 이 실험은 안 됨.'; });
     }
     go = btn('돌려 보기', run, { class: 'nbtn main' });
     root.append(box('길게 하면 어떻게 될까', [
-      h('p', {}, '열 사람이 똑같이 한 판에 100냥씩 걸고 오래 하면 어떻게 될까요?'),
+      h('p', {}, '열 사람이 똑같이 한 판에 100냥씩 걸고 오래 하면 어떻게 될까?'),
       choose('놀이', [['bc', '바카라'], ['bj', '블랙잭']], game, function (v) { game = v; kind = LONG[v].kinds[0][0]; drawKinds(); }),
       kinds,
       choose('판 수', [[1000, '1,000판'], [10000, '1만 판']], rounds, function (v) { rounds = v; }),
@@ -564,8 +566,8 @@
     var start = 100000, base = 100, rounds = 1000, limit = 0, coin = 'fair', out = h('div'), go;
     function run() {
       gen++;
-      go.disabled = true; out.textContent = '계산하는 중…';
-      var o = { start: start, base: base, rounds: rounds, limit: limit }, c = coin, PEOPLE = 200;
+      go.disabled = true; out.textContent = '계산 중…';
+      var o ={ start: start, base: base, rounds: rounds, limit: limit }, c = coin, PEOPLE = 200;
       var ready = c === 'bc' ? loadRules('baccarat.js') : Promise.resolve(null);
       ready.then(function (BC) {
         var make = function () {
@@ -598,17 +600,17 @@
             table(['200명 가운데', '잃으면 두 배', '늘 100냥'], [
               ['돈을 딴 사람', a.up + '명', b.up + '명'], ['절반 넘게 잃은 사람', a.half + '명', b.half + '명'], ['빈털터리', a.bust + '명', b.bust + '명'],
               ['한 사람 평균 손익', signed(a.mean), signed(b.mean)]]),
-            soft('가장 길게 이어진 패배는 ' + worst + '번이었어요. 두 배 걸기는 「대개 조금 따고, 가끔 몽땅 잃는」 방법이에요. 따는 사람이 많아 보여도 크게 잃은 사람의 몫까지 합치면 평균은 좋아지지 않아요.' + (c === 'bc' ? ' 바카라처럼 딜러 몫이 있으면 평균은 마이너스이고, 많이 걸수록 더 잃어요.' : ' 공평한 동전이라도 평균은 0 언저리일 뿐이에요(사람 수가 적어 실행마다 크게 다를 수 있어요).')));
+            soft('가장 길게 이어진 패배는 ' + worst + '번. 두 배 걸기는 「대개 조금 따고, 가끔 몽땅 잃는」 방법. 따는 사람이 많아 보여도 크게 잃은 사람 몫까지 합치면 평균은 나아지지 않아.' + (c === 'bc' ? ' 바카라처럼 딜러 몫이 있으면 평균은 마이너스, 많이 걸수록 더 잃음.' : ' 공평한 동전이라도 평균은 0 언저리일 뿐(사람 수가 적어 돌릴 때마다 크게 다를 수 있음).')));
         });
-      }).catch(function () { go.disabled = false; out.textContent = '놀이 규칙 파일을 읽지 못했어요.'; });
+      }).catch(function () { go.disabled = false; out.textContent = '놀이 규칙 파일을 못 읽음.'; });
     }
     go = btn('200명 돌려 보기', run, { class: 'nbtn main' });
     var seq = [], bet = 100, total = 0;
     for (var n = 1; n <= 10; n++) { total += bet; seq.push([n + '번째', fmt(bet) + '냥', fmt(total) + '냥']); bet *= 2; }
     root.append(box('잃으면 두 배로 걸기(마틴게일)', [
-      h('p', {}, '「질 때마다 두 배로 걸면, 한 번만 이겨도 다 되찾고 100냥을 딴다」 — 정말 그럴까요? 먼저 내리 질 때 드는 돈을 보세요.'),
+      h('p', {}, '「질 때마다 두 배로 걸면, 한 번만 이겨도 다 되찾고 100냥을 딴다」 — 정말 그럴까? 먼저 내리 질 때 드는 돈부터 봐.'),
       table(['내리 지면', '이번에 걸 돈', '지금까지 나간 돈'], seq),
-      soft('열 번 내리 지는 일은 드물지만, 판을 많이 하면 언젠가는 와요. 그때는 다음에 걸 돈이 10만 2,400냥이에요.'),
+      soft('열 번 내리 지는 일은 드물어도 판이 많으면 언젠가 와. 그땐 다음에 걸 돈이 10만 2,400냥.'),
       choose('놀이', [['fair', '공평한 동전'], ['bc', '바카라 플레이어']], coin, function (v) { coin = v; }),
       choose('가진 돈', [[10000, '1만 냥'], [100000, '10만 냥'], [1000000, '100만 냥']], start, function (v) { start = v; }),
       choose('판 수', [[100, '100판'], [1000, '1,000판']], rounds, function (v) { rounds = v; }),
@@ -643,14 +645,14 @@
     function calc() {
       els.forEach(function (e, i) { var on = mine.indexOf(S.DECK[i]) >= 0; H.select(e, on); e.setAttribute('aria-pressed', String(on)); });
       out.textContent = '';
-      if (mine.length < 2) { out.append(h('p', {}, '패 두 장을 골라 주세요.')); return; }
+      if (mine.length < 2) { out.append(h('p', {}, '패 두 장을 골라.')); return; }
       var o = seotdaOdds(S, mine, foes, 20000), d = S.describe(mine[0], mine[1]);
       out.append.apply(out, [h('h3', {}, d.name + ' — 상대 ' + foes + '명')].concat(shares(o), [
         d.special ? h('p', { class: 'ns-soft' }, d.special) : null,
-        soft(foes === 1 ? '상대가 들 수 있는 153가지를 모두 세었어요.' : '2만 번 나눠 주어 센 어림값이에요. 상대가 끝까지 겨룬다고 친 셈이라, 중간에 접는 실전과는 달라요.')].filter(Boolean)));
+        soft(foes === 1 ? '상대가 들 수 있는 153가지를 모두 셈.' : '2만 번 나눠 주어 센 어림값. 상대가 끝까지 겨룬다고 친 셈이라 중간에 접는 실전과는 다름.')].filter(Boolean)));
     }
-    body.append(box('섯다', [soft('20장 가운데 두 장을 누르세요.'), grid, choose('상대', [[1, '1명'], [2, '2명'], [3, '3명'], [4, '4명']], foes, function (v) { foes = v; calc(); }), out]),
-      box('섯다 족보가 나올 확률', [soft('20장에서 두 장을 받는 방법은 모두 190가지예요. 위가 센 패.'),
+    body.append(box('섯다', [soft('20장 중 두 장을 눌러.'), grid, choose('상대', [[1, '1명'], [2, '2명'], [3, '3명'], [4, '4명']], foes, function (v) { foes = v; calc(); }), out]),
+      box('섯다 족보가 나올 확률', [soft('20장에서 두 장 받는 방법은 모두 190가지. 위가 센 패.'),
         table(['족보', '가지 수', '확률', '몇 판에 한 번'], D.stats.seotda.map(function (r) { return [r.name + (r.sp ? ' (특수)' : ''), r.n, pct(r.n / 190), Math.round(190 / r.n)]; }))]));
     calc();
   }
@@ -682,7 +684,7 @@
         chosen.append(h('div', { class: 'ns-hand' }, [h('span', { class: 't' }, x[0]), w]));
       });
       out.textContent = '';
-      if (hole.length < 2) { out.append(h('p', {}, '먼저 내 패 두 장을 누르세요. 그다음 누르는 패는 깔린 패가 돼요(없어도 돼요).')); return; }
+      if (hole.length < 2) { out.append(h('p', {}, '먼저 내 패 두 장을 눌러. 그다음 누르는 패는 깔린 패(없어도 됨).')); return; }
       var run = P.equityRun(hole.map(card), board.map(card), foes, 20000);
       var line = h('p', {}, '세는 중…');
       out.append(line);
@@ -690,12 +692,12 @@
         out.textContent = '';
         out.append(h('div', { class: 'ns-big' }, [stat('이길 몫', pct(run.value), run.value >= 1 / (foes + 1) ? 'up' : 'down'), stat('모두 똑같다면', pct(1 / (foes + 1))), stat('지금 족보', P.describe(hole.concat(board).map(card)))]),
           h('div', { class: 'ns-share', 'aria-hidden': 'true' }, [h('i', { class: 'w', style: 'width:' + run.value * 100 + '%' }), h('i', { class: 'l', style: 'width:' + (1 - run.value) * 100 + '%' })]),
-          soft('남은 카드를 2만 번 나눠 본 어림값이에요. 비기면 나눠 갖는 만큼 쳤고, 상대가 아무 패나 들고 끝까지 겨룬다고 친 셈이에요.'));
+          soft('남은 카드를 2만 번 나눠 본 어림값. 비기면 나눠 갖는 만큼 쳤고, 상대가 아무 패나 들고 끝까지 겨룬다고 친 셈.'));
       });
     }
     body.append(box('포커', [chosen, grid, h('div', { class: 'ns-row' }, btn('모두 지우기', function () { hole = []; board = []; calc(); })),
       choose('상대', [[1, '1명'], [2, '2명'], [3, '3명'], [4, '4명'], [5, '5명']], foes, function (v) { foes = v; calc(); }), out]),
-      box('포커 족보가 나올 확률', [soft('5장만 받을 때와, 텍사스 홀덤처럼 7장에서 가장 좋은 5장을 고를 때. 모든 경우를 센 값이에요.'),
+      box('포커 족보가 나올 확률', [soft('5장만 받을 때와, 텍사스 홀덤처럼 7장에서 가장 좋은 5장을 고를 때. 모든 경우를 센 값.'),
         table(['족보', '5장', '7장'], D.stats.poker.slice().reverse().map(function (r) {
           var f = function (n, all) { var p = n / all; return pct(p, p < .001 ? 4 : p < .01 ? 2 : 1); };
           return [r.name, f(r.five, 2598960), f(r.seven, 133784560)];
@@ -733,12 +735,12 @@
           h('div', { class: 'ns-share', 'aria-hidden': 'true' }, [h('i', { class: 'w', style: 'width:' + more * 100 / list.length + '%' }), h('i', { class: 't', style: 'width:' + (list.length - more - other) * 100 / list.length + '%' }), h('i', { class: 'l', style: 'width:' + other * 100 / list.length + '%' })]),
           h('div', { class: 'ns-big' }, [stat('더 나서 이김', pct(more / list.length, 0), 'up'), stat('아무도 못 남', pct((list.length - more - other) / list.length, 0)), stat('남이 남(고박)', pct(other / list.length, 0), 'down')]),
           table(['고 부른 때', '더 남', '남이 남', '나가리', '스톱했다면 평균', '고 한 뒤 평균'], rows),
-          soft('점은 받는 점수(잃으면 마이너스)예요. 앱의 컴퓨터 상대끼리 친 결과라 사람끼리 치는 판과는 다를 수 있어요. 컴퓨터는 남의 손을 보지 않고, 상대가 무엇을 모으는지도 사람만큼 영리하게 따지지 않아요. 표의 비율은 돌릴 때마다 조금씩 달라져요.'));
+          soft('점은 받는 점수(잃으면 마이너스). 앱의 컴퓨터끼리 친 결과라 사람끼리 치는 판과는 다를 수 있음. 컴퓨터는 남의 손을 안 보고, 상대가 뭘 모으는지도 사람만큼 영리하게 따지지 않아. 표의 비율은 돌릴 때마다 조금씩 달라짐.'));
       });
     }
     go = btn('돌려 보기', run, { class: 'nbtn main' });
     root.append(box('고를 하면 더 날까', [
-      h('p', {}, '처음 점수가 났을 때 무조건 「고」를 부르면 그 뒤에 어떻게 될까요? 600판을 모아 볼게요.'),
+      h('p', {}, '처음 점수가 났을 때 무조건 「고」를 부르면 그 뒤엔 어떻게 될까? 600판을 모아 봄.'),
       choose('놀이', [['matgo', '맞고(둘)'], ['gostop', '고스톱(셋)']], mode, function (v) { mode = v; }),
       go, out
     ]));
@@ -750,22 +752,22 @@
     var ul = function (a) { return h('ul', {}, a.map(function (t) { return h('li', {}, t); })); };
     root.append(
       box('놀이와 노름', [
-        p('여기의 「냥」은 놀이 안에서만 쓰는 엽전이에요. 살 수도, 돈으로 바꿀 수도 없고, 다 잃어도 객주에서 다시 빌리면 그만이에요. 그래서 여기서는 놀이예요.'),
-        p('진짜 돈이나 물건을 걸고 따고 잃는 것은 노름(도박)이에요. 어른도 법에 걸릴 수 있고, 어린이 · 청소년에게는 어떤 노름도 허락되지 않아요.')
+        p('여기의 「냥」은 놀이 안에서만 쓰는 엽전. 살 수도, 돈으로 바꿀 수도 없고, 다 잃어도 객주에서 다시 빌리면 그만. 그래서 여기선 놀이.'),
+        p('진짜 돈이나 물건을 걸고 따고 잃는 것은 노름(도박). 어른도 법에 걸릴 수 있고, 어린이 · 청소년에겐 어떤 노름도 허락되지 않음.')
       ]),
-      box('길게 하면 지게 되어 있어요', [
-        p('돈을 걸고 하는 곳의 놀이는 차린 쪽이 남도록 만들어져 있어요. 오늘 딸 수는 있어도, 판이 많아질수록 결과는 「딜러 몫」만큼 잃는 쪽으로 모여요. 운이나 감, 거는 순서로는 바꾸지 못해요.'),
+      box('길게 하면 지게 되어 있음', [
+        p('돈 거는 곳의 놀이는 차린 쪽이 남도록 만들어져 있음. 오늘 딸 수는 있어도, 판이 많아질수록 「딜러 몫」만큼 잃는 쪽으로 모임. 운 · 감 · 거는 순서로는 못 바꿈.'),
         h('div', { class: 'ns-row' }, [link('#lab=long', '1만 판 돌려 보기'), link('#lab=double', '두 배 걸기 실험'), link('#lab=prob', '사탕 놀이')])
       ]),
       box('마음이 속는 때', [
-        p('머리로 알아도 마음은 자주 속아요. 누구에게나 그래요.'),
+        p('머리로 알아도 마음은 자주 속음. 누구나 그래.'),
         ul([
-          '「아까 따던 때로 돌아가야지」 — 딴 돈은 기억에 크게 남고, 그만두면 손해 보는 기분이 들어요.',
-          '「잃은 것만 되찾으면 그만」 — 되찾으려고 더 크게 걸면 더 크게 잃기 쉬워요.',
-          '「이번엔 나올 때가 됐어」 — 카드와 동전은 지난 일을 기억하지 않아요.',
-          '「거의 맞을 뻔했어」 — 아깝게 진 것도 진 것이에요. 다음에 더 잘 맞는다는 뜻이 아니에요.',
-          '「내가 고르면 다를 거야」 — 내가 고른다고 확률이 바뀌지는 않아요.',
-          '가끔, 언제 올지 모르게 따는 것이 가장 끊기 어려워요. 그래서 따면 그만두기가 더 힘들어요.'
+          '「아까 따던 때로 돌아가야지」 — 딴 돈은 기억에 크게 남고, 그만두면 손해 보는 기분이 듦.',
+          '「잃은 것만 되찾으면 그만」 — 되찾으려고 더 크게 걸면 더 크게 잃기 쉬움.',
+          '「이번엔 나올 때가 됐어」 — 카드와 동전은 지난 일을 기억 못 해.',
+          '「거의 맞을 뻔했어」 — 아깝게 진 것도 진 것. 다음에 더 잘 맞는다는 뜻이 아님.',
+          '「내가 고르면 다를 거야」 — 내가 고른다고 확률이 바뀌진 않아.',
+          '가끔, 언제 올지 모르게 따는 게 가장 끊기 어려움. 그래서 따면 그만두기가 더 힘듦.'
         ])
       ]),
       box('놀이로 남게 하려면', [
@@ -773,9 +775,9 @@
       ]),
       box('도움이 필요할 때', [
         h('div', { class: 'ns-help' }, [
-          p('돈 거는 일이 자꾸 생각나거나, 멈추기 어렵거나, 빚이 생겼다면 혼자 두지 말고 믿을 만한 어른에게 말하세요. 가족이 걱정될 때도 상담할 수 있어요.'),
+          p('돈 거는 일이 자꾸 생각나거나, 멈추기 어렵거나, 빚이 생겼다면 혼자 두지 말고 믿을 만한 어른에게 말해. 가족이 걱정될 때도 상담할 수 있음.'),
           h('p', {}, ['한국도박문제예방치유원 상담 전화 ', h('a', { href: 'tel:1336' }, h('b', {}, '국번 없이 1336')), ' (무료, 매일 오전 9시 ~ 밤 10시)']),
-          soft('2026년 11월 30일 공식 누리집(kcgp.or.kr) 상담 안내에서 확인한 번호와 시간이에요. 지금 위험한 상황이라면 112 나 119 에 먼저 알리세요.')
+          soft('2026년 11월 30일 공식 누리집(kcgp.or.kr) 상담 안내에서 확인한 번호와 시간. 지금 위험하면 112 나 119 에 먼저 알려.')
         ])
       ]));
   }

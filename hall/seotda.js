@@ -20,7 +20,7 @@
   var ASK_KEY = 'bj.nori.seotda.asked', PRACTICE_START = 10000;
   var mode = 'real', practiceCoins = PRACTICE_START, moreOpen = false, coachKey = '';
   var MEANING = {
-    die: '이번 판 그만두기. 낸 돈은 못 돌려받아요.',
+    die: '이번 판 그만두기. 낸 돈은 못 돌려받음.',
     check: '돈을 더 내지 않고 차례 넘기기.',
     ping: '기본 판돈만큼 처음 걸기.',
     call: '앞사람이 건 만큼 똑같이 내고 따라가기.',
@@ -167,17 +167,17 @@
     };
     box.textContent = '';
     if (hand.phase === 'replay' || (hand.phase === 'done' && hand.result.show)) {
-      add('h4', hand.phase === 'replay' ? '왜 다시 칠까요?' : '왜 이렇게 됐을까요?');
+      add('h4', hand.phase === 'replay' ? '왜 다시 칠까?' : '왜 이렇게 됐을까?');
       var left = [];
       players.forEach(function (p) { if (!p.folded) left.push({ name: p.name, cards: p.cards }); });
       S.why(left).forEach(function (t) { add('p', t); });
       return;
     }
     if (hand.phase === 'done') {
-      add('p', '한 사람만 남고 모두 다이해서, 패를 보이지 않고 남은 사람이 판돈을 가져갔어요.');
+      add('p', '모두 다이 — 남은 한 사람이 패를 안 보이고 판돈을 가져감.');
       return;
     }
-    if (me.folded) { add('p', '다이했어요. 남은 사람들이 어떻게 겨루는지 구경해 보세요.'); return; }
+    if (me.folded) { add('p', '다이함 — 남은 사람들 겨루는 것 구경.'); return; }
     var tip = mine && !me.allin ? S.advise(hand) : null;
     if (tip) {   // 권하는 선택을 맨 위에(단추 바로 아래)
       var a = list.filter(function (x) { return x.type === tip.type; })[0];
@@ -186,17 +186,17 @@
     }
     add('p', '내 패: ' + me.cards.map(function (id) { return H.byId(id).name; }).join(' + '), 'sd-mine');
     if (me.cards.length === 1) {
-      add('p', '아직 한 장이에요. 둘째 장과 짝을 지어 족보가 정해져요. 같은 ' + H.byId(me.cards[0]).month + '월이 오면 땡이 돼요.');
+      add('p', '아직 한 장. 둘째 장과 짝지어 족보가 정해짐. 같은 ' + H.byId(me.cards[0]).month + '월이 오면 땡.');
     } else {
       var d = S.describe(me.cards[0], me.cards[1]);
       add('p', '족보: ' + d.name + (d.sum ? ' — ' + d.sum : ''), 'sd-mine');
-      add('p', d.row + ' 두 장 ' + d.total + '가지 가운데 이보다 센 것은 ' + d.stronger + '가지예요.');
+      add('p', d.row + ' 두 장 ' + d.total + '가지 가운데 이보다 센 것은 ' + d.stronger + '가지.');
       if (d.special) add('p', d.special, 'sd-special');
     }
-    if (me.allin) { add('p', '올인했어요. 더 고를 것 없이 결과를 기다려요.'); return; }
-    if (!mine) { add('p', '손님 차례예요. 조금만 기다려 주세요.'); return; }
+    if (me.allin) { add('p', '올인함 — 결과 기다리는 중.'); return; }
+    if (!mine) { add('p', '손님 차례 — 잠깐 기다려.'); return; }
     var ten = Math.round(tip.win * 10);
-    add('p', '남은 ' + tip.foes + '명을 모두 이길 가망은 어림잡아 ' + Math.round(tip.win * 100) + '% (' + (ten ? '열 번에 ' + ten + '번쯤' : '열 번에 한 번도 어려움') + ')예요.');
+    add('p', '남은 ' + tip.foes + '명을 모두 이길 가망은 어림잡아 ' + Math.round(tip.win * 100) + '% (' + (ten ? '열 번에 ' + ten + '번쯤' : '열 번에 한 번도 어려움') + ').');
     var more = add('details');
     more.open = moreOpen;
     more.addEventListener('toggle', function () { if (more.isConnected) moreOpen = more.open; });
@@ -218,7 +218,7 @@
     if (!hand || hand.phase !== 'bet' || hand.turn !== 0 || peeking || busy) return;
     var a = S.actions(hand).filter(function (x) { return x.type === type; })[0];
     if (!a) return;
-    if (a.pay && !round.practice && !T.raise(round.id, a.pay)) { status('주머니의 돈이 모자랍니다.'); return; }
+    if (a.pay && !round.practice && !T.raise(round.id, a.pay)) { status('주머니 돈이 모자람.'); return; }
     var potNow = S.pot(hand);
     S.act(hand, type);
     if (a.pay) snd('coin-place');
@@ -272,7 +272,7 @@
       if (!me.folded && $('peek').checked) {
         peeking = true;
         render();
-        status('둘째 장을 받았습니다.');
+        status('둘째 장 받음.');
         peek(function () { peeking = false; render(); step(); });
       } else { render(); step(); }
       return;
@@ -280,7 +280,7 @@
     if (what === 'replay') {
       render();
       status('재경기!');
-      showNotes(hand.result.notes.concat(['판돈 ' + fmt(S.pot(hand)) + '은 그대로, 남은 사람만 새 패로 다시 칩니다.']), '다시 치기', function () {
+      showNotes(hand.result.notes.concat(['판돈 ' + fmt(S.pot(hand)) + '은 그대로, 남은 사람만 새 패로 다시 침.']), '다시 치기', function () {
         clearCards();
         seats.forEach(function (s, i) { say(i, ''); });
         S.again(hand);
@@ -314,7 +314,7 @@
     var r = hand.result, me = players[0], money = r.pot, payout = r.payouts[0];
     var winner = r.winners[0], won = r.winners.indexOf(0) >= 0, tie = r.winners.length > 1;
     var handOf = function (i) { return S.evaluate(players[i].cards[0], players[i].cards[1]).name; };
-    var head = !r.show ? (players[winner].name + ' — 모두 다이해 판돈을 가져갑니다.')
+    var head = !r.show ? (players[winner].name + ' — 모두 다이, 판돈 가져감.')
       : r.winners.map(function (i) { return players[i].name; }).join(' · ') + ' — ' +
         josa(handOf(winner)) + (tie ? ' 비겨 나눔' : ' 승');
     var row = round.row, note = '';
@@ -355,7 +355,7 @@
     box.className = 'sd-peek';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', '둘째 장 까 보기');
-    box.innerHTML = '<p>위 패를 천천히 밀어 둘째 장을 쪼아 보세요.</p><div class="sd-peek-area"></div><div class="nori-actions"></div>';
+    box.innerHTML = '<p>위 패를 천천히 밀어 둘째 장 쪼기.</p><div class="sd-peek-area"></div><div class="nori-actions"></div>';
     var area = box.querySelector('.sd-peek-area'), acts = box.querySelector('.nori-actions');
     var under = H.el(H.byId(me.cards[1]), { mark: true });
     var top = H.el(H.byId(me.cards[0]), { mark: true });
@@ -416,7 +416,7 @@
     });
     $('go').textContent = (practice ? '연습 판 시작' : '판 시작') + ' · 삥 ' + fmt(ante);
     $('go').disabled = !practice && bal < ante;
-    $('msg').textContent = practice ? '연습 엽전으로 칩니다. 자산과 치부책은 그대로입니다.' : bal < ante ? '가진 돈이 삥보다 적습니다.' : '';
+    $('msg').textContent = practice ? '연습 엽전으로 침 — 자산 · 치부책은 그대로.' : bal < ante ? '가진 돈이 삥보다 적음.' : '';
     $('practice-flag').hidden = !practice;
   }
 
@@ -464,7 +464,7 @@
   // 교재로 나가면 판이 끊기므로 한 번 물음
   Array.prototype.forEach.call(document.querySelectorAll('.sd-learn a'), function (a) {
     a.addEventListener('click', function (e) {
-      if (T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
+      if (T.playing() && !window.confirm('판이 안 끝났어. 나갔다 오면 건 돈은 잃은 셈. 나갈까?')) e.preventDefault();
     });
   });
   if (H.credit) { $('credit').textContent = H.credit; $('credit').hidden = false; }
@@ -474,7 +474,7 @@
 
   // 처음: 빈 판에 손님만 앉혀 둠
   players.forEach(function (p, i) { if (i) say(i, p.guest.say.join); });
-  status('삥을 고르고 판을 시작하세요.');
+  status('삥 고르고 판 시작.');
   render();
   renderStart();
 })();

@@ -42,7 +42,7 @@
         { id: "b.joseki", t: "교재 03 — 정석 열 가지", href: BOOK("baduk/03-joseki/README.md"), read: true },
         { id: "b.fight", t: "교재 04 — 전투(연결 · 끊음 · 공격)", href: BOOK("baduk/04-fighting/README.md"), read: true },
         { id: "b.lec", t: "강의 한 편 — 바둑 강의 선반", href: "videos.html#lec_basic", read: true }] },
-      { k: "문제 풀이", why: "급소는 문제로 몸에 익힙니다. 틀린 문제는 오답 서랍이 다시 꺼내 줍니다.", items: [
+      { k: "문제 풀이", why: "급소는 문제로 몸에 익힘 — 틀린 문제는 오답 서랍이 다시 꺼내 줌.", items: [
         { id: "b.ld", t: "교재 05 — 사활", href: BOOK("baduk/05-life-death/README.md"), read: true },
         { id: "b.ts1", t: "사활 초급 10문제", href: "index.html#tsumego", have: () => solvedIn(TS, tsSolved, "초급", true), need: 10 },
         { id: "b.ts2", t: "사활 중급 10문제", href: "index.html#tsumego", have: () => solvedIn(TS, tsSolved, "중급", true), need: 10 },
@@ -51,7 +51,7 @@
         { id: "b.g1", t: "친선 대국 1판 — 다실의 윤 선생", href: "play.html?sabeom=b-yun", have: () => roleGames("baduk", "friend").length, need: 1 },
         { id: "b.g2", t: "사범 대국 3판 — 한 사범 · 서 사범", href: "play.html?sabeom=b-han", have: () => roleGames("baduk", "teach").length, need: 3 },
         { id: "b.g3", t: "도전 대국 1승 — 기원 원장", href: "play.html?sabeom=b-won", have: () => roleGames("baduk", "challenge").filter(c => c.won).length, need: 1 }] },
-      { k: "복기와 다음 목표", why: "진 판에서 한 수만 찾아도 충분합니다. 그다음 목표를 정합니다.", items: [
+      { k: "복기와 다음 목표", why: "진 판에서 한 수만 찾아도 충분 — 그다음 목표 정하기.", items: [
         { id: "b.rev", t: "대국 뒤 「복기」 한 번(AI 가 큰 손해 수를 짚음)", href: "play.html", have: () => (reviewed() ? 1 : 0), need: 1 },
         { id: "b.follow", t: "교재 07 — 명국 따라 두기 · 기보 서고", href: BOOK("baduk/07-follow-games/README.md"), read: true },
         { id: "b.plan", t: "교재 08 — 5급에서 초단으로, 다음 계획", href: BOOK("baduk/08-plan/README.md"), read: true }] }
@@ -66,7 +66,7 @@
         { id: "j.open", t: "교재 03 — 상차림과 첫 수", href: BOOK("janggi/03-opening/README.md"), read: true },
         { id: "j.tac", t: "교재 04 — 전술(양수겸장 · 포 다리 · 말 지키기)", href: BOOK("janggi/04-tactics/README.md"), read: true },
         { id: "j.lec", t: "강의 한 편 — 장기 영상 선반", href: "videos.html#janggi", read: true }] },
-      { k: "문제 풀이", why: "박보(옛 외통 문제)로 궁을 몰아가는 길을 익힙니다.", items: [
+      { k: "문제 풀이", why: "박보(옛 외통 문제)로 궁 모는 길 익히기.", items: [
         { id: "j.bk-book", t: "교재 05 — 박보", href: BOOK("janggi/05-bakbo/README.md"), read: true },
         { id: "j.bk1", t: "박보 입문(1수 외통) 5문제", href: "janggi.html#bakbo", have: () => solvedIn(BK, bkSolved, "입문"), need: 5 },
         { id: "j.bk2", t: "박보 초급(2수) 5문제", href: "janggi.html#bakbo", have: () => solvedIn(BK, bkSolved, "초급"), need: 5 },
@@ -75,7 +75,7 @@
         { id: "j.g1", t: "친선 대국 1판 — 마당의 동수", href: "janggi_play.html?sabeom=j-dong", have: () => roleGames("janggi", "friend").length, need: 1 },
         { id: "j.g2", t: "사범 대국 3판 — 사랑방 할아버지", href: "janggi_play.html?sabeom=j-grandpa", have: () => roleGames("janggi", "teach").length, need: 3 },
         { id: "j.g3", t: "도전 대국 1승 — 장터 박 영감", href: "janggi_play.html?sabeom=j-park", have: () => roleGames("janggi", "challenge").filter(c => c.won).length, need: 1 }] },
-      { k: "복기와 다음 목표", why: "승부처 한 곳을 다시 두어 보고, 다음 목표를 정합니다.", items: [
+      { k: "복기와 다음 목표", why: "승부처 한 곳을 다시 두고, 다음 목표 정하기.", items: [
         { id: "j.rev", t: "대국 뒤 「엔진 해설」로 승부처 보기", href: "janggi_play.html", read: true },
         { id: "j.end", t: "교재 06 — 끝내기(점수 · 빅장)", href: BOOK("janggi/06-endgame/README.md"), read: true },
         { id: "j.plan", t: "교재 08 — 다음 계획", href: BOOK("janggi/08-plan/README.md"), read: true }] }
@@ -145,7 +145,7 @@
     todo.forEach(it => today.push(`<li>${it.href ? `<a href="${esc(it.href)}">${esc(it.t)}</a>` : esc(it.t)}${it.read ? "" : ` <span class="prog">${Math.min(it.have(), it.need)}/${it.need}</span>`}</li>`));
     if (due.n) today.push(`<li><a href="${due.link}">오답 서랍 ${due.n}문제</a> — 오늘 다시 볼 차례</li>`);
     if (opp && (!st || si >= 3)) today.push(`<li><a href="${G === "baduk" ? "play.html" : "janggi_play.html"}?sabeom=${opp.id}">${esc(opp.name)}와 한 판</a> <span class="prog">${SB.ROLE[opp.role]}</span></li>`);
-    if (!today.length) today.push("<li>과정을 모두 마쳤어요. 도전 대국으로 기력을 확인해 보세요.</li>");
+    if (!today.length) today.push("<li>과정 다 마침 — 도전 대국으로 기력 확인</li>");
 
     const wp = weakProblems(G).filter(r => r.pct < 70), wt = weakTags(G), weak = [];
     if (wp[0]) weak.push(`<li><a href="${wp[0].link}">${esc(wp[0].name)}</a> — 첫 시도 정답 ${wp[0].pct}% (${wp[0].n}문제)</li>`);
@@ -153,7 +153,7 @@
       const r = REMEDY[t] || (t === "끝내기" ? (G === "baduk" ? ["끝내기 문제", "index.html#yose"] : ["교재 06 끝내기", BOOK("janggi/06-endgame/README.md")]) : null);
       weak.push(`<li>대국에서 「${esc(t)}」 ${n}번${r ? ` — <a href="${esc(r[1])}">${esc(r[0])}</a>` : ""}</li>`);
     });
-    if (!weak.length) weak.push(`<li>아직 기록이 적어요. 문제 다섯 개와 사범 대국 한 판이면 보이기 시작합니다.</li>`);
+    if (!weak.length) weak.push(`<li>기록이 아직 적음 — 문제 다섯 개 · 사범 대국 한 판이면 보이기 시작</li>`);
     const good = strengths(G);
 
     const nxt = [];
@@ -161,7 +161,7 @@
       nxt.push(`<li><b>${si + 1}단계 · ${esc(st.k)}</b> — ${st.items.filter(itemDone).length}/${st.items.length} 마침</li>`);
       const after = path[si + 1];
       if (after) nxt.push(`<li>마치면 <b>${si + 2}단계 · ${esc(after.k)}</b>로</li>`);
-    } else nxt.push("<li>다섯 단계를 모두 마쳤어요.</li>");
+    } else nxt.push("<li>다섯 단계 다 마침</li>");
     if (opp) nxt.push(`<li>다음 상대: <a href="${G === "baduk" ? "play.html" : "janggi_play.html"}?sabeom=${opp.id}">${esc(opp.name)}</a> <span class="prog">${esc(opp.note)}</span></li>`);
 
     $("slToday").innerHTML =
@@ -193,7 +193,7 @@
     $("slMasters").innerHTML = list.map(p => {
       const rec = games(G).filter(e => e.sabeom === p.id), w = rec.filter(e => e.won).length;
       return `<a class="sl-m" href="${G === "baduk" ? "play.html" : "janggi_play.html"}?sabeom=${p.id}">
-        <span class="hd"><i class="sb-mark" aria-hidden="true">${esc(p.mark)}</i><span><b>${esc(p.name)}</b><br><span class="sb-role ${p.role}">${SB.ROLE[p.role]}</span> <span class="meta">${esc(p.place)}</span></span></span>
+        <span class="hd">${SB.markHtml ? SB.markHtml(p) : `<i class="sb-mark" aria-hidden="true">${esc(p.mark)}</i>`}<span><b>${esc(p.name)}</b><br><span class="sb-role ${p.role}">${SB.ROLE[p.role]}</span> <span class="meta">${esc(p.place)}</span></span></span>
         <p>${esc(p.who)}</p><span class="meta">${esc(p.note)}${p.goal ? " · 목표: " + esc(p.goal) : ""}</span>
         <span class="rec">${rec.length ? `${rec.length}판 ${w}승` : "아직 두지 않음"}</span></a>`;
     }).join("");

@@ -7,7 +7,7 @@
 <title>놀이판</title>
 <meta name="description" content="별채 놀이판 — 양관 카드방(블랙잭 · 바카라 · 포커), 뒷방 화투판(고스톱 · 맞고 · 섯다), 내기 바둑 · 장기. 돈은 놀이 안의 냥뿐입니다.">
 <link rel="stylesheet" href="hall.css">
-<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="nori.css?v=60">
 <script src="ambient.js"></script>
 <style>
 .nl-top { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -47,7 +47,7 @@ a.nl-card:hover, a.nl-card:focus-visible { transform: translateY(-2px); outline:
 </style>
 </head>
 <body>
-<main class="nori-wrap">
+<main class="nori-wrap nori-lobby">
   <nav class="nl-top"><a class="nbtn" href="index.html">← 대청</a><a class="nbtn" href="ledger.html">치부책</a><a class="nbtn" href="nori_hall.html">기록실</a><a class="nbtn" href="nori_history.html">그 시절</a><span class="nl-view" id="nlView"><small>보기</small></span></nav>
   <header class="hyeonpan"><h1>놀이판</h1><p>별채 · 노는 방</p></header>
 
@@ -80,8 +80,8 @@ a.nl-card:hover, a.nl-card:focus-visible { transform: translateY(-2px); outline:
   <p class="nl-fine">냥은 놀이 안에서만 쓰는 엽전입니다. 실제 돈이 아니며 결제 · 환전 · 상품은 없습니다.</p>
   <p class="nl-fine nl-credit">사진: 천 · 나무 Poly Haven(CC0) · 상평통보 Donald Trung, 위키미디어 공용(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 바탕을 따내고 일부 색을 고침)</p>
 </main>
-<script src="wallet.js"></script>
-<script src="nori_table.js"></script>
+<script src="wallet.js?v=2"></script>
+<script src="nori_table.js?v=3"></script>
 <script src="cards.js"></script>
 <script>
 (function () {

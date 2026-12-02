@@ -1,0 +1,79 @@
+/* rules_visual.css — 규칙 패널 · 교재의 그림 자료(2026-12-03). 쓰는 곳: rules_visual.js
+   놀이 규칙 칸(.bj-rules 등)은 nori.css 가 판 위에 뜨는 칸으로 띄운다. 여기서는 칸 안의 내용만 꾸민다(판 배치는 건드리지 않음). */
+.rv { --rv-cw: 38px; display: flex; flex-direction: column; gap: 10px; margin: 8px 0 10px; }
+.rv-h { margin: 6px 0 0; font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.rv-h::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--gold, #b9a57f); }
+.rv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+.rv-sc { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(185, 165, 127, .10); min-width: 0; }
+.rv-sc > b { font-size: 13px; }
+.rv-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rv-hand { display: inline-flex; align-items: flex-end; gap: 2px; flex: none; }
+.rv-hand + .rv-hand { margin-left: 2px; }
+.rv-hand img, .rv-back { width: var(--rv-cw); height: auto; display: block; border-radius: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); background: #fff; }
+.rv-hand.rv-hw img, .rv-hand.rv-hw .rv-back { width: calc(var(--rv-cw) * .78); }
+.rv-back { aspect-ratio: 2 / 3; background: repeating-linear-gradient(45deg, #8c1d18 0 4px, #a8322b 4px 8px); border: 2px solid #fff; box-sizing: border-box; }
+.rv-hand.rv-hw .rv-back { aspect-ratio: 100 / 163; background: #b8231b; border-color: #e7d9c0; }
+.rv-hand img.rv-dim { opacity: .38; filter: grayscale(.6); }
+.rv-hand img.rv-hi { outline: 2px solid var(--gold, #d4a017); outline-offset: 1px; }
+.rv-hand .rv-tilt { transform: rotate(90deg) translateX(-12%); margin: 0 10px; }
+.rv-op { font-weight: 700; font-size: 15px; color: var(--ink-soft, #777); }
+.rv-res { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(185, 165, 127, .25); color: var(--ink); white-space: nowrap; }
+.rv-res.rv-win { background: #2e7d4f; color: #fff; }
+.rv-res.rv-lose { background: #b3261e; color: #fff; }
+.rv-res.rv-gold { background: #b8860b; color: #fff; }
+.rv-res.rv-blue { background: #2b5ea7; color: #fff; }
+.rv-note { margin: 0; font-size: 12.5px; color: var(--ink-soft, #666); line-height: 1.5; word-break: keep-all; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 12px; line-height: 1.25; }
+.rv-chip b { font-size: 17px; }
+/* 줄 세우기(족보 사다리) */
+.rv-ladder { display: flex; flex-direction: column; gap: 4px; counter-reset: rv; }
+.rv-step { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: rgba(185, 165, 127, .10); counter-increment: rv; }
+.rv-step::before { content: counter(rv); font-size: 12px; font-weight: 700; color: var(--ink-soft, #777); text-align: center; }
+.rv-step > span:last-child { font-size: 13px; line-height: 1.35; word-break: keep-all; }
+.rv-step > span:last-child b { display: block; font-size: 14px; }
+.rv-step.rv-top { background: rgba(212, 160, 23, .22); }
+/* 바카라 뱅커 표: 칸 색으로 */
+.rv-mx { display: grid; grid-template-columns: 44px repeat(11, minmax(0, 1fr)); gap: 2px; font-size: 12px; text-align: center; }
+.rv-mx > span { padding: 3px 0; border-radius: 4px; }
+.rv-mx .rv-hd { font-weight: 700; color: var(--ink-soft, #666); }
+.rv-mx .rv-d { background: #2e7d4f; color: #fff; }
+.rv-mx .rv-s { background: rgba(185, 165, 127, .28); color: var(--ink-soft, #666); }
+.rv-key { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; align-items: center; }
+.rv-key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+/* 흐름(→) */
+.rv-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; }
+.rv-flow > span { flex: 1 1 0; min-width: 72px; padding: 6px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 12px; line-height: 1.35; text-align: center; word-break: keep-all; }
+.rv-flow > span b { display: block; font-size: 13px; }
+.rv-flow > i { align-self: center; font-style: normal; color: var(--ink-soft, #888); }
+/* 글로 된 규칙 전부 — 접어 둠 */
+details.rv-more { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 6px; }
+details.rv-more > summary { cursor: pointer; font-size: 13px; color: var(--ink-soft, #666); min-height: 28px; line-height: 28px; font-family: inherit; font-weight: 400; position: static; }
+/* 포커 족보 칸에 붙는 예시 패 */
+.pk-ranks li .rv-hand { display: flex; margin: 3px 0 4px; }
+.pk-ranks li .rv-hand img { width: 30px; }
+/* 교재(book.html) 안 */
+#mv .rv-hand { vertical-align: middle; margin: 2px 6px 2px 0; }
+#mv .rv-hand img { margin: 0; max-width: none; border-radius: 3px; }
+#mv td .rv-hand img { width: 28px; }
+#mv td .rv-hand.rv-hw img { width: 28px; }
+#mv p .rv-hand img, #mv li .rv-hand img { width: 34px; }
+#mv p .rv-hand.rv-hw img, #mv li .rv-hand.rv-hw img { width: 28px; }
+#mv td.rv-a { text-align: center; font-weight: 700; color: #fff; }
+#mv td.rv-a.rv-as { background: #6b7a8f; }
+#mv td.rv-a.rv-ah { background: #2e7d4f; }
+#mv td.rv-a.rv-ad { background: #b8860b; }
+#mv td.rv-a.rv-ap { background: #2b5ea7; }
+#mv td.rv-a strong { font-weight: 700; }
+#mv td.rv-pct { background-image: linear-gradient(90deg, rgba(46, 125, 79, .28) var(--p), transparent var(--p)); }
+#mv .rv-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; margin: -4px 0 12px; }
+#mv .rv-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+:root[data-theme="dark"] .rv-sc, :root[data-theme="dark"] .rv-step { background: rgba(255, 255, 255, .05); }
+:root[data-theme="dark"] .rv-step.rv-top { background: rgba(212, 160, 23, .22); }
+:root[data-theme="dark"] .rv-res { background: rgba(255, 255, 255, .12); }
+:root[data-theme="dark"] .rv-res.rv-win { background: #2e7d4f; } :root[data-theme="dark"] .rv-res.rv-lose { background: #b3261e; }
+:root[data-theme="dark"] .rv-res.rv-gold { background: #b8860b; } :root[data-theme="dark"] .rv-res.rv-blue { background: #2b5ea7; }
+@media (max-width: 480px) { .rv { --rv-cw: 32px; } .rv-mx { grid-template-columns: 36px repeat(11, minmax(0, 1fr)); font-size: 11px; } }
+@media (max-height: 480px) { .rv { --rv-cw: 28px; gap: 6px; } .rv-sc { padding: 6px 8px; gap: 4px; } }
+#mv table:has(.rv-hand) td { word-break: keep-all; }
+@media (max-width: 640px) { #mv td .rv-hand { flex-wrap: wrap; max-width: 124px; row-gap: 2px; } #mv td .rv-hand img, #mv td .rv-hand.rv-hw img { width: 22px; } }

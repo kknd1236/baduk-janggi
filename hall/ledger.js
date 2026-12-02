@@ -136,7 +136,7 @@
   function days() {
     var box = $('lgDays'), all = W.days().reverse();
     box.textContent = '';
-    if (!all.length) { box.appendChild(h('p', 'lg-empty', '아직 기록이 없습니다.')); return; }
+    if (!all.length) { box.appendChild(h('p', 'lg-empty', '아직 기록 없음')); return; }
     box.appendChild(table([['날짜'], ['판'], ['승 · 패'], ['손익'], ['끝 잔액'], ['빌림', 'wide']], all.slice(0, dayN).map(function (d) {
       return [[d.day.slice(2)], [String(d.rounds)], [d.win + ' · ' + d.lose], [sign(d.net), tone(d.net)], [num(d.close)], [d.relief ? num(d.relief) : '', 'wide']];
     }), '날짜별 손익(냥)'));
@@ -153,7 +153,7 @@
       if (!s.rounds) return;
       rows.push([[gameName(g)], [s.win + ' · ' + s.lose + ' · ' + s.push], [sign(s.net), tone(s.net)], [s.maxWin ? sign(s.maxWin) : '—'], [s.maxLoss ? sign(s.maxLoss) : '—'], [num(s.bet), 'wide']]);
     });
-    if (!rows.length) { box.appendChild(h('p', 'lg-empty', '아직 끝낸 판이 없습니다.')); return; }
+    if (!rows.length) { box.appendChild(h('p', 'lg-empty', '아직 끝낸 판 없음')); return; }
     var all = W.stats();
     rows.push([['모두'], [all.win + ' · ' + all.lose + ' · ' + all.push], [sign(all.net), tone(all.net)], [all.maxWin ? sign(all.maxWin) : '—'], [all.maxLoss ? sign(all.maxLoss) : '—'], [num(all.bet), 'wide']]);
     box.appendChild(table([['놀이'], ['승·패·비김'], ['손익'], ['가장 딴 판'], ['가장 잃은 판'], ['건 돈 합', 'wide']], rows, '놀이별 전적과 손익(냥)'));
@@ -167,7 +167,7 @@
   function list() {
     var box = $('lgList'), all = rows();
     box.textContent = '';
-    if (!all.length) { box.appendChild(h('p', 'lg-empty', '이 놀이의 기록이 없습니다.')); return; }
+    if (!all.length) { box.appendChild(h('p', 'lg-empty', '이 놀이 기록 없음')); return; }
     box.appendChild(table([['때'], ['놀이'], ['건 돈', 'wide'], ['받은 돈', 'wide'], ['손익'], ['판 뒤'], ['적바림', 'wide']], all.slice(0, rowN).map(function (r) {
       var round = r.kind === 'round' || r.kind === 'forfeit';
       var who = round ? gameName(r.game) + (r.kind === 'forfeit' ? ' (중단)' : '') : KIND[r.kind] || r.kind;
@@ -209,7 +209,7 @@
   $('lgCsv').addEventListener('click', csv);
   $('lgReset').addEventListener('click', function () {
     var dlg = $('lgDlg');
-    var text = '자산을 처음 밑천 ' + W.fmt(W.START) + '으로 되돌립니다. 놀이별 전적은 0 부터 다시 세고, 걸려 있던 판은 없어집니다. 판마다 기록은 남습니다.';
+    var text = '자산을 처음 밑천 ' + W.fmt(W.START) + '으로 되돌림. 놀이별 전적은 0부터 다시, 걸려 있던 판은 사라짐. 판마다 기록은 남음.';
     var go = function () { sel = null; W.reset(); };
     if (!dlg.showModal) { if (window.confirm(text)) go(); return; }
     $('lgDlgT').textContent = text;

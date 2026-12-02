@@ -79,13 +79,7 @@
 
   function sound() {
     if (window.Sfx && Sfx.play("stone")) return; // 녹음(sfx.js), 못 쓰면 아래 합성음
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-      o.type = "triangle"; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(380, t + .05);
-      g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .1);
-    } catch (e) { /* 소리 없음 */ }
+    try { const a = new Audio("sfx/stone-go-" + (1 + Math.floor(Math.random() * 4)) + ".wav"); a.volume = .8; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* 소리 없음 */ } // 녹음을 못 쓰면 사용자가 준 바둑알 원본을 <audio> 로(합성음 안 씀)
   }
 
   let fresh = false; // 방금 둔 돌이면 떨어지는 연출
@@ -155,16 +149,16 @@
   function onPlay(i) {
     if (done || busy) return;
     const okE = node.ok[i], noR = node.no[i];
-    if (okE === undefined && noR === undefined) { say("그 자리는 둘 수 없습니다(스스로 죽는 수나 패 되따내기).", "no"); return; }
+    if (okE === undefined && noR === undefined) { say("둘 수 없는 자리(자충 · 패 되따냄)", "no"); return; }
     if (!place(i, 1)) return;
     moveNo++;
     if (okE !== undefined) {
       if (okE.end && okE.r == null) return finish(true, okE.ko);
       if (okE.end) { busy = true; draw(); later(() => { place(okE.r, 2); finish(true, okE.ko); }, 480); return; }
-      busy = true; draw(); say(`좋습니다(${moveNo}수째). 백이 버팁니다…`);
+      busy = true; draw(); say(`좋아(${moveNo}수째) — 백이 버티는 중…`);
       later(() => {
-        if (okE.r == null) say("백이 손을 뺐습니다. 마무리해 보세요.");
-        else { place(okE.r, 2); say(`백이 받았습니다. 흑 ${moveNo + 1}수째를 두세요.`); }
+        if (okE.r == null) say("백이 손 뺌 — 마무리해 봐");
+        else { place(okE.r, 2); say(`백이 받음 — 흑 ${moveNo + 1}수째`); }
         node = okE.next; busy = false; draw();
       }, 480);
     } else {
@@ -223,9 +217,9 @@
     resPut(prob.id, ok);
     if (ok) {
       const tail = ` (흑 ${moveNo}수${hintStep ? " · 힌트 봄" : ""})`;
-      const koText = prob.attacker === "b" ? "정답! 패가 났습니다. 백을 단번에 잡을 수는 없지만 패를 이기면 잡습니다 — 이제 팻감 싸움." : "정답! 패가 났습니다. 단번에 살 수는 없지만 패를 이기면 삽니다 — 이제 팻감 싸움.";
+      const koText = prob.attacker === "b" ? "정답! 패 — 단번엔 못 잡아도 패를 이기면 잡음(이제 팻감 싸움)." : "정답! 패 — 단번엔 못 살아도 패를 이기면 삶(이제 팻감 싸움).";
       // 패 문제인데 패가 판에 남지 않고 끝난 수순(팻감이 넉넉한 쪽이 이겨 끝까지 감)은 그 말을 따로
-      const koWon = prob.attacker === "b" ? "정답! 패를 이겨 백을 잡았습니다(팻감이 넉넉할 때)." : "정답! 패를 이겨 살았습니다(팻감이 넉넉할 때).";
+      const koWon = prob.attacker === "b" ? "정답! 패를 이겨 백을 잡음(팻감 넉넉할 때)." : "정답! 패를 이겨 삶(팻감 넉넉할 때).";
       say((ko ? koText + (prob.ok ? " " + prob.ok : "") : prob.ok || (prob.ko ? koWon : "정답!")) + tail, "ok");
       if (!solved.has(prob.id)) { solved.add(prob.id); saveSolved(solved); }
       window.dispatchEvent(new CustomEvent("tsumego:solved", { detail: prob.id }));
@@ -234,8 +228,8 @@
       renderLevels();
     } else {
       // 틀린 수가 패로 끝나는 경우(풀이 나무의 nk) — 「두 눈 · 살았다」가 아니라 패라고 말한다
-      const why = koNo ? (prob.attacker === "b" ? "패가 났습니다 — 패 없이 무조건 잡는 수가 따로 있어요." : "패가 났습니다 — 패 없이 무조건 사는 수가 따로 있어요.") : prob.no;
-      say("실패 — " + why + " 이 문제는 오답 서랍에 넣어 두었어요(내일 다시).", "no"); window.dispatchEvent(new CustomEvent("bj:shake", { detail: { box: root } })); renderLevels(); }
+      const why = koNo ? (prob.attacker === "b" ? "패가 남 — 패 없이 무조건 잡는 수가 따로 있음." : "패가 남 — 패 없이 무조건 사는 수가 따로 있음.") : prob.no;
+      say("실패 — " + why + " 오답 서랍에 넣음(내일 다시).", "no"); window.dispatchEvent(new CustomEvent("bj:shake", { detail: { box: root } })); renderLevels(); }
     draw();
   }
 
@@ -247,10 +241,11 @@
     resPut(prob.id, false);
     const P = LD.parse(prob);
     board = P.board; frame = P.frame || new Set(); ko = -1; node = prob.tree; done = false; busy = false; last = -1; moveNo = 0; hintStep = 0;
-    const kind = prob.ko ? (prob.attacker === "b" ? "흑 차례 — 무조건 잡을 수는 없어요. 패로 만들어 보세요." : "흑 차례 — 무조건 살 수는 없어요. 패로 버텨 보세요.")
-      : prob.attacker === "b" ? "흑 차례 — 백을 잡으세요." : "흑 차례 — 흑이 살아 보세요.";
+    const kind = prob.ko ? (prob.attacker === "b" ? "흑 차례 — 무조건은 못 잡음, 패로 만들어 봐" : "흑 차례 — 무조건은 못 삶, 패로 버텨 봐")
+      : prob.attacker === "b" ? "흑 차례 — 백을 잡아 봐" : "흑 차례 — 흑이 살아 봐";
     const r = rec.p[prob.id];
     titleEl.textContent = `${level === "서랍" ? "오답 서랍" : level} ${idx + 1}/${list.length}${level === "서랍" ? " · " + (prob.ko ? "패 · " : "") + prob.level : prob.ko ? (level === prob.level ? " · 패" : " · 패 · " + prob.level) : ""} · ${prob.title}${solved.has(prob.id) ? " ✓" : ""}${r && r.due && level !== "서랍" ? " · 서랍에 있음" : ""}`;
+    titleEl.title = titleEl.textContent;
     say(kind + (prob.src ? ` · 출처 ${prob.src}` : "") + (frame.size ? ` · 옅은 띠는 ${prob.attacker === "b" ? "흑" : "백"} 바깥 세력(막힌 쪽)` : ""));
     draw();
   }
@@ -266,8 +261,8 @@
       const e = n.ok[k]; place(+k, 1); draw();
       if (e.end) {
         // 패 문제인데 패가 판에 남지 않고 끝나면 prob.ok 가 비어 글이 없었다(2026-11-28) — finish 의 「패를 이겨 …」 글로
-        const won = prob.ko && !e.ko && !prob.ok ? (prob.attacker === "b" ? "패를 이겨 백을 잡습니다(팻감이 넉넉할 때)." : "패를 이겨 삽니다(팻감이 넉넉할 때).") : "";
-        const fin = () => { done = true; busy = false; say("정답 수순 — " + (e.ko ? "패가 납니다. " : "") + (prob.ok || won), "ok"); draw(); };
+        const won = prob.ko && !e.ko && !prob.ok ? (prob.attacker === "b" ? "패를 이기면 백을 잡음(팻감 넉넉할 때)." : "패를 이기면 삶(팻감 넉넉할 때).") : "";
+        const fin = () => { done = true; busy = false; say("정답 수순 — " + (e.ko ? "패가 남. " : "") + (prob.ok || won), "ok"); draw(); };
         if (e.r != null) later(() => { place(e.r, 2); fin(); }, 650); else fin();
         return;
       }
@@ -276,7 +271,7 @@
         n = e.next; draw(); later(tick, 650);
       }, 650);
     };
-    say("정답 수순을 보여 드립니다…");
+    say("정답 수순 보는 중…");
     later(tick, 350);
   }
   // 힌트 두 단계: ① 몇 선인지 ② 자리 표시
@@ -284,9 +279,9 @@
     if (done || busy) return;
     const k = +Object.keys(node.ok)[0], x = k % N, y = (k / N) | 0, line = Math.min(x, y) + 1;
     hintStep++;
-    if (hintStep === 1) { say(`힌트 ① 정답은 ${line === 1 ? "1선(판 가장자리 줄)" : line + "선(가장자리에서 " + line + "번째 줄)"}에 있어요. 한 번 더 누르면 자리를 보여 줘요.`); return; }
+    if (hintStep === 1) { say(`힌트 ① 정답은 ${line === 1 ? "1선(판 가장자리 줄)" : line + "선(가장자리에서 " + line + "번째 줄)"} — 한 번 더 누르면 자리`); return; }
     draw([k]);
-    say("힌트 ② 빨간 점선 자리를 생각해 보세요.");
+    say("힌트 ② 빨간 점선 자리");
   }
 
   function renderLevels() {
@@ -302,6 +297,7 @@
       b.addEventListener("click", () => { level = L.k; setList(); });
       levelBar.appendChild(b);
     });
+    { const on = levelBar.querySelector(".on"); if (on) { const d = on.getBoundingClientRect().left - levelBar.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > levelBar.clientWidth) levelBar.scrollLeft += d - 8; } } // 급 줄은 한 줄 가로 스크롤(hall.css) — 고른 급이 보이게
   }
   function setList(start) {
     list = ALL.filter(p => inLevel(p, level));
@@ -345,7 +341,7 @@
       root.querySelector("[data-act=hint]").addEventListener("click", hint);
       root.querySelector("[data-act=answer]").addEventListener("click", showAnswer);
       root.querySelector("[data-act=next]").parentNode.appendChild(autoSwitch());
-      if (!ALL.length) { say("문제 자료(tsumego_data.js)가 없습니다.", "no"); return; }
+      if (!ALL.length) { say("문제 자료(tsumego_data.js) 없음", "no"); return; }
       // 다시 왔으면 마지막으로 보던 급의 이어 풀 자리부터
       const sv = resGet()[RES_AREA];
       if (sv && sv.level && LEVELS.some(L => L.k === sv.level) && ALL.some(p => inLevel(p, sv.level))) { level = sv.level; setList(); return; }

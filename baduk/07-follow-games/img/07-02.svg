@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 350" width="460" height="350" role="img" font-family="sans-serif">
+<title>복기 — 손해 그래프에서 크게 꺾인 곳 셋을 고르고, 꼬리표를 붙여 다시 볼 장을 정함</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5326"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="460" height="350" rx="6" fill="#fbf6ea"/>
+<text x="16" y="22" font-size="12" fill="#6b5326">흑 승률(내가 흑)</text>
+<text x="444" y="22" font-size="12" text-anchor="end" font-weight="700" fill="#6b5326">손해 그래프</text>
+<rect x="40" y="34" width="400" height="120" rx="3" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<line x1="40" y1="94" x2="440" y2="94" stroke="#c9b48a" stroke-dasharray="4 4"/>
+<text x="34" y="98" font-size="11" text-anchor="end" fill="#6b5326">50</text>
+<text x="34" y="46" font-size="11" text-anchor="end" fill="#6b5326">100</text>
+<text x="34" y="154" font-size="11" text-anchor="end" fill="#6b5326">0</text>
+<polyline points="46.0,91.6 77.0,88.0 108.1,84.4 131.4,82.0 142.2,110.8 170.2,106.0 201.2,101.2 229.1,97.6 241.6,127.6 278.8,121.6 317.6,118.0 356.4,114.4 375.0,139.6 403.0,137.2 434.0,136.0" fill="none" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="142.224" cy="110.80000000000001" r="12" fill="none" stroke="#b3261e" stroke-width="2.4"/>
+<text x="142.224" y="93.80000000000001" font-size="15" text-anchor="middle" font-weight="700" fill="#b3261e">①</text>
+<circle cx="241.552" cy="127.6" r="12" fill="none" stroke="#b3261e" stroke-width="2.4"/>
+<text x="241.552" y="110.6" font-size="15" text-anchor="middle" font-weight="700" fill="#b3261e">②</text>
+<circle cx="375.024" cy="139.6" r="12" fill="none" stroke="#b3261e" stroke-width="2.4"/>
+<text x="375.024" y="122.6" font-size="15" text-anchor="middle" font-weight="700" fill="#b3261e">③</text>
+<text x="240" y="172" font-size="11" text-anchor="middle" fill="#6b5326">수 →</text>
+<rect x="19" y="188" width="128" height="34" rx="6" fill="#f3d9a4" stroke="#8a5a00" stroke-width="1.5"/><text x="83" y="210" font-size="13" text-anchor="middle" font-weight="700" fill="#3a2a12">① 꼬리표: 방향</text>
+<line x1="83" y1="224" x2="83" y2="246" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="19" y="248" width="128" height="30" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/><text x="83" y="268" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">→ 03 정석</text>
+<rect x="166" y="188" width="128" height="34" rx="6" fill="#f3d9a4" stroke="#8a5a00" stroke-width="1.5"/><text x="230" y="210" font-size="13" text-anchor="middle" font-weight="700" fill="#3a2a12">② 꼬리표: 약한 돌</text>
+<line x1="230" y1="224" x2="230" y2="246" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="166" y="248" width="128" height="30" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/><text x="230" y="268" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">→ 04 전투</text>
+<rect x="313" y="188" width="128" height="34" rx="6" fill="#f3d9a4" stroke="#8a5a00" stroke-width="1.5"/><text x="377" y="210" font-size="13" text-anchor="middle" font-weight="700" fill="#3a2a12">③ 꼬리표: 끝내기</text>
+<line x1="377" y1="224" x2="377" y2="246" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="313" y="248" width="128" height="30" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/><text x="377" y="268" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">→ 06 끝내기</text>
+<rect x="14" y="294" width="432" height="44" rx="6" fill="#efe4c8" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="230" y="312" font-size="12.5" text-anchor="middle" fill="#3a2a12">셋만 고르기 · 꼬리표: 순서 · 방향 · 약한 돌 · 수읽기 · 끝내기</text>
+<text x="230" y="330" font-size="12.5" text-anchor="middle" font-weight="700" fill="#b3261e">한 달 모아 세기 → 가장 많은 꼬리표가 「약점 주간」(08장)</text>
+</svg>

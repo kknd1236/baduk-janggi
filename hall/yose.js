@@ -84,13 +84,7 @@
 
   function sound() {
     if (window.Sfx && Sfx.play("stone")) return; // 녹음(sfx.js), 못 쓰면 아래 합성음
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-      o.type = "triangle"; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(380, t + .05);
-      g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .1);
-    } catch (e) { /* 소리 없음 */ }
+    try { const a = new Audio("sfx/stone-go-" + (1 + Math.floor(Math.random() * 4)) + ".wav"); a.volume = .8; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* 소리 없음 */ } // 녹음을 못 쓰면 사용자가 준 바둑알 원본을 <audio> 로(합성음 안 씀)
   }
 
   function draw(marks) {
@@ -153,19 +147,19 @@
 
   function onPlay(i) {
     if (done || busy) return;
-    if (G.fixed[i] > 0) { say(`그 자리는 이미 ${G.fixed[i] === 1 ? "흑" : "백"}의 정해진 집입니다. 경계가 열린 곳을 찾아보세요.`, "no"); return; }
+    if (G.fixed[i] > 0) { say(`이미 ${G.fixed[i] === 1 ? "흑" : "백"}의 정해진 집 — 경계가 열린 곳을 찾아 봐`, "no"); return; }
     const okE = node.ok[i], noE = node.no[i];
-    if (okE === undefined && noE === undefined) { say("그 자리는 둘 수 없습니다(스스로 죽는 수나 패 되따내기).", "no"); return; }
+    if (okE === undefined && noE === undefined) { say("둘 수 없는 자리(자충 · 패 되따냄)", "no"); return; }
     if (!place(i, 1)) return;
     moveNo++;
     if (okE !== undefined) {
       if (okE.end && okE.r == null) return finish(true);
       busy = true; draw();
       if (okE.end) { later(() => { place(okE.r, 2); finish(true); }, 480); return; }
-      say(`좋습니다(${moveNo}수째). 백의 차례…`);
+      say(`좋아(${moveNo}수째) — 백 차례…`);
       later(() => {
-        if (okE.r == null) say(`백이 손을 뺐습니다. 흑 ${moveNo + 1}수째 — 남은 끝내기를 마무리하세요.`);
-        else { place(okE.r, 2); say(`백이 받았습니다. 흑 ${moveNo + 1}수째를 두세요.`); }
+        if (okE.r == null) say(`백이 손 뺌 — 흑 ${moveNo + 1}수째, 남은 끝내기 마무리`);
+        else { place(okE.r, 2); say(`백이 받음 — 흑 ${moveNo + 1}수째`); }
         node = okE.next; busy = false; draw();
       }, 480);
     } else {
@@ -228,8 +222,8 @@
       window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "正" } }));
       if (autoOn()) { msgEl.textContent += " · 곧 다음 문제"; clearAuto(); autoTimer = setTimeout(() => { autoTimer = null; load(idx + 1); }, AUTO_MS); }
     } else {
-      const loss = noE && !noE.a ? `이 수는 최선보다 ${noE.d}집 손해입니다.` : "이 수는 손해입니다.";
-      say(`실패 — ${loss} ${prob.no} 오답 서랍에 넣어 두었어요(내일 다시).`, "no");
+      const loss = noE && !noE.a ? `최선보다 ${noE.d}집 손해.` : "손해 보는 수.";
+      say(`실패 — ${loss} ${prob.no} 오답 서랍에 넣음(내일 다시).`, "no");
       window.dispatchEvent(new CustomEvent("bj:shake", { detail: { box: root } }));
     }
     renderLevels();
@@ -246,7 +240,8 @@
     board = G.board; ko = -1; node = prob.tree; done = false; busy = false; last = -1; moveNo = 0; hintStep = 0; caps = [0, 0, 0];
     const r = rec.p[prob.id];
     titleEl.textContent = `${level === "서랍" ? "오답 서랍" : level} ${idx + 1}/${list.length}${level === "서랍" ? " · " + prob.level : ""} · ${prob.title}${solved.has(prob.id) ? " ✓" : ""}${r && r.due && level !== "서랍" ? " · 서랍에 있음" : ""}`;
-    say(prob.U > 1 ? `흑 차례 — 끝내기 수순을 끝까지 두어 보세요(흑 ${prob.U}수). 작은 네모는 정해진 집.` : "흑 차례 — 가장 큰 끝내기 자리는? 작은 네모는 정해진 집.");
+    titleEl.title = titleEl.textContent;
+    say(prob.U > 1 ? `흑 차례 — 끝내기 수순 끝까지(흑 ${prob.U}수) · 작은 네모는 정해진 집` : "흑 차례 — 가장 큰 끝내기 자리는? · 작은 네모는 정해진 집");
     draw();
   }
 
@@ -265,7 +260,7 @@
       }
       later(() => { if (e.r != null) place(e.r, 2); n = e.next; draw(); later(tick, 650); }, 650);
     };
-    say("정답 수순을 보여 드립니다…");
+    say("정답 수순 보는 중…");
     later(tick, 350);
   }
   // 힌트 두 단계: ① 판의 어느 쪽 · 몇 선 ② 자리 표시
@@ -275,9 +270,9 @@
     const line = Math.min(x, y, G.W - 1 - x, G.H - 1 - y) + 1;
     const side = [[y, "위"], [G.H - 1 - y, "아래"], [x, "왼"], [G.W - 1 - x, "오른"]].sort((a, z) => a[0] - z[0])[0][1];
     hintStep++;
-    if (hintStep === 1) { say(`힌트 ① 정답은 판 ${side}쪽 ${line === 1 ? "1선(가장자리 줄)" : line + "선"}에 있어요. 흑이 먼저 두는 것과 백이 먼저 두는 것의 차이가 가장 큰 곳. 한 번 더 누르면 자리를 보여 줘요.`); return; }
+    if (hintStep === 1) { say(`힌트 ① 판 ${side}쪽 ${line === 1 ? "1선(가장자리 줄)" : line + "선"} — 흑 · 백 누가 먼저 두느냐 차이가 가장 큰 곳. 한 번 더 누르면 자리`); return; }
     draw([k]);
-    say("힌트 ② 빨간 점선 자리를 생각해 보세요.");
+    say("힌트 ② 빨간 점선 자리");
   }
 
   function renderLevels() {
@@ -293,6 +288,7 @@
       b.addEventListener("click", () => { level = L.k; setList(); });
       levelBar.appendChild(b);
     });
+    { const on = levelBar.querySelector(".on"); if (on) { const d = on.getBoundingClientRect().left - levelBar.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > levelBar.clientWidth) levelBar.scrollLeft += d - 8; } } // 급 줄은 한 줄 가로 스크롤(hall.css) — 고른 급이 보이게
   }
   function setList(start) {
     list = ALL.filter(p => inLevel(p, level));
@@ -335,7 +331,7 @@
       root.querySelector("[data-act=hint]").addEventListener("click", hint);
       root.querySelector("[data-act=answer]").addEventListener("click", showAnswer);
       root.querySelector("[data-act=next]").parentNode.appendChild(autoSwitch());
-      if (!ALL.length) { say("문제 자료(yose_data.js)가 없습니다.", "no"); return; }
+      if (!ALL.length) { say("문제 자료(yose_data.js) 없음", "no"); return; }
       // 다시 왔으면 마지막으로 보던 급의 이어 풀 자리부터
       const sv = resGet()[RES_AREA];
       if (sv && sv.level && LEVELS.some(L => L.k === sv.level) && ALL.some(p => inLevel(p, sv.level))) { level = sv.level; setList(); return; }

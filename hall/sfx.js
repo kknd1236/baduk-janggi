@@ -33,7 +33,7 @@
   const BASE = (document.currentScript && document.currentScript.src || "sfx.js").replace(/[^/]*(\?.*)?$/, "") + "sfx/";
   // 이름: [파일 이름 머리, 벌 수, 기본 세기, 높이 흔들기]
   const S = {
-    "stone": ["stone-go", 4, 1, .03], "stone-soft": ["stone-go", 4, .4, .03], // 사용자가 준 바둑알 녹음(12-02, sfx/LICENSE.md 「사용자 제공」)
+    "stone": ["stone-go", 4, 1, 0], "stone-soft": ["stone-go", 4, .4, 0], // 사용자가 준 바둑알 녹음 원본 그대로(12-02, 높이 흔들기 없음 — sfx/LICENSE.md 「사용자 제공」)
     "capture-one": ["capture-one", 2, .7, .06], "capture-many": ["capture-many", 3, .8, .05],
     "piece": ["piece-big", 3, 1, .04], "piece-small": ["piece-small", 4, .85, .05],
     "piece-capture": ["piece-capture", 2, 1, .04], "check": ["check", 1, 1, 0],

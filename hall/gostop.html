@@ -7,9 +7,10 @@
 <title>고스톱 · 맞고</title>
 <meta name="description" content="뒷방 화투판 — 셋이 치는 고스톱과 둘이 치는 맞고. 돈은 놀이 안의 냥뿐입니다.">
 <link rel="stylesheet" href="hall.css">
-<link rel="stylesheet" href="nori.css">
+<link rel="stylesheet" href="nori.css?v=60">
 <link rel="stylesheet" href="hwatu.css">
-<link rel="stylesheet" href="gostop.css">
+<link rel="stylesheet" href="gostop.css?v=3">
+<link rel="stylesheet" href="rules_visual.css?v=6">
 <script src="ambient.js"></script>
 </head>
 <body>
@@ -32,7 +33,7 @@
     <p class="gs-setup-msg" id="setupMsg" aria-live="polite"></p>
   </form>
 
-  <p class="gs-practice" id="practiceBar" role="status" hidden>연습 중 · 냥이 오가지 않습니다</p>
+  <p class="gs-practice" id="practiceBar" role="status" hidden>연습 중 · 냥 안 오감</p>
 
   <div class="nori-stage">
     <div class="nori-blanket gs-table" id="table">
@@ -44,7 +45,7 @@
       <div class="gs-me" id="me">
         <div class="gs-bar"><span class="nori-upright gs-info" id="meInfo"></span></div>
         <div class="gs-caps" id="meCaps" aria-label="내가 먹은 패"></div>
-        <p class="gs-status nori-upright" id="status" aria-live="polite">「판 시작」을 누르면 패를 돌립니다.</p>
+        <p class="gs-status nori-upright" id="status" aria-live="polite">「판 시작」을 누르면 패를 돌림</p>
         <div class="gs-coach" id="coach" aria-live="polite" hidden></div>
         <div class="gs-hand" id="hand" aria-label="내 손패"></div>
         <div class="gs-handbtns" id="handBtns"></div>
@@ -98,13 +99,14 @@
 </main>
 <div class="gs-sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" hidden></div>
 
-<script src="wallet.js"></script>
-<script src="nori_table.js"></script>
+<script src="wallet.js?v=2"></script>
+<script src="nori_table.js?v=3"></script>
 <script src="hwatu.js"></script>
 <script src="gostop_rules.js"></script>
-<script src="gostop_ai.js"></script>
+<script src="gostop_ai.js?v=2"></script>
 <script src="sfx.js"></script>
-<script src="gostop_coach.js"></script>
-<script src="gostop.js"></script>
+<script src="gostop_coach.js?v=2"></script>
+<script src="gostop.js?v=3"></script>
+<script src="rules_visual.js?v=6"></script>
 </body>
 </html>

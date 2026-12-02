@@ -108,6 +108,7 @@ function render(rel, text) {
   const els = { mv: el(), "mv-back": el(), "mv-title": el() };
   const then = v => ({ then: f => then(f(v)), catch() { return this; } });
   const sandbox = {
+    window: {}, // book.js 가 window.RulesVisual(패 그림)을 찾음 — 검사에서는 없는 것으로
     location: { search: "?f=" + encodeURIComponent(rel), hash: "" }, URL, URLSearchParams,
     document: { getElementById: id => els[id] }, history: { length: 1 },
     fetch: () => ({ then: () => ({ catch: () => then(text) }) })

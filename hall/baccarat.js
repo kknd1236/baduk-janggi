@@ -25,11 +25,11 @@
   }
   var BANKER_ON = { 3: '8이 아니면', 4: '2~7이면', 5: '4~7이면', 6: '6 · 7이면' };
   function bankerWhy(bt, third, draws) {
-    var tail = draws ? '한 장 더' : '섭니다';
+    var tail = draws ? '한 장 더' : '섬';
     if (third === null) return '뱅커 ' + bt + (draws ? '(0~5) → ' : '(6 · 7) → ') + tail;
     if (bt <= 2) return '뱅커 ' + bt + '(0~2는 언제나) → ' + tail;
     if (bt === 7) return '뱅커 7은 ' + tail;
-    return '뱅커 ' + bt + '은 플레이어 셋째가 ' + BANKER_ON[bt] + ' 받는데 ' + third + ' → ' + tail;
+    return '뱅커 ' + bt + (bt === 4 || bt === 5 ? '는' : '은') + ' 플레이어 셋째가 ' + BANKER_ON[bt] + ' 받는데 ' + third + ' → ' + tail;
   }
   // next() 가 카드를 한 장씩 준다. 나누는 차례: 플 · 뱅 · 플 · 뱅 · (플 셋째) · (뱅 셋째)
   function play(next) {
@@ -37,11 +37,11 @@
     p.push(next()); b.push(next()); p.push(next()); b.push(next());
     var pt = total(p), bt = total(b), why;
     var natural = pt >= 8 || bt >= 8;
-    if (natural) why = '내추럴 — ' + [pt >= 8 ? '플레이어 ' + pt : '', bt >= 8 ? '뱅커 ' + bt : ''].filter(Boolean).join(', ') + '. 더 받지 않습니다.';
+    if (natural) why = '내추럴 — ' + [pt >= 8 ? '플레이어 ' + pt : '', bt >= 8 ? '뱅커 ' + bt : ''].filter(Boolean).join(', ') + '. 더 안 받음.';
     else {
       var third = null;
       if (playerDraws(pt)) { p.push(next()); third = value(p[2]); why = '플레이어 ' + pt + '(0~5) → 한 장 더'; }
-      else why = '플레이어 ' + pt + '(6 · 7) → 섭니다';
+      else why = '플레이어 ' + pt + '(6 · 7) → 섬';
       var bd = bankerDraws(bt, third);
       why += ' / ' + bankerWhy(bt, third, bd);
       if (bd) b.push(next());
@@ -155,13 +155,13 @@
     });
   }
   function coachBet() {
-    coach('어디에 걸까요?', [
-      '플레이어와 뱅커는 두 편의 이름이에요. 내가 그 사람이 되는 게 아니라, 어느 쪽이 9에 더 가까울지 맞혀요.',
-      '플레이어: 플레이어 끗이 크면 이겨요. 100냥 걸면 200냥을 돌려받아요.',
-      '뱅커: 뱅커 끗이 크면 이겨요. 100냥 걸면 195냥(번 돈 100냥에서 5냥은 수수료).',
-      '타이: 두 끗이 같으면 이겨요. 100냥 걸면 900냥. 잘 안 나와요.',
-      '플레이어 페어 · 뱅커 페어: 그쪽 처음 두 장이 같은 숫자(글자)면 이겨요. 100냥 걸면 1,200냥.',
-      '판 위의 칸을 눌러 엽전을 놓고 「카드 받기」를 누르세요. 여러 칸에 놓아도 돼요.'
+    coach('어디에 걸까?', [
+      '플레이어 · 뱅커는 두 편의 이름. 내가 그 편이 되는 게 아니라, 어느 쪽이 9에 더 가까울지 맞히기.',
+      '플레이어: 플레이어 끗이 크면 이김. 100냥 걸면 200냥 돌려받음.',
+      '뱅커: 뱅커 끗이 크면 이김. 100냥 걸면 195냥(번 돈 100냥에서 5냥은 수수료).',
+      '타이: 두 끗이 같으면 이김. 100냥 걸면 900냥. 잘 안 나옴.',
+      '플레이어 페어 · 뱅커 페어: 그쪽 처음 두 장이 같은 숫자(글자)면 이김. 100냥 걸면 1,200냥.',
+      '판 위 칸을 눌러 엽전을 놓고 「카드 받기」. 여러 칸에 놓아도 됨.'
     ]);
   }
   function showMode() {
@@ -179,7 +179,7 @@
     T.closeResult();
     phase = 'bet'; bets = empty(); undo = [];
     clearTable();
-    $('bcWhy').textContent = '엽전을 고르고, 걸 칸을 누르세요.';
+    $('bcWhy').textContent = '엽전을 고르고 걸 칸을 눌러.';
     msg('');
     showMode();
     draw();
@@ -187,7 +187,7 @@
 
   function draw() {
     var busy = phase === 'deal', bal = T.atStake() ? 0 : purse(), sumNow = sum(bets);
-    if (phase === 'bet' && sumNow > bal) { bets = empty(); undo = []; sumNow = 0; msg('잔액이 바뀌어 놓은 엽전을 거뒀습니다.'); }
+    if (phase === 'bet' && sumNow > bal) { bets = empty(); undo = []; sumNow = 0; msg('잔액이 바뀌어 놓은 엽전을 거둠.'); }
     SPOTS.forEach(function (k) {
       var s = spotEl[k], a = bets[k];
       s.amt.textContent = a ? fmt(a) : '';
@@ -221,7 +221,7 @@
     bets = empty(); undo = [];
     T.closeResult();
     clearTable();
-    $('bcWhy').textContent = '엽전을 고르고, 걸 칸을 누르세요.';
+    $('bcWhy').textContent = '엽전을 고르고 걸 칸을 눌러.';
     msg('');
     if (practice) coachBet();
     draw();
@@ -239,7 +239,7 @@
   function place(k) {
     if (phase === 'deal') return;
     newRound();
-    if (sum(bets) + chip > purse()) { msg(practice ? '연습에서는 ' + fmt(PRACTICE_MAX) + '까지 놓을 수 있습니다.' : '가진 돈보다 많이 걸 수 없습니다.'); return; }
+    if (sum(bets) + chip > purse()) { msg(practice ? '연습은 ' + fmt(PRACTICE_MAX) + '까지만.' : '가진 돈보다 많이 걸 수 없음.'); return; }
     bets[k] += chip;
     undo.push([k, chip]);
     snd('coin-place');
@@ -291,7 +291,7 @@
     if (practice) plast = placed;
     else {
       id = T.bet(amount);
-      if (!id) { msg('가진 돈이 모자랍니다.'); draw(); return; }
+      if (!id) { msg('가진 돈이 모자람.'); draw(); return; }
       last = placed; save('last', last);
     }
     $('bcOffer').hidden = true;
@@ -305,24 +305,24 @@
     if (shoe.length < RESHUFFLE_UNDER) { freshShoe(); shuffled = true; snd('card-shuffle'); }
     var r = play(function () { return shoe.pop(); });
     left();
-    msg(shuffled ? '새로 섞은 8벌로 시작합니다.' : '');
+    msg(shuffled ? '새로 섞은 8벌로 시작.' : '');
     draw();
 
     var d = dealer(r);
-    if (practice) { $('bcWhy').textContent = '「다음」을 눌러 한 장씩 봅니다.'; startLesson(placed, r, d); return; }
+    if (practice) { $('bcWhy').textContent = '「다음」을 눌러 한 장씩 보기.'; startLesson(placed, r, d); return; }
     var give = d.give, open = d.open;
     function step(ms, slow, fn) { steps.push({ ms: ms, slow: slow, fn: fn }); }
     var say = function (t) { return function () { $('bcWhy').textContent = t; }; };
 
     steps = [];
-    step(0, 0, say('카드를 나눕니다.'));
+    step(0, 0, say('카드 나누는 중…'));
     [['P', 0], ['B', 0], ['P', 1], ['B', 1]].forEach(function (x) {
       step(220, 380, function () { give(x[0], x[1], (x[0] === 'P' ? r.p : r.b)[x[1]]); });
     });
-    step(500, 900, say('플레이어 패를 깝니다.'));
+    step(500, 900, say('플레이어 패 까는 중…'));
     step(150, 400, function () { open('P', 0); });
     step(450, 1300, function () { open('P', 1); });
-    step(500, 1000, say('뱅커 패를 깝니다.'));
+    step(500, 1000, say('뱅커 패 까는 중…'));
     step(150, 400, function () { open('B', 0); });
     step(450, 1300, function () { open('B', 1); });
     var parts = r.why.split(' / ');
@@ -377,10 +377,10 @@
       var cards = (side === 'P' ? r.p : r.b).slice(0, i + 1);
       add(SIDE[side] + ' ' + ['첫', '둘째', '셋째'][i] + ' 장: ' + cardWord(cards[i]), [
         countLine(cards),
-        i === 0 ? '에이스는 1, 2~9는 숫자 그대로, 10 · J · Q · K는 0으로 세요.' : '더해서 10이 넘으면 끝자리만 봐요. 가장 좋은 끗은 9예요.'
+        i === 0 ? '에이스는 1, 2~9는 숫자 그대로, 10 · J · Q · K는 0으로 셈.' : '더해서 10이 넘으면 끝자리만 봄. 가장 좋은 끗은 9.'
       ], function () { if (i === 2) d.give(side, 2, cards[2]); d.open(side, i); });
     }
-    add('카드를 두 장씩 나눠요', ['플레이어, 뱅커 차례로 한 장씩 번갈아 두 장씩 놓아요. 이제 하나씩 뒤집어 볼게요.'], function () {
+    add('카드를 두 장씩 나눔', ['플레이어, 뱅커 차례로 한 장씩 번갈아 두 장씩 놓음. 이제 하나씩 뒤집어 보자.'], function () {
       [['P', 0], ['B', 0], ['P', 1], ['B', 1]].forEach(function (x) { d.give(x[0], x[1], (x[0] === 'P' ? r.p : r.b)[x[1]]); });
     });
     look('P', 0); look('P', 1); look('B', 0); look('B', 1);
@@ -388,23 +388,23 @@
     var p2 = total(r.p.slice(0, 2)), b2 = total(r.b.slice(0, 2)), parts = r.why.split(' / ');
     var why = function (t) { return function () { $('bcWhy').textContent = t; }; };
     if (r.natural) {
-      add('셋째 카드는 없어요 — 내추럴', [
-        '처음 두 장이 8이나 9면 「내추럴」이라고 해요. 이미 아주 좋은 끗이라 두 편 모두 더 받지 않아요.',
-        '플레이어 ' + p2 + '끗, 뱅커 ' + b2 + '끗 그대로 견줘요.'
+      add('셋째 카드 없음 — 내추럴', [
+        '처음 두 장이 8이나 9면 「내추럴」. 이미 아주 좋은 끗이라 두 편 모두 더 안 받음.',
+        '플레이어 ' + p2 + '끗, 뱅커 ' + b2 + '끗 그대로 견줌.'
       ], why(r.why));
     } else {
       var pd = r.p.length > 2;
-      add('플레이어가 한 장 더 받을까요?', [
+      add('플레이어가 한 장 더 받을까?', [
         '플레이어 규칙: 0~5끗이면 한 장 더, 6 · 7끗이면 그만.',
-        '지금 ' + p2 + '끗이라 ' + (pd ? '한 장 더 받아요.' : '더 받지 않아요.') + ' 고르는 게 아니라 규칙대로 저절로 정해져요.'
+        '지금 ' + p2 + '끗이라 ' + (pd ? '한 장 더 받음.' : '더 안 받음.') + ' 고르는 게 아니라 규칙대로 저절로 정해짐.'
       ], why(parts[0]));
       if (pd) look('P', 2);
       var bd = r.b.length > 2, third = pd ? value(r.p[2]) : null;
       var rule = third === null ? '플레이어가 더 받지 않았으면, 뱅커도 0~5끗이면 한 장 더, 6 · 7끗이면 그만.'
-        : b2 <= 2 ? '뱅커가 0~2끗이면 언제나 한 장 더 받아요.'
-        : b2 === 7 ? '뱅커가 7끗이면 받지 않아요.'
-        : '뱅커가 ' + b2 + '끗이면, 플레이어의 셋째 장이 ' + { 3: '8이 아닐', 4: '2~7일', 5: '4~7일', 6: '6이나 7일' }[b2] + ' 때만 한 장 더 받아요. 이번 셋째 장은 ' + third + '.';
-      add('뱅커가 한 장 더 받을까요?', [rule, '지금 뱅커는 ' + b2 + '끗 → ' + (bd ? '한 장 더 받아요.' : '더 받지 않아요.') + ' 외우지 않아도 돼요. 앱이 알아서 해요.'], why(r.why));
+        : b2 <= 2 ? '뱅커가 0~2끗이면 언제나 한 장 더 받음.'
+        : b2 === 7 ? '뱅커가 7끗이면 안 받음.'
+        : '뱅커가 ' + b2 + '끗이면, 플레이어의 셋째 장이 ' + { 3: '8이 아닐', 4: '2~7일', 5: '4~7일', 6: '6이나 7일' }[b2] + ' 때만 한 장 더 받음. 이번 셋째 장은 ' + third + '.';
+      add('뱅커가 한 장 더 받을까?', [rule, '지금 뱅커는 ' + b2 + '끗 → ' + (bd ? '한 장 더 받음.' : '더 안 받음.') + ' 안 외워도 됨. 앱이 알아서 함.'], why(r.why));
       if (bd) look('B', 2);
     }
     add('', [], function () { d.done(); finishLesson(placed, r); });
@@ -425,17 +425,17 @@
     phase = 'done';
     showOutcome(placed, r);
     var lines = [
-      r.winner === 'tie' ? '두 편이 똑같이 ' + r.pt + '끗이라 타이(비김)예요.'
-        : '플레이어 ' + r.pt + '끗, 뱅커 ' + r.bt + '끗. 9에 더 가까운(더 큰) ' + NAME[r.winner] + '가 이겼어요.'
+      r.winner === 'tie' ? '두 편이 똑같이 ' + r.pt + '끗이라 타이(비김).'
+        : '플레이어 ' + r.pt + '끗, 뱅커 ' + r.bt + '끗. 9에 더 가까운(더 큰) ' + NAME[r.winner] + '가 이김.'
     ];
-    if (r.pp) lines.push('플레이어의 처음 두 장이 같아서 「플레이어 페어」예요.');
-    if (r.bp) lines.push('뱅커의 처음 두 장이 같아서 「뱅커 페어」예요.');
+    if (r.pp) lines.push('플레이어 처음 두 장이 같아서 「플레이어 페어」.');
+    if (r.bp) lines.push('뱅커 처음 두 장이 같아서 「뱅커 페어」.');
     SPOTS.forEach(function (k) {
       if (!placed[k]) return;
       var got = payOne(k, placed[k], r), net = got - placed[k];
       lines.push(NAME[k] + '에 ' + fmt(placed[k]) + ' → ' + (net > 0 ? fmt(got) + ' 돌려받음(' + N.signed(net) + ')' : net === 0 ? '타이라 그대로 돌려받음' : '잃음(' + N.signed(net) + ')'));
     });
-    lines.push('진짜 판이었다면 모두 합쳐 ' + N.signed(payout(placed, r) - sum(placed)) + '. 연습이라 냥은 그대로예요.');
+    lines.push('진짜 판이었다면 모두 합쳐 ' + N.signed(payout(placed, r) - sum(placed)) + '. 연습이라 냥은 그대로.');
     draw();
     coach(headline(r), lines, [['한 번 더 연습', newRound], ['냥 걸고 하기', function () { setPractice(false); }]]);
   }
@@ -472,7 +472,7 @@
     save('road', road);
     drawRoad();
     draw();
-    if (!row) { msg('이 판은 다른 창에서 이미 「중단」으로 닫혔습니다.'); return; }
+    if (!row) { msg('이 판은 다른 창에서 이미 「중단」으로 닫힘.'); return; }
     var head = headline(r) + (r.pp ? ' · 플레이어 페어' : '') + (r.bp ? ' · 뱅커 페어' : '');
     T.result(row, { detail: head + '\n' + lines.join(' · '), onNext: newRound });
   }
@@ -499,7 +499,7 @@
     for (var i = ol.children.length; i < cells; i++) {
       var e = document.createElement('li'); e.className = 'bc-none'; e.setAttribute('aria-hidden', 'true'); ol.appendChild(e);
     }
-    $('bcCount').textContent = road.length ? '최근 ' + road.length + '판 · 플 ' + n.player + ' · 뱅 ' + n.banker + ' · 타 ' + n.tie + ' · 플페어 ' + n.pp + ' · 뱅페어 ' + n.bp : '아직 지난 판이 없습니다';
+    $('bcCount').textContent = road.length ? '최근 ' + road.length + '판 · 플 ' + n.player + ' · 뱅 ' + n.banker + ' · 타 ' + n.tie + ' · 플페어 ' + n.pp + ' · 뱅페어 ' + n.bp : '아직 지난 판 없음';
     var sc = $('bcBeadScroll'), used = road.length ? ol.children[road.length - 1] : null;
     sc.scrollLeft = used ? Math.max(0, used.offsetLeft + used.offsetWidth + 8 - sc.clientWidth) : 0;
   }
@@ -516,7 +516,7 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('.bc-learn a'), function (a) {
     a.addEventListener('click', function (e) {
-      if (T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
+      if (T.playing() && !window.confirm('판이 안 끝났어. 나갔다 오면 건 돈은 잃은 셈. 나갈까?')) e.preventDefault();
     });
   });
   if (typeof C.credit === 'string' && C.credit) { $('bcCredit').textContent = C.credit; $('bcCredit').hidden = false; }

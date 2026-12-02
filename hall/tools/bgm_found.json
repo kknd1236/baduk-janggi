@@ -27,13 +27,6 @@
   "len": "5:58",
   "official": true
  },
- "jeongak/평조회상": {
-  "id": "Y7XN3wMczVw",
-  "title": "[교과서국악] 평조회상 中 '타령, 군악'",
-  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
-  "len": "7:53",
-  "official": true
- },
  "jeongak/보허자": {
   "id": "fjnjJqvRVsU",
   "title": "국립국악원 토요명품공연 [2015.03.21.]  01. 보허자(Boheoja)",
@@ -90,13 +83,6 @@
   "len": "10:11",
   "official": true
  },
- "sanjo/아리랑 (가야금 연주)": {
-  "id": "kOlP6bizEwk",
-  "title": "고음질 감상♫ [아리랑ㅣ우리민요] - 25현 가야금 연주 by. 가야금, 국민악기 만들기",
-  "channel": "가야금, 국민악기 만들기",
-  "len": "2:55",
-  "official": false
- },
  "sanjo/도라지 (가야금 연주)": {
   "id": "uZBl_9i6CxI",
   "title": "[국악콘서트 판] 도라지 - 가야금/조은솔",
@@ -118,27 +104,6 @@
   "len": "12:51",
   "official": true
  },
- "haegeum/해금 독주 — 비 오는 날": {
-  "id": "u0E_DM-KYns",
-  "title": "잔잔한 국악 해금 연주 한시간 연속듣기 (집중, 편안한, 숙면, 휴식, 공부, 힐링) _ Relaxing (1 hour) korea haegeum healing music",
-  "channel": "해금 지희Haegeum jihee",
-  "len": "56:24",
-  "official": false
- },
- "haegeum/명상 국악": {
-  "id": "cPYMNC5bDpw",
-  "title": "마음을 다스리는 국악명상음악",
-  "channel": "편안한 음악",
-  "len": "49:35",
-  "official": false
- },
- "haegeum/국악 자장가": {
-  "id": "JpxFdKgnhcU",
-  "title": "국악명상음악 [가야금, 대금, 얼후]",
-  "channel": "Liu Sam",
-  "len": "45:15",
-  "official": false
- },
  "haegeum/대금 명상": {
   "id": "JDqpY4WkFoA",
   "title": "국선도 대금 선도주(명상음악)/ Korean Traditional Meditation Music played by the Korean bamboo flute",
@@ -154,32 +119,32 @@
   "official": true
  },
  "guqin/유수(流水)": {
-  "id": "Ninn-CfAMy8",
-  "title": "古琴大師管平湖先生演奏《流水》",
-  "channel": "Classical Music",
-  "len": "7:37",
-  "official": false
+  "id": "ho5eAIQ1CXc",
+  "title": "流水",
+  "channel": "管平湖 - Topic",
+  "len": "7:29",
+  "official": true
  },
  "guqin/광릉산(廣陵散)": {
-  "id": "IV4rkOdELrs",
-  "title": "广陵散 | 古琴：孔子文",
-  "channel": "孔子文古琴 Kong Ziwen Guqin",
-  "len": "7:20",
-  "official": false
+  "id": "O1YXu_V3mXU",
+  "title": "广陵散",
+  "channel": "管平湖 - Topic",
+  "len": "22:33",
+  "official": true
  },
  "guqin/평사낙안(平沙落雁)": {
-  "id": "WkGHBT0F-O4",
-  "title": "古琴大師管平湖先生演奏《平沙落雁》",
-  "channel": "Classical Music",
-  "len": "6:47",
-  "official": false
+  "id": "iUjCsOZCs08",
+  "title": "平沙落雁",
+  "channel": "龚一 - Topic",
+  "len": "8:48",
+  "official": true
  },
  "guqin/매화삼농(梅花三弄)": {
-  "id": "MvxbfpuccXo",
-  "title": "【古琴Guqin】《梅花三弄》Famous traditional Chinese music depicting plum blossoms",
-  "channel": "自得琴社 Zi De Guqin Studio",
-  "len": "7:30",
-  "official": false
+  "id": "LmW5NrP21M0",
+  "title": "梅花三弄",
+  "channel": "龚一 - Topic",
+  "len": "7:16",
+  "official": true
  },
  "guqin/다도 음악": {
   "id": "j5UM0WlD-V4",
@@ -237,13 +202,6 @@
   "len": "2:37",
   "official": false
  },
- "samguk/삼국지 관현악": {
-  "id": "x49Xu4FMNDE",
-  "title": "「三國志」30周年記念ムービー",
-  "channel": "コーエーテクモChannel",
-  "len": "3:22",
-  "official": true
- },
  "hyeonak/중광지곡": {
   "id": "256bPYC1gnU",
   "title": "[국악무대] 중광지곡 中 '하현도드리~타령' (연주_아시아琴교류회)",
@@ -251,46 +209,11 @@
   "len": "12:22",
   "official": true
  },
- "hyeonak/거문고 다스름": {
-  "id": "HzYxRM8hmPY",
-  "title": "[국악콘서트 판]  성금연류 가야금산조 (다스름~자진모리) - 김보경",
-  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
-  "len": "5:42",
-  "official": true
- },
- "hyeonak/거문고 산조 — 진양조": {
-  "id": "So5ONRMn91Q",
-  "title": "[Gugak in人 Special] 명작Masterpiece #3. 신쾌동류 거문고산조(Geomungo Sanjo) - 김영재 명인(Kim Young-jae)",
-  "channel": "국립국악원 National Gugak Center",
-  "len": "17:01",
-  "official": true
- },
- "hyeonak/가야금 정악": {
-  "id": "qiS3oLgTTlw",
-  "title": "[국악콘서트 판] 영산회상 중 '타령' - 가야금_윤미용 & 대금_홍종진",
-  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
-  "len": "4:15",
-  "official": true
- },
- "hyeonak/자진한잎": {
-  "id": "hO6Z8OgqIxE",
-  "title": "국립부산국악원 : 토요상설 '행복한 국악나무' (전통의 흐름을 찾아서_청성자진한잎) [2019.02.16]",
-  "channel": "[Busan National Gugak Center]국립부산국악원",
-  "len": "7:17",
-  "official": true
- },
- "pungnyu/길군악": {
-  "id": "QPdhmc6Op-A",
-  "title": "국립국악원 토요명품공연(취타, 길군악).wmv",
-  "channel": "국립국악원 National Gugak Center",
-  "len": "9:49",
-  "official": true
- },
  "pungnyu/길타령": {
-  "id": "feDAP8gZQx0",
-  "title": "2014 국립국악원 정악단 정기공연: 풍류로 아름다운 세상을 '신화락'[09.17.] 01. 현악합주 '취타'(취타-길군악-길타령-별우조타령-군악)",
-  "channel": "국립국악원 National Gugak Center",
-  "len": "20:26",
+  "id": "KxhEW8sy_eQ",
+  "title": "길타령",
+  "channel": "정재국 - Topic",
+  "len": "5:08",
   "official": true
  },
  "pungnyu/계면가락도드리": {
@@ -298,13 +221,6 @@
   "title": "[4K] 국립국악중고 교사 - 천년만세 中 '계면가락도드리, 양청도드리'  [국악한마당] 방학기획 - 청소년 국악한마당 | KBS 2025/08/02 토 방송",
   "channel": "KBS 레전드 케이팝",
   "len": "4:27",
-  "official": true
- },
- "pungnyu/양청도드리": {
-  "id": "AoREaPrTozU",
-  "title": "천년만세＜계면-양청 도드리＞",
-  "channel": "National Gugak Center - Topic",
-  "len": "5:13",
   "official": true
  },
  "pungnyu/경풍년": {
@@ -335,13 +251,6 @@
   "len": "1:57:15",
   "official": false
  },
- "myeongsang/생황 명상": {
-  "id": "j-nmYsM6rzY",
-  "title": "마음과 영혼의 평화를 위한 한국의 소리 🌙 생황과 아쟁 | 깊은 울림으로 마음을 쉬게 하는 힐링 국악 | Healing Korean Traditional Music",
-  "channel": "Lumeriva",
-  "len": "1:09:06",
-  "official": false
- },
  "myeongsang/집중 국악": {
   "id": "GQpioPffaHo",
   "title": "옛 선비들이 공부할 때 듣던 음악 🎋 | 국악 명상음악 26분",
@@ -349,25 +258,515 @@
   "len": "26:32",
   "official": false
  },
- "hyeonak/현악영산회상": {
+ "wuxia/초류향 (주제가)": {
+  "id": "HhO2PLbwdXo",
+  "title": "鄭少秋〈楚留香 〉｜動態歌詞MV",
+  "channel": "CROWN 娛樂音樂",
+  "len": "3:23",
+  "official": true
+ },
+ "wuxia/유향한 (초류향 삽입곡)": {
+  "id": "xZ7ORgVqxZY",
+  "title": "鄭少秋〈留香恨〉MV｜娛樂唱片",
+  "channel": "CROWN 娛樂音樂",
+  "len": "3:54",
+  "official": true
+ },
+ "wuxia/초류향 (고쟁 연주)": {
+  "id": "0w1Xpnp8ByE",
+  "title": "古箏【楚留香】-楚音古箏社",
+  "channel": "謝奇咪",
+  "len": "2:23",
+  "official": false
+ },
+ "wuxia/소호강호곡 (금소합주)": {
+  "id": "olPRWOQ8wmE",
+  "title": "【OST/配樂】TVB《96笑傲江湖》[琴箫合奏] 作者：胡偉立《笑傲江湖曲》P5",
+  "channel": "Leysin’s bgm world",
+  "len": "3:30",
+  "official": false
+ },
+ "wuxia/지기금조소 (동방불패)": {
+  "id": "ZrwS2HYIK2k",
+  "title": "只記今朝笑",
+  "channel": "Rosanne Lui - Topic",
+  "len": "3:04",
+  "official": true
+ },
+ "wuxia/도검여몽 (의천도룡기)": {
+  "id": "Ij0-jMzeZ2U",
+  "title": "周華健 Wakin Chau【刀劍如夢 A life of fighting is but a dream】1994年台視「倚天屠龍記」主題曲 Official Music Video",
+  "channel": "滾石唱片 ROCK RECORDS",
+  "len": "3:17",
+  "official": true
+ },
+ "wuxia/의천도룡기 (연주)": {
+  "id": "v52_YH1H9m0",
+  "title": "INSTRUMENTAL〈倚天屠龍記主題曲音樂〉封面MV｜娛樂唱片",
+  "channel": "CROWN 娛樂音樂",
+  "len": "3:37",
+  "official": true
+ },
+ "piano/월광 소나타 1악장": {
+  "id": "lC0ncp6VE5s",
+  "title": "Moonlight Sonata: Adagio Sostenuto",
+  "channel": "Ludwig van Beethoven - Topic",
+  "len": "5:28",
+  "official": true
+ },
+ "piano/달빛": {
+  "id": "97_VJve7UVc",
+  "title": "[조성진 Seong-Jin Cho] Debussy Clair de lune 드뷔시 달빛",
+  "channel": "crediatv",
+  "len": "5:34",
+  "official": true
+ },
+ "piano/녹턴 Op.9-2": {
+  "id": "QR10Od1cLaM",
+  "title": "Seong-Jin Cho – Chopin: Nocturnes, Op. 9: No. 2 in E Flat Major. Andante",
+  "channel": "Deutsche Grammophon - DG",
+  "len": "4:24",
+  "official": true
+ },
+ "piano/짐노페디 1번": {
+  "id": "pIbXrpy4EHY",
+  "title": "[광고없음] 에릭 사티 - 짐노페디 제1번 Erik Satie / Gymnopédies No.1 파스칼 로제 피아노 Pascal Rogé",
+  "channel": "KBS교향악단",
+  "len": "3:39",
+  "official": true
+ },
+ "piano/엘리제를 위하여": {
+  "id": "_XG3h6LywNQ",
+  "title": "Für Elise",
+  "channel": "Ludwig van Beethoven - Topic",
+  "len": "2:53",
+  "official": true
+ },
+ "piano/트로이메라이": {
+  "id": "v4FKlHCLKmI",
+  "title": "Schumann: Kinderszenen, Op. 15: VII. Träumerei",
+  "channel": "Vladimir Horowitz - Topic",
+  "len": "2:30",
+  "official": true
+ },
+ "piano/사랑의 꿈 3번": {
+  "id": "FZ651tNXp0Y",
+  "title": "Khatia Buniatishvili plays Liebestraum No. 3 from Franz Liszt | Verbier Festival 2011",
+  "channel": "DW Classical Music",
+  "len": "5:33",
+  "official": true
+ },
+ "piano/골드베르크 변주곡 — 아리아": {
+  "id": "nBFRBWEuP0w",
+  "title": "Goldberg Variations, BWV 988: Aria",
+  "channel": "Murray Perahia - Topic",
+  "len": "3:59",
+  "official": true
+ },
+ "baroque/G선상의 아리아": {
+  "id": "TNe3mjdXVW4",
+  "title": "🎻Air on the G String | Bach-Suite No.3 in D major, BWV 1068 | KBS Classic Odyssey 111211 | JammyPICK",
+  "channel": "KBS전주",
+  "len": "5:29",
+  "official": true
+ },
+ "baroque/캐논": {
+  "id": "lgh68Swuak0",
+  "title": "Canon in D",
+  "channel": "Orchestre de Chambre - Topic",
+  "len": "6:17",
+  "official": true
+ },
+ "baroque/사계 — 봄": {
+  "id": "CzUP3znfE4U",
+  "title": "The 4 Seasons, Op. 8/1, RV 269, \"Spring\"",
+  "channel": "St. Mark's Philharmonic Orchestra - Topic",
+  "len": "10:24",
+  "official": true
+ },
+ "baroque/무반주 첼로 모음곡 1번 — 프렐류드": {
+  "id": "1wS7UQqJ1Qc",
+  "title": "Bach: Solo Cello Suite No. 1 in G Major (BWV 1007) ---Prelude",
+  "channel": "Charles Curtis - Topic",
+  "len": "2:48",
+  "official": true
+ },
+ "baroque/예수, 인간 소망의 기쁨": {
+  "id": "wEJruV9SPao",
+  "title": "Daniil Trifonov – Bach: Cantata BWV 147: Jesu, Joy of Man’s Desiring (Transcr. Hess for Piano)",
+  "channel": "Deutsche Grammophon - DG",
+  "len": "3:46",
+  "official": true
+ },
+ "baroque/아다지오 G단조": {
+  "id": "4SRAlF_JYS4",
+  "title": "Albinoni, Giazotto: Adagio in G Minor \"Albinoni's Adagio\"",
+  "channel": "Leon Spierer - Topic",
+  "len": "11:46",
+  "official": true
+ },
+ "baroque/아이네 클라이네 나흐트무지크": {
+  "id": "AE3BTY1I7-0",
+  "title": "Eine kleine nachtmusik : 1st movement",
+  "channel": "Selected Soundiva Orchestra - Topic",
+  "len": "7:45",
+  "official": true
+ },
+ "orchestra/신세계 교향곡 2악장": {
+  "id": "acurczH-Yt8",
+  "title": "Dvořák: Symphony No. 9 in E Minor, Op. 95, B. 178 \"From the New World\": II. Largo",
+  "channel": "Berliner Philharmoniker",
+  "len": "13:20",
+  "official": true
+ },
+ "orchestra/운명 교향곡 1악장": {
+  "id": "QpYKVzErt-E",
+  "title": "Beethoven Symphony No. 5: I. Allegro con brio – LPO Moments",
+  "channel": "London Philharmonic Orchestra",
+  "len": "7:27",
+  "official": true
+ },
+ "orchestra/백조의 호수": {
+  "id": "RIck7OCm6UU",
+  "title": "Tchaikovsky: Swan Lake Suite, Op. 20a: I. Scene \"Swan Theme\". Moderato",
+  "channel": "Berliner Philharmoniker",
+  "len": "2:44",
+  "official": true
+ },
+ "orchestra/꽃의 왈츠": {
+  "id": "QE7wA6SHHzI",
+  "title": "Tchaikovsky: The Nutcracker Suite, Op. 71a: III. Waltz of the Flowers",
+  "channel": "Berliner Philharmoniker",
+  "len": "7:02",
+  "official": true
+ },
+ "orchestra/아름답고 푸른 도나우": {
+  "id": "YvFyM1r1v-E",
+  "title": "The Blue Danube",
+  "channel": "Johann Strauss II - Topic",
+  "len": "10:58",
+  "official": true
+ },
+ "orchestra/아침의 기분": {
+  "id": "7lKo6TYDXCQ",
+  "title": "Vienna Philharmonic & Zubin Mehta - Grieg: Morning Mood (Summer Night Concert 2015)",
+  "channel": "Sony Classical",
+  "len": "4:09",
+  "official": true
+ },
+ "orchestra/타이스의 명상곡": {
+  "id": "nGjaXzVzZlo",
+  "title": "Massenet: Méditation aus »Thaïs« ∙ hr-Sinfonieorchester ∙ Emmanuel Tjeknavorian ∙ Alain Altinoglu",
+  "channel": "hr-Sinfonieorchester – Frankfurt Radio Symphony",
+  "len": "7:43",
+  "official": true
+ },
+ "orchestra/백조": {
+  "id": "xPsOt6fLDFY",
+  "title": "Saint-Saëns: The Swan - Masterpiece of Romanticism | Mischa Maisky, cello",
+  "channel": "DW Classical Music",
+  "len": "4:01",
+  "official": true
+ },
+ "orchestra/볼레로": {
+  "id": "_ej61TDC5L8",
+  "title": "[4K] M. Ravel, Boléro /  Markus Stenz (2025.7.)",
+  "channel": "KBS교향악단",
+  "len": "16:48",
+  "official": true
+ },
+ "orchestra/몰다우": {
+  "id": "3ZJwlDPWEkg",
+  "title": "Má vlast, JB 1:112: No. 2, Vltava (My Country: Moldau)",
+  "channel": "Polish National Radio Symphony Orchestra - Topic",
+  "len": "13:14",
+  "official": true
+ },
+ "wuxia/창해일성소 (소호강호)": {
+  "id": "cEHDRpLIb6g",
+  "title": "滄海一聲笑 (電影《笑傲江湖》主題曲)",
+  "channel": "許冠傑 Sam Hui",
+  "len": "2:56",
+  "official": true
+ },
+ "baroque/울게 하소서": {
+  "id": "KrI1ZmShSJA",
+  "title": "소프라노 강혜정 - 울게하소서(Lascia Chio Pianga) [열린 음악회/Open Concert] 20200628",
+  "channel": "KBS 레전드 케이팝",
+  "len": "4:47",
+  "official": true
+ },
+ "jeongak/평조회상 — 타령 · 군악": {
+  "id": "Y7XN3wMczVw",
+  "title": "[교과서국악] 평조회상 中 '타령, 군악'",
+  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+  "len": "7:52",
+  "official": true
+ },
+ "sanjo/아리랑 (25현 가야금 독주)": {
+  "id": "-vENm0Xr4VI",
+  "title": "KBS 콘서트 문화창고 15회 서라미 - 25현 가야금 독주를 위한 '아리랑'",
+  "channel": "KBS콘서트문화창고",
+  "len": "4:44",
+  "official": true
+ },
+ "haegeum/비에 젖은 해금": {
+  "id": "Rw3sFdwsWLs",
+  "title": "국립국악원 금요공감: 강은일의 오래된 미래[2016.04.01.]03. 비에 젖은 해금",
+  "channel": "국립국악원 National Gugak Center",
+  "len": "5:18",
+  "official": true
+ },
+ "haegeum/국악 명상 음악 ①": {
+  "id": "b-cbg2dJlc0",
+  "title": "🧘🏻‍♂️국악 명상 음악 ①🧘🏻‍♀️",
+  "channel": "국립국악원 National Gugak Center",
+  "len": "21:04",
+  "official": true
+ },
+ "haegeum/국악 명상 음악 ②": {
+  "id": "4vM_zGxfsgg",
+  "title": "🧘🏻‍♂️국악 명상 음악 ②🧘🏻‍♀️",
+  "channel": "국립국악원 National Gugak Center",
+  "len": "23:12",
+  "official": true
+ },
+ "samguk/삼국지 30주년 기념 영상": {
+  "id": "x49Xu4FMNDE",
+  "title": "「三國志」30周年記念ムービー",
+  "channel": "コーエーテクモChannel",
+  "len": "3:22",
+  "official": true
+ },
+ "hyeonak/영산회상 — 상령산": {
   "id": "br_63nyhUVU",
   "title": "국립국악원 토요명품공연[2015.08.15.] 05. 영산회상(Yeongsanhoesang) 중 '상령산(Sangnyeongsan)'",
   "channel": "국립국악원 National Gugak Center",
   "len": "15:46",
   "official": true
  },
- "pungnyu/가야금 병주": {
-  "id": "J3b3dQe47io",
-  "title": "[2022 Gugak in project music clip] #25 무르익(Mur Ik) – 지영희류 해금 거문고 병주(Ji Yeong-hui Style Sanjo Duo)",
+ "hyeonak/거문고 독주 — 웃도드리": {
+  "id": "XruOsDEhlkg",
+  "title": "[조명하다_Spotlight] 정악단 \"김소연(Kim So Yeon)\" - 거문고 독주 웃도드리(Geomungo solo 'Utdodeuri')",
   "channel": "국립국악원 National Gugak Center",
-  "len": "16:40",
+  "len": "8:01",
   "official": true
  },
- "pungnyu/해금 민요 연주": {
-  "id": "0ZbCW6HFQUY",
-  "title": "[국악콘서트 판] 편지 - 해금/천지윤",
-  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
-  "len": "4:13",
+ "hyeonak/거문고 산조 (신쾌동류 · 김영재)": {
+  "id": "So5ONRMn91Q",
+  "title": "[Gugak in人 Special] 명작Masterpiece #3. 신쾌동류 거문고산조(Geomungo Sanjo) - 김영재 명인(Kim Young-jae)",
+  "channel": "국립국악원 National Gugak Center",
+  "len": "17:00",
   "official": true
+ },
+ "hyeonak/영산회상 타령 (가야금 · 대금)": {
+  "id": "qiS3oLgTTlw",
+  "title": "[국악콘서트 판] 영산회상 중 '타령' - 가야금_윤미용 & 대금_홍종진",
+  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+  "len": "4:14",
+  "official": true
+ },
+ "hyeonak/청성자진한잎": {
+  "id": "hO6Z8OgqIxE",
+  "title": "국립부산국악원 : 토요상설 '행복한 국악나무' (전통의 흐름을 찾아서_청성자진한잎) [2019.02.16]",
+  "channel": "[Busan National Gugak Center]국립부산국악원",
+  "len": "7:16",
+  "official": true
+ },
+ "pungnyu/천년만세 (계면 · 양청도드리)": {
+  "id": "AoREaPrTozU",
+  "title": "천년만세＜계면-양청 도드리＞",
+  "channel": "National Gugak Center - Topic",
+  "len": "5:13",
+  "official": true
+ },
+ "pungnyu/가야금 · 거문고 병주 — 청보": {
+  "id": "v44hPKLNRf0",
+  "title": "[국악콘서트 판] 가야금 거문고 병주 '청보' - 방울성(방지원&박다울&김용성)",
+  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+  "len": "6:11",
+  "official": true
+ },
+ "pungnyu/해금 독주 — 아리랑 연곡": {
+  "id": "s0NkhQ6AttA",
+  "title": "[국악무대] 해금독주 ‘아리랑 연곡’ (해금_김영재, 장구_김용하)",
+  "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+  "len": "9:54",
+  "official": true
+ },
+ "myeongsang/생황 독주 — 풍향": {
+  "id": "G54rXbVdc_o",
+  "title": "[2021 시청자감사음악회 10월 공연] 차와 음악과 시_생황독주_풍향",
+  "channel": "KBS국악관현악단",
+  "len": "6:31",
+  "official": true
+ },
+ "jazz/테이크 파이브": {
+  "id": "-DHuW1h1wHw",
+  "title": "Dave Brubeck, The Dave Brubeck Quartet - Take Five (Audio)",
+  "channel": "DaveBrubeckVEVO",
+  "len": "5:26",
+  "official": true
+ },
+ "jazz/블루 인 그린": {
+  "id": "TLDflhhdPCg",
+  "title": "Miles Davis - Blue In Green (Official Audio)",
+  "channel": "MilesDavisVEVO",
+  "len": "5:39",
+  "official": true
+ },
+ "jazz/왈츠 포 데비": {
+  "id": "wCINvavqFXk",
+  "title": "Bill Evans Trio - Waltz For Debby (Official Visualizer)",
+  "channel": "Bill Evans",
+  "len": "6:53",
+  "official": true
+ },
+ "jazz/라운드 미드나잇": {
+  "id": "IrAfjW5qiyo",
+  "title": "'Round Midnight",
+  "channel": "Thelonious Monk - Topic",
+  "len": "3:49",
+  "official": true
+ },
+ "jazz/인 어 센티멘털 무드": {
+  "id": "5AhdgAcV0KM",
+  "title": "In A Sentimental Mood",
+  "channel": "Duke Ellington - Topic",
+  "len": "4:15",
+  "official": true
+ },
+ "jazz/어텀 리브스": {
+  "id": "CpB7-8SGlJ0",
+  "title": "Autumn Leaves",
+  "channel": "Cannonball Adderley - Topic",
+  "len": "11:00",
+  "official": true
+ },
+ "jazz/캔털루프 아일랜드": {
+  "id": "K5-yUUE6_oo",
+  "title": "Cantaloupe Island",
+  "channel": "Herbie Hancock - Topic",
+  "len": "5:34",
+  "official": true
+ },
+ "jazz/원 노트 삼바": {
+  "id": "d3uWyvo0XGs",
+  "title": "Stan Getz & Charlie Byrd - Samba De Uma Nota So (One Note Samba) (Visualizer)",
+  "channel": "Verve Records",
+  "len": "6:09",
+  "official": true
+ },
+ "gamble/타짜 — Intro": {
+  "id": "pKKAogAn4Nw",
+  "title": "Intro",
+  "channel": "장영규 - Topic",
+  "len": "2:38",
+  "official": true
+ },
+ "gamble/고니의 테마 (타짜)": {
+  "id": "xufqLbiseGo",
+  "title": "[OST] 장영규 - 고니의 테마 (타짜 OST)",
+  "channel": "OGAM Entertainment",
+  "len": "3:41",
+  "official": true
+ },
+ "gamble/꽃의 세계로 (타짜)": {
+  "id": "R1BaaZFlnXU",
+  "title": "꽃의 세계로",
+  "channel": "장영규 - Topic",
+  "len": "3:25",
+  "official": true
+ },
+ "gamble/화려한 유혹 (타짜)": {
+  "id": "s1pGuTpjrD8",
+  "title": "화려한 유혹",
+  "channel": "장영규 - Topic",
+  "len": "2:51",
+  "official": true
+ },
+ "gamble/게임 (타짜)": {
+  "id": "vXL1D1FowF8",
+  "title": "게임",
+  "channel": "장영규 - Topic",
+  "len": "2:37",
+  "official": true
+ },
+ "gamble/복수를 위하여 (타짜)": {
+  "id": "GYoyEOth5OQ",
+  "title": "복수를 위하여",
+  "channel": "장영규 - Topic",
+  "len": "2:25",
+  "official": true
+ },
+ "gamble/God of Gamblers (호위립)": {
+  "id": "nPw02FkWQfc",
+  "title": "God of Gamblers",
+  "channel": "Wai Lap Wu - Topic",
+  "len": "3:11",
+  "official": true
+ },
+ "gamble/잡념 (少年賭神 주제가)": {
+  "id": "2pBFcL70fB8",
+  "title": "雜念 (電影《少年賭神》主題曲])",
+  "channel": "Leon Lai - Topic",
+  "len": "4:03",
+  "official": true
+ },
+ "gamble/賭神 영화 음악 (1989)": {
+  "id": "vch60FMwpOI",
+  "title": "God of Gamblers / 賭神 (1989) Soundtrack MIX",
+  "channel": "NOSTALGY",
+  "len": "5:22",
+  "official": false
+ },
+ "gamble/당년정 (영웅본색 주제가)": {
+  "id": "cYo047rraQw",
+  "title": "當年情 | 電影《英雄本色》主題曲  | 張國榮 Leslie Cheung | Official Music Video |  曲：顧嘉煇 | 詞：黃霑",
+  "channel": "華星唱片 Capital Artists Official Channel",
+  "len": "4:19",
+  "official": true
+ },
+ "gamble/당년정 (연주)": {
+  "id": "c-BmEvyS38g",
+  "title": "當年情",
+  "channel": "演奏曲 - Topic",
+  "len": "4:38",
+  "official": true
+ },
+ "gamble/분향미래일자 (영웅본색 II 주제가)": {
+  "id": "vAW4ACzUBEQ",
+  "title": "奔向未來日子 (電影《英雄本色II》主題曲)",
+  "channel": "Leslie Cheung - Topic",
+  "len": "4:28",
+  "official": true
+ },
+ "gamble/천취일생 (첩혈쌍웅 주제가)": {
+  "id": "ZT5tcmVa7zY",
+  "title": "葉蒨文 Sally Yeh -《淺醉一生》Official Audio (電影《喋血雙雄》主題曲)｜面對面 全碟聽 13/13",
+  "channel": "Timeless Music Hong Kong天碟",
+  "len": "3:10",
+  "official": true
+ },
+ "gamble/첩혈쌍웅 영화 음악 (1989)": {
+  "id": "9orawhYEbDg",
+  "title": "The Killer / 喋血雙雄 (1989) Music Video (Film Score)",
+  "channel": "NOSTALGY",
+  "len": "2:02",
+  "official": false
+ },
+ "gamble/賭俠 영화 음악 (1990)": {
+  "id": "EZsSN0npyb0",
+  "title": "赌侠 bgm",
+  "channel": "walking lam",
+  "len": "3:07",
+  "official": false
+ },
+ "gamble/賭神 2 — 고진 등장 음악 (1994)": {
+  "id": "k5hIZfCJ9Dk",
+  "title": "高進 周潤發 賭神2出場音樂",
+  "channel": "俄里玉",
+  "len": "0:53",
+  "official": false
  }
 }

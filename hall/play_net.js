@@ -434,36 +434,56 @@
   }
 
   // ── 수 고르기(대국실 · 기력 재기 도구가 함께 씀)
-  //   cand = [[자리, 로짓] …] (둘 수 있는 자리만, 쉼은 -1). lv = 세기 이름("5k" … "2d", "full") 또는 { open, t0, slip, floor }.
+  //   cand = [[자리, 로짓] …] (둘 수 있는 자리만, 쉼은 -1). lv = 세기 이름("9k" … "5d", "full") 또는 { open, t0, slip, k, floor, w }.
+  //   ctx = { board, N, c } (지금 판 · 둘 차례) — 주면 「헛수 거르기」를 함.
   //   처음 open 수: 상위 수(최고의 10% 넘는 수) 가운데 온도 t0 로 흔듦(포석을 판마다 다르게).
-  //   그 뒤: 보통은 가장 높은 수. slip 확률로 「한눈팔기」 — 가장 높은 수를 빼고, 최고의 floor 배 넘는 그럴듯한 수 가운데서 고름(무게 = 확률^w, w 가 작을수록 덜 좋은 수도 자주).
-  //   floor 로 엉뚱한 수(1선 헛수 · 단수 방치처럼 신경망이 거의 안 보는 수)는 거른다. 쉼은 가장 높을 때만.
-  //   (처음엔 온도를 판 내내 높였는데, 실수가 쌓여 수백 집 차로 지고 400수까지 끌어서 버림 — 작업내역 11-28.)
+  //   그 뒤: 보통은 가장 높은 수. slip 확률로 「한눈팔기」 — 가장 높은 수를 빼고 신경망이 둘째 · 셋째로 꼽은 수(위에서 k 개, 최고의 floor 배 넘는 것)
+  //   가운데 확률 비례(w=1)로 고름. 그래서 약한 급수도 「사람이 둘 법한 덜 좋은 수」만 두고 아무 데나 두지 않음.
+  //   헛수 거르기(한눈팔 때만): 자기 눈 메우기 · 두 점 이상 자충(단수 자초) · 1선 수(최고의 절반 아래)는 후보에서 뺌. 다 빠지면 가장 높은 수.
+  //   (12-02 저녁 바꿈 — 그 전엔 floor .012~.05 · 무게 확률^.5 로 신경망이 거의 안 보는 수까지 자주 골라 1급도 헛수를 둠. 작업내역 12-02 「헛수 거르기」.)
   const LEVELS = {
-    full: { open: 30, t0: 0.8, slip: 0, floor: 0.1, w: 1 },
-    // 세기 맞추기(19줄 대 같은 급수 KataGo 사람 흉내, 작업내역 11-28) — 이 값으로 둔 판: 2d 3-3 · 1d 4-2 · 1k 3-3 · 3k 2-2 · 4k 4-1 · 5k 2-3,
-    // 2k 는 이 값으로 둔 판 없음(「검증 중」, 앞 값 .5/.05 로 2-4). 아래로 갈수록 한눈팔기가 많게(slip ↑ floor ↓) 차례를 지킴.
-    "2d": { slip: 0.2, floor: 0.12, w: 0.7 },
-    "1d": { slip: 0.45, floor: 0.06, w: 0.5 },
-    "1k": { slip: 0.52, floor: 0.05, w: 0.5 },
-    "2k": { slip: 0.53, floor: 0.048, w: 0.5 },  // 11-29 확정: .55/.045 → 1-5, .5/.05 → 2-4 (합 3-9). 이웃 1급 .52 · 3급 .58 과 차례가 맞게 그 사이로
-    "3k": { slip: 0.58, floor: 0.038, w: 0.5 },
-    "4k": { slip: 0.645, floor: 0.027, w: 0.5 },  // 11-29 확정: .63/.028 → 8-3(73%), .66/.025 → 2-4(33%) → 둘 사이를 이어 50% 쯤인 값
-    "5k": { slip: 0.7, floor: 0.02, w: 0.5 },
-    // 12-02 재기(같은 급수 KataGo 사람 흉내와 19줄 6판, 작업내역 12-02 「바둑 세기 9급~5단」):
-    //   9k .9/.006 → 0-2(80~250집 차, 멈춤) · .8/.012 → 3-3 · 4-2(모두 12판 7-5) / 6k .75/.016 → 5-1 · .78/.014 → 1-5
-    //   7k .78/.014 → 0-6 · .76/.016 → 3-3 / 8k .79/.013 → 0-6 · .765/.015 → 1-5 — KataGo 6~8급 흉내는 이 신경망에 거의 같은 세기(9급만 뚜렷이 약함).
-    //   급수 차례를 지키려고 6k .755 · 7k .76 · 8k .765 로 촘촘히(8급은 실측보다 조금 약한 쪽)
-    //   3d .12/.15 → 5-1 · .16/.13 → 5-1 / 4d .12/.15/.8 → 3-3 / 5d 0 → 5-1 · .05/.18 → 5-1 — KataGo 3~5단 흉내는 이 신경망에 2단과 거의 같은 세기. 2단(.2 → 3-3)보다 약할 수는 없어 단마다 고르게
-    "6k": { slip: 0.755, floor: 0.016, w: 0.5 },
-    "7k": { slip: 0.76, floor: 0.016, w: 0.5 },
-    "8k": { slip: 0.765, floor: 0.015, w: 0.5 },
-    "9k": { slip: 0.8, floor: 0.012, w: 0.5 },
-    "3d": { slip: 0.16, floor: 0.13, w: 0.75 },
-    "4d": { slip: 0.12, floor: 0.15, w: 0.8 },
-    "5d": { slip: 0.08, floor: 0.17, w: 0.85 },
+    full: { open: 30, t0: 0.8, slip: 0, k: 1, floor: 0.1, w: 1 },
+    // 값은 같은 급수 KataGo 사람 흉내와 19줄 6판(흑백 번갈아)으로 맞춤(작업내역 12-02 「헛수 거르기」). 앞 승-패 = 브라우저 AI.
+    //   잰 것: 1d .55/3/.10 → 3-3 · 1k .45/3/.12 → 5-1, .7/4/.08 → 3-3 · 3k .85/5/.05 → 3-3 · 5k .65/4/.08 → 6-0, .9/6/.04 → 6-0, 1/7/.03 → 2-4
+    //   · 9k .85/6/.05 → 5-1, 1/8/.02 → 2-4.
+    //   12-03 덧재기(작업내역 12-03): 5d .15/2/.2 → 2-4 · 4d .25/2/.17 → 2-4 · 3d .35/3/.14 → 4-2 · 2d .45/3/.12 → 6-0, .52/3/.105 → 1-5, .48/3/.11 → 3-3
+    //   · 2k .78/4/.065 → 3-3 · 4k .9/5/.045 → 0-6, .86/5/.048 → 5-1, .88/5/.046 → 3-3 · 6k 1/7/.03 → 2-4 · 7k 1/7/.025 → 2-4
+    //   · 8k 1/8/.022 → 6-0(KataGo 8급 흉내가 145수쯤 자주 던짐 — 9급보다 약하게 할 수 없어 그대로). 5k 만 이웃 사이.
+    "5d": { slip: 0.15, k: 2, floor: 0.2 },
+    "4d": { slip: 0.25, k: 2, floor: 0.17 },
+    "3d": { slip: 0.35, k: 3, floor: 0.14 },
+    "2d": { slip: 0.48, k: 3, floor: 0.11 },
+    "1d": { slip: 0.55, k: 3, floor: 0.1 },
+    "1k": { slip: 0.7, k: 4, floor: 0.08 },
+    "2k": { slip: 0.78, k: 4, floor: 0.065 },
+    "3k": { slip: 0.85, k: 5, floor: 0.05 },
+    "4k": { slip: 0.88, k: 5, floor: 0.046 },
+    "5k": { slip: 0.95, k: 6, floor: 0.035 },
+    "6k": { slip: 1, k: 7, floor: 0.03 },
+    "7k": { slip: 1, k: 7, floor: 0.025 },
+    "8k": { slip: 1, k: 8, floor: 0.022 },
+    "9k": { slip: 1, k: 8, floor: 0.02 },
   };
-  function pick(cand, moveNo, lv, rnd) {
+  // 헛수인가 — c 가 i 에 두면: 자기 눈 메우기 · 두 점 이상(또는 확률 낮은 한 점) 자충 · 1선
+  function blunder(i, ctx, rel) {
+    const { board, N, c } = ctx, o = 3 - c, x = i % N, y = (i / N) | 0;
+    const nbrs = j => { const r = [], jx = j % N, jy = (j / N) | 0; if (jx > 0) r.push(j - 1); if (jx < N - 1) r.push(j + 1); if (jy > 0) r.push(j - N); if (jy < N - 1) r.push(j + N); return r; };
+    const ns = nbrs(i);
+    if (ns.every(j => board[j] === c)) {                       // 눈 — 대각에 상대 돌이 적으면 진짜 눈
+      let bad = 0, n = 0;
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; n++; if (board[Y * N + X] === o) bad++; }
+      if (bad === 0 || (n === 4 && bad === 1)) return true;
+    }
+    const bd = board.slice(); bd[i] = c;
+    const group = s => { const seen = new Set([s]), st = [s], libs = new Set(); while (st.length) { const j = st.pop(); for (const k of nbrs(j)) { if (bd[k] === 0) libs.add(k); else if (bd[k] === bd[s] && !seen.has(k)) { seen.add(k); st.push(k); } } } return { stones: seen, libs }; };
+    let cap = 0;
+    for (const j of ns) if (bd[j] === o) { const gr = group(j); if (!gr.libs.size) { cap += gr.stones.size; gr.stones.forEach(k => { bd[k] = 0; }); } }
+    const me = group(i);
+    if (me.libs.size === 1 && !cap && (me.stones.size >= 2 || rel < 0.3)) return true;
+    if ((x === 0 || y === 0 || x === N - 1 || y === N - 1) && rel < 0.5) return true;
+    return false;
+  }
+  function pick(cand, moveNo, lv, rnd, ctx) {
     const L = Object.assign({}, LEVELS.full, typeof lv === "string" ? LEVELS[lv] : lv);
     rnd = rnd || Math.random;
     const mx = Math.max(...cand.map(c => c[1]));
@@ -474,14 +494,18 @@
     if (top.i === -1) return top;
     let pool;
     if (moveNo < L.open) pool = pr.filter(p => p[0] >= 0 && p[1] >= top.p * 0.1).map(([i, p]) => [i, Math.pow(p, 1 / L.t0), p]);
-    else if (L.slip > 0 && rnd() < L.slip) pool = pr.slice(1).filter(p => p[0] >= 0 && p[1] >= top.p * L.floor).map(([i, p]) => [i, Math.pow(p, L.w), p]);
+    else if (L.slip > 0 && rnd() < L.slip) {
+      pool = pr.slice(1, 1 + L.k).filter(p => p[0] >= 0 && p[1] >= top.p * L.floor);
+      if (ctx) pool = pool.filter(p => !blunder(p[0], ctx, p[1] / top.p));
+      pool = pool.map(([i, p]) => [i, Math.pow(p, L.w), p]);
+    }
     if (!pool || !pool.length) return top;
     let r = rnd() * pool.reduce((a, b) => a + b[1], 0);
     for (const [i, w, p] of pool) { r -= w; if (r <= 0) return { i, p, slip: moveNo >= L.open }; }
     return { i: pool[0][0], p: pool[0][2] };
   }
 
-  const api = { Net, GpuNet, features, ladderCaptured, LB, LEVELS, pick };
+  const api = { Net, GpuNet, features, ladderCaptured, LB, LEVELS, pick, blunder };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.PlayNet = api;
 

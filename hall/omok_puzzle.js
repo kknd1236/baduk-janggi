@@ -30,9 +30,9 @@
     store.set(LOG_KEY, rec);
   }
   const autoOn = () => store.get(AUTO_KEY, true) !== false;
-  const goal = p => p.type === "one" ? "흑 차례 — 한 수로 이기세요." : p.type === "stop" ? "흑 차례 — 백이 바로 이기려 해요. 막으세요."
-    : p.type === "guard" ? "흑 차례 — 백이 다음에 몰아붙이려 해요. 딱 한 곳을 막으세요."
-    : p.type === "st" ? "흑 차례 — 「사삼」을 만들어 이기세요(흑 3수)." : `흑 차례 — 「사」를 이어 불러 이기세요(흑이 ${p.n + 1}번 두는 안에).`;
+  const goal = p => p.type === "one" ? "흑 차례 — 한 수로 이겨 봐" : p.type === "stop" ? "흑 차례 — 백이 바로 이기려 함, 막아 봐"
+    : p.type === "guard" ? "흑 차례 — 백이 다음에 몰아붙이려 함, 딱 한 곳을 막아 봐"
+    : p.type === "st" ? "흑 차례 — 「사삼」을 만들어 이겨 봐(흑 3수)" : `흑 차례 — 「사」를 이어 불러 이겨 봐(흑 ${p.n + 1}수 안에)`;
   const KIND = { one: "한 수 승", stop: "막기", guard: "위협 막기", st: "사삼 만들기", vcf: "사 연속" };
 
   let root, svg, msgEl, titleEl, levelBar, listEl;
@@ -45,13 +45,7 @@
 
   function sound() {
     if (window.Sfx && Sfx.play("stone")) return;
-    try {
-      const ac = sound.ac || (sound.ac = new (window.AudioContext || window.webkitAudioContext)());
-      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-      o.type = "triangle"; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(380, t + .05);
-      g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .1);
-    } catch (e) {}
+    try { const a = new Audio("sfx/stone-go-" + (1 + Math.floor(Math.random() * 4)) + ".wav"); a.volume = .8; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* 소리 없음 */ } // 녹음을 못 쓰면 사용자가 준 바둑알 원본을 <audio> 로(합성음 안 씀)
   }
   function place(i, c) {
     const line = R.winLine(b, i, c, RULE);
@@ -101,24 +95,24 @@
   function onPoint(i) {
     if (!prob || done || busy || i < 0 || b[i]) return;
     hintAt = -1;
-    if (prob.type === "one") { if (R.winLine(b, i, 1, RULE)) { place(i, 1); return finish(true); } return wrong(i, "다섯이 되지 않아요."); }
+    if (prob.type === "one") { if (R.winLine(b, i, 1, RULE)) { place(i, 1); return finish(true); } return wrong(i, "다섯이 안 됨."); }
     if (prob.type === "stop" || prob.type === "guard") {
       if (i === R.at(prob.sol)) { place(i, 1); return finish(true); }
       return wrong(i, null);
     }
     const res = R.vcfTry(b, 1, i, RULE, left);
     if (!res || (left === prob.n + 1 && i !== R.at(prob.sol))) {
-      return wrong(i, R.fivePointsThrough(b, i, 1, RULE).length ? "사는 불렀지만 이기는 길이 이어지지 않아요." : "「사」가 아니어서 백에게 차례를 빼앗겨요.");
+      return wrong(i, R.fivePointsThrough(b, i, 1, RULE).length ? "사는 불렀지만 이기는 길이 안 이어짐." : "「사」가 아니라 백에게 차례를 뺏김.");
     }
     place(i, 1);
     if (res.win) return finish(true);
     left--;
     busy = true; draw();
-    if (res.reply < 0) { say("백은 막을 수 없어요. 다섯을 완성하세요!", "ok"); busy = false; left = Math.max(left, 1); return; }
-    say("좋아요! 백이 막습니다…");
+    if (res.reply < 0) { say("백은 못 막음 — 다섯을 완성해!", "ok"); busy = false; left = Math.max(left, 1); return; }
+    say("좋아! 백이 막는 중…");
     later(() => {
       place(res.reply, 2); busy = false; draw();
-      say(R.winPoints(b, 1, RULE).length ? "다섯을 만들 수 있어요!" : "이어서 「사」를 부르세요.");
+      say(R.winPoints(b, 1, RULE).length ? "다섯을 만들 수 있어!" : "이어서 「사」를 불러");
     }, 480);
   }
   // 틀린 수: 백이 어떻게 받는지 보여 준다
@@ -127,11 +121,11 @@
     let reply = R.winPoints(b, 2, RULE)[0], text = why;
     if (reply == null) {
       const v = R.vcfShortest(b, 2, RULE, 6);
-      if (v) { reply = v.line[0]; text = text || "백이 " + R.label(reply) + " 부터 몰아쳐요."; }
+      if (v) { reply = v.line[0]; text = text || "백이 " + R.label(reply) + " 부터 몰아침."; }
       else { const five = R.fivePointsThrough(b, i, 1, RULE); reply = five.length ? five[0] : null; }
-    } else text = text || "백이 " + R.label(reply) + " 에 두어 다섯이 돼요.";
+    } else text = text || "백이 " + R.label(reply) + " 에 두어 다섯이 됨.";
     if (reply != null) later(() => { place(reply, 2); draw(); }, 480);
-    finish(false, text || "더 좋은 자리가 있어요.");
+    finish(false, text || "더 좋은 자리가 있음.");
   }
   function finish(ok, why) {
     done = true; busy = false;
@@ -139,12 +133,12 @@
     resPut(prob.id, ok);
     if (ok) {
       solved.add(prob.id); store.set(SOLVED_KEY, [...solved]);
-      say(prob.type === "stop" || prob.type === "guard" ? "정답! 잘 막았어요." : "정답! 다섯 만들기 성공.", "ok");
+      say(prob.type === "stop" || prob.type === "guard" ? "정답! 잘 막았어." : "정답! 다섯 만들기 성공.", "ok");
       if (window.Sfx) Sfx.play("game-end", { delay: .25, volume: .7 });
       window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "正" } }));
       if (autoOn()) { msgEl.textContent += " · 곧 다음 문제"; later(() => load(idx + 1), 1100); }
     } else {
-      say("아쉬워요 — " + why + " 이 문제는 오답 서랍에 넣어 두었어요(내일 다시). [다시]를 눌러 보세요.", "no");
+      say("아쉬워 — " + why + " 오답 서랍에 넣음(내일 다시) · [다시]로 한 번 더", "no");
       window.dispatchEvent(new CustomEvent("bj:shake", { detail: { box: root } }));
     }
     renderLevels(); renderList(); draw();
@@ -155,8 +149,8 @@
     const wasDone = done;
     load(idx); busy = true;
     if (!wasDone && !counted) { counted = true; record(prob.id, false); renderLevels(); renderList(); }
-    const finishShow = () => { done = true; busy = false; say("정답 수순이에요. [다시]로 직접 풀어 보세요.", "ok"); draw(); };
-    say("정답 수순을 보여 드립니다…");
+    const finishShow = () => { done = true; busy = false; say("정답 수순 — [다시]로 직접 풀어 봐", "ok"); draw(); };
+    say("정답 수순 보는 중…");
     if (prob.type === "one" || prob.type === "stop" || prob.type === "guard") return later(() => { place(R.at(prob.sol), 1); finishShow(); }, 400);
     let n = prob.n + 1, first = R.at(prob.sol);
     const tick = () => {
@@ -178,7 +172,7 @@
     if (m < 0) { const w = R.winPoints(b, 1, RULE); if (w.length) m = w[0]; else { const v = R.vcfShortest(b, 1, RULE, left); m = v ? v.line[0] : -1; } }
     if (m < 0) return;
     hintStep++; hintAt = m; draw();
-    say(hintStep < 2 ? "점선 동그라미 자리를 살펴보세요." : "힌트: " + R.label(m), "ok");
+    say(hintStep < 2 ? "점선 동그라미 자리를 봐" : "힌트: " + R.label(m), "ok");
   }
 
   // ── 이어 풀기
@@ -209,6 +203,7 @@
       btn.addEventListener("click", () => { level = k; setList(); });
       levelBar.appendChild(btn);
     });
+    { const on = levelBar.querySelector(".on"); if (on) { const d = on.getBoundingClientRect().left - levelBar.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > levelBar.clientWidth) levelBar.scrollLeft += d - 8; } } // 급 줄은 한 줄 가로 스크롤(hall.css) — 고른 급이 보이게
   }
   function renderList() {
     listEl.textContent = "";
@@ -239,6 +234,7 @@
     [[prob.b, 1], [prob.w, 2]].forEach(([s, c]) => s.split(" ").forEach(n => b[R.at(n)] = c));
     done = false; busy = false; last = -1; winline = null; hintAt = -1; hintStep = 0; mot = null; left = prob.n + 1;
     titleEl.textContent = `${level === "서랍" ? "오답 서랍" : level} ${idx + 1}/${list.length} · ${KIND[prob.type]}${prob.type === "vcf" ? " " + (prob.n * 2 - 1) + "수" : ""}${solved.has(prob.id) ? " ✓" : ""}`;
+    titleEl.title = titleEl.textContent;
     say(goal(prob));
     renderList(); draw();
   }

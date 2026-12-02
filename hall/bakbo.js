@@ -74,7 +74,7 @@
     let level = "입문", list = [], li = 0, prob, pos, sel, step, done, busy, hintOn, counted, autoT = null, timers = [];
     const later = (f, ms) => timers.push(setTimeout(f, ms));
     const stopAll = () => { timers.forEach(clearTimeout); timers = []; clearTimeout(autoT); autoT = null; };
-    const auto = autoSwitch(box, on => { if (!on && autoT) { clearTimeout(autoT); autoT = null; say("정답이에요! 「다음 문제」를 누르면 넘어가요.", "ok"); } });
+    const auto = autoSwitch(box, on => { if (!on && autoT) { clearTimeout(autoT); autoT = null; say("정답! 「다음 문제」로 넘어가", "ok"); } });
     const say = (t, c) => { msg.textContent = t; msg.className = "msg " + (c || ""); };
     const toPos = pcs => new Map(pcs.map(([x, y, t, side]) => [x + "," + y, { t, side }]));
 
@@ -131,11 +131,11 @@
       resumeSet("bakbo", a => { a.level = level; a.at[level] = { id: prob.id, ok }; });
       if (ok) {
         if (!solved.has(prob.id)) { solved.add(prob.id); saveSolved(); }
-        say(text + (auto.checked ? " 곧 다음 문제로 넘어가요…" : ""), "ok");
+        say(text + (auto.checked ? " 곧 다음 문제…" : ""), "ok");
         root.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box, text: "勝" } }));
         if (auto.checked) autoT = setTimeout(() => { autoT = null; load(nextIdx()); }, AUTO_MS);
       } else {
-        say(text + " 이 문제는 오답 서랍에 넣었어요(내일 다시). 「다시」로 한 번 더, 또는 「다음 문제」.", "no");
+        say(text + " 오답 서랍에 넣음(내일 다시) · 「다시」 또는 「다음 문제」", "no");
         root.dispatchEvent(new CustomEvent("bj:shake", { detail: { box } }));
       }
       renderChips(); setInfo();
@@ -145,7 +145,7 @@
       pos = J.apply(pos, f, t); sel = null; hintOn = false;
       if (J.mated(pos, "han")) {
         draw({ id: key, from: f });
-        finish(true, `장군! 한나라 궁이 갈 곳이 없어요 — 외통! ${captured ? "(말을 잡으면서 불렀어요) " : ""}정답이에요.`);
+        finish(true, `장군! 한나라 궁이 갈 곳 없음 — 외통! ${captured ? "(말 잡으며 부름) " : ""}정답.`);
         return;
       }
       const check = J.inCheck(pos, "han");
@@ -155,16 +155,16 @@
       busy = true;
       later(() => {
         busy = false;
-        if (!rep) { finish(false, "한나라가 둘 곳이 없지만 장군이 아니에요 — 외통은 「장군」으로 끝내야 해요."); draw(); return; }
+        if (!rep) { finish(false, "한나라가 둘 곳은 없지만 장군이 아님 — 외통은 「장군」으로 끝내야 해."); draw(); return; }
         pos = rep[2];
         if (onTrack) {
           step++;
-          say(`좋아요! 한나라가 ${J.inCheck(pos, "cho") ? "되받아 장군을 불렀어요 — 막으면서" : "받았어요."} 남은 ${left()}수 안에 외통을 불러 보세요.`, "");
+          say(`좋아! 한나라가 ${J.inCheck(pos, "cho") ? "되받아 장군 — 막으면서" : "받음 —"} 남은 ${left()}수 안에 외통을 불러 봐`, "");
           setInfo(); draw({ id: rep[1].join(","), from: rep[0] }); return;
         }
         draw({ id: rep[1].join(","), from: rep[0] });
-        finish(false, !check ? "박보는 언제나 「장군」으로 몰아야 해요 — 장군이 아니라 한나라가 숨을 돌렸어요."
-          : wasLeft > 1 ? `장군은 불렀지만 한나라가 빠져나갈 길이 있었어요(남은 ${wasLeft - 1}수로는 못 잡아요).` : "장군은 불렀지만 한나라가 피할 길이 있었어요.");
+        finish(false, !check ? "박보는 늘 「장군」으로 몰아야 해 — 장군이 아니라 한나라가 숨 돌림."
+          : wasLeft > 1 ? `장군은 불렀지만 한나라가 빠져나갈 길이 있음(남은 ${wasLeft - 1}수로는 못 잡음).` : "장군은 불렀지만 한나라가 피할 길이 있음.");
       }, 520);
     }
     // 정답 보기: 처음부터 맞는 수와 한의 받는 수를 차례로 — 보면 오답 서랍으로
@@ -172,12 +172,12 @@
       const was = done;
       load(li); busy = true;
       if (!was && !counted) { counted = true; record(prob.id, false); }
-      say("정답 수순을 보여 드려요…");
+      say("정답 수순 보는 중…");
       const tick = () => {
         const g = step === 1 ? J.legal(pos, "cho").find(([f, t]) => f.join() === prob.first[0].join() && t.join() === prob.first[1].join()) : goodMoves(pos, left())[0];
         if (!g) { busy = false; done = true; return; }
         const [f, t] = g; pos = J.apply(pos, f, t); draw({ id: t.join(","), from: f }, g);
-        if (J.mated(pos, "han")) { done = true; busy = false; say(`정답 수순 — ${prob.moves}수 만에 외통. 「다시」를 눌러 직접 둬 보세요.`, "ok"); renderChips(); setInfo(); return; }
+        if (J.mated(pos, "han")) { done = true; busy = false; say(`정답 수순 — ${prob.moves}수 만에 외통 · 「다시」로 직접 둬 봐`, "ok"); renderChips(); setInfo(); return; }
         later(() => { const r = hanReply(pos, left() - 1); if (!r) { busy = false; done = true; return; } pos = r[2]; step++; draw({ id: r[1].join(","), from: r[0] }); later(tick, 750); }, 750);
       };
       later(tick, 400);
@@ -188,6 +188,7 @@
       const r = rec.p[prob.id];
       info.textContent = `${level === "서랍" ? "오답 서랍 · " + prob.level : prob.level} ${prob.moves}수 외통 · ${li + 1}/${list.length}` +
         (prob.moves > 1 && !done ? ` · ${step}번째 수` : "") + (solved.has(prob.id) ? " ✓" : "") + (r && r.due && level !== "서랍" ? " · 서랍에 있음" : "");
+      info.title = info.textContent; // 한 줄 칸 — 넘치면 …(hall.css)
     }
     function load(i) {
       stopAll(); if (memo.size > 200000) memo = new Map();
@@ -197,8 +198,8 @@
       resumeSet("bakbo", a => { a.level = level; a.at[level] = { id: prob.id, ok: false }; }); // 풀다 나가면 이 문제부터
       pos = toPos(prob.pieces); sel = null; step = 1; done = false; busy = false; hintOn = false;
       setInfo();
-      say(prob.moves === 1 ? "초나라 말을 눌러 고르고, 한 수 만에 외통을 불러 보세요."
-        : `${prob.moves}수 만에 외통! 초의 수는 모두 「장군」이어야 해요. 한나라는 가장 끈질기게 받아요.`);
+      say(prob.moves === 1 ? "초나라 말을 골라 한 수 만에 외통!"
+        : `${prob.moves}수 만에 외통! 초는 매 수 「장군」 · 한나라는 가장 끈질기게 받음`);
       renderChips(); draw();
     }
     function setList(start) {
@@ -225,6 +226,7 @@
         b.addEventListener("click", () => { level = L.k; setList(); });
         chips.appendChild(b);
       });
+      { const on = chips.querySelector(".on"); if (on) { const d = on.getBoundingClientRect().left - chips.getBoundingClientRect().left; if (d < 0 || d + on.offsetWidth > chips.clientWidth) chips.scrollLeft += d - 8; } } // 급 줄은 한 줄 가로 스크롤(hall.css) — 고른 급이 보이게
     }
 
     // ── 공부 기록 칸(박보 상자 안에 접어 둠) — hall.css 의 사활 기록 모양(srow · sbar · sweek · dcol)을 같이 씀
@@ -247,18 +249,18 @@
       const due = dueToday().length, all = ALL.filter(p => rec.p[p.id] && rec.p[p.id].due).length;
       body.innerHTML = rows + `<div class="sweek" role="img" aria-label="최근 7일 시도와 맞힘">${week}</div>` +
         `<p class="sdrawer">오답 서랍: 오늘 다시 볼 문제 <b>${due}</b> · 서랍 전체 ${all}` + (all ? ` <button class="btn" type="button" data-open-drawer>서랍 열기</button>` : "") + `</p>` +
-        `<p class="sub" style="margin:4px 0 0;font-size:12.5px">틀리거나 「정답 보기」를 쓰면 서랍에 들어가 내일 다시 나와요. 서랍에서 맞히면 3일 뒤, 또 맞히면 7일 뒤 — 그다음엔 졸업!</p>`;
+        `<p class="sub" style="margin:4px 0 0;font-size:12.5px">틀리거나 「정답 보기」를 쓰면 서랍에 — 내일 다시. 서랍에서 맞히면 3일 뒤 → 7일 뒤 → 졸업!</p>`;
       const b = body.querySelector("[data-open-drawer]");
       if (b) b.addEventListener("click", () => { level = "서랍"; setList(0); });
     }
 
     box.querySelector("[data-act=retry]").addEventListener("click", () => load(li));
     box.querySelector("[data-act=next]").addEventListener("click", () => load(li + 1));
-    box.querySelector("[data-act=hint]").addEventListener("click", () => { if (done || busy) return; hintOn = true; draw(); say("금빛 테두리 말로 장군을 불러 보세요."); });
+    box.querySelector("[data-act=hint]").addEventListener("click", () => { if (done || busy) return; hintOn = true; draw(); say("금빛 테두리 말로 장군!"); });
     const ans = document.createElement("button"); ans.className = "btn"; ans.type = "button"; ans.dataset.act = "answer"; ans.textContent = "정답 보기";
     ans.addEventListener("click", () => { if (!busy) showAnswer(); });
     box.querySelector("[data-act=hint]").after(ans);
-    if (!ALL.length) { say("박보 자료(bakbo_data.js)가 없습니다.", "no"); return; }
+    if (!ALL.length) { say("박보 자료(bakbo_data.js) 없음", "no"); return; }
     renderStats();
     const rs = resumeGet("bakbo"); // 마지막으로 보던 급(칩)부터
     level = rs && LEVELS.some(L => L.k === rs.level) && ALL.some(p => inLevel(p, rs.level)) ? rs.level

@@ -38,40 +38,40 @@
   /* ── 쉬운 말 ── */
   var WORDS = {
     '블라인드': '판을 시작하기 전에 두 사람이 꼭 내야 하는 돈(작은 것 · 큰 것).',
-    '사이드 팟': '누가 올인한 뒤 나머지끼리 따로 쌓는 돈. 올인한 사람은 못 가져가요.',
+    '사이드 팟': '누가 올인한 뒤 나머지끼리 따로 쌓는 돈. 올인한 사람은 못 가져감.',
     '팟 오즈': '따라 낼 돈과 이기면 받을 돈의 비율. 이길 횟수가 이보다 많으면 남는 셈.',
-    '팟': '이번 판에 모두가 건 돈. 이긴 사람이 가져가요.',
+    '팟': '이번 판에 모두가 건 돈. 이긴 사람이 가져감.',
     '올인': '가진 칩을 전부 거는 것.',
     '프리플랍': '손패 두 장만 받은 첫 단계.',
     '플랍': '바닥에 카드 석 장이 깔리는 단계.',
     '턴': '바닥에 넷째 장이 깔리는 단계.',
     '리버': '바닥에 마지막 다섯째 장이 깔리는 단계.',
     '쇼다운': '끝까지 남은 사람이 패를 펴서 겨루는 것.',
-    '폴드': '접기. 이번 판을 포기해요.',
-    '체크': '돈을 안 내고 차례 넘기기. 아무도 더 걸지 않았을 때만 돼요.',
+    '폴드': '접기. 이번 판 포기.',
+    '체크': '돈을 안 내고 차례 넘기기. 아무도 더 안 걸었을 때만 됨.',
     '콜': '앞 사람이 건 만큼 따라 내기.',
     '벳': '이번 단계에서 처음으로 돈 걸기.',
     '레이즈': '앞 사람보다 더 올려 걸기.',
-    '키커': '족보에 들지 않은 남은 카드. 같은 족보끼리면 이 숫자로 가려요.',
-    '단추': '이번 판의 기준 자리(딜러). 판마다 옆으로 돌고, 늦게 행동해서 유리해요.'
+    '키커': '족보에 들지 않은 남은 카드. 같은 족보끼리면 이 숫자로 가림.',
+    '단추': '이번 판 기준 자리(딜러). 판마다 옆으로 돌고, 늦게 행동해서 유리.'
   };
   var MEANING = {
-    '하이카드': '짝도 줄도 없이 가장 높은 장으로 겨뤄요. 가장 약해요.',
-    '원페어': '같은 숫자 두 장. 약한 편이에요.',
-    '투페어': '같은 숫자 두 장이 두 벌. 쓸 만해요.',
-    '트리플': '같은 숫자 세 장. 센 편이에요.',
-    '스트레이트': '숫자가 이어진 다섯 장. 세요.',
-    '플러시': '같은 무늬 다섯 장. 스트레이트보다 세요.',
-    '풀하우스': '세 장 + 두 장. 아주 세요.',
-    '포카드': '같은 숫자 네 장. 거의 지지 않아요.',
-    '스트레이트 플러시': '같은 무늬로 이어진 다섯 장. 최강급이에요.',
-    '로열 플러시': '같은 무늬 A K Q J 10. 가장 센 패예요.'
+    '하이카드': '짝도 줄도 없이 가장 높은 장으로 겨룸. 가장 약함.',
+    '원페어': '같은 숫자 두 장. 약한 편.',
+    '투페어': '같은 숫자 두 장이 두 벌. 쓸 만함.',
+    '트리플': '같은 숫자 세 장. 센 편.',
+    '스트레이트': '숫자가 이어진 다섯 장. 강함.',
+    '플러시': '같은 무늬 다섯 장. 스트레이트보다 강함.',
+    '풀하우스': '세 장 + 두 장. 아주 강함.',
+    '포카드': '같은 숫자 네 장. 거의 안 짐.',
+    '스트레이트 플러시': '같은 무늬로 이어진 다섯 장. 최강급.',
+    '로열 플러시': '같은 무늬 A K Q J 10. 가장 센 패.'
   };
   var STAGE = {
-    preflop: '프리플랍 — 손패 두 장만 받은 때예요. 바닥 카드는 아직 없어요.',
-    flop: '플랍 — 바닥에 석 장이 깔렸어요. 내 두 장과 합쳐서 봐요.',
-    turn: '턴 — 바닥 넷째 장이 나왔어요. 한 장 더 남았어요.',
-    river: '리버 — 마지막 다섯째 장이에요. 이제 패는 더 바뀌지 않아요.'
+    preflop: '프리플랍 — 손패 두 장만 받은 때. 바닥 카드는 아직 없음.',
+    flop: '플랍 — 바닥에 석 장이 깔림. 내 두 장과 합쳐서 봐.',
+    turn: '턴 — 바닥 넷째 장이 나옴. 한 장 더 남음.',
+    river: '리버 — 마지막 다섯째 장. 이제 패는 더 안 바뀜.'
   };
 
   /* ── 손님 ── */
@@ -134,7 +134,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('pkDef').hidden = true; });
     // 판 중에 교재로 가면 건 돈을 잃으니 한 번 묻는다
     document.querySelector('.pk-books').addEventListener('click', function (e) {
-      if (e.target.closest('a') && T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
+      if (e.target.closest('a') && T.playing() && !window.confirm('판이 안 끝났어. 나갔다 오면 건 돈은 잃은 셈. 나갈까?')) e.preventDefault();
     }, true);
     auto.addEventListener('change', function () {
       pref('bj.poker.auto', auto.checked ? '1' : '0');
@@ -183,11 +183,11 @@
     if (!h) $('pkHand').textContent = '블라인드 ' + fmt(BLINDS[blind][0]) + ' / ' + fmt(bb);
     else {
       var me = h.players[0];
-      $('pkHand').textContent = me.out ? '이번 판은 쉽니다' : me.folded ? '접었습니다 — 지켜보는 중' : '내 패: ' + P.describe(me.hole.concat(h.board));
+      $('pkHand').textContent = me.out ? '이번 판은 쉼' : me.folded ? '접음 — 지켜보는 중' : '내 패: ' + P.describe(me.hole.concat(h.board));
     }
     if (!busy) {
       $('pkNext').disabled = !practice && W.balance() <= 0;
-      if (!practice && W.balance() <= 0) say('주머니가 비었습니다.');
+      if (!practice && W.balance() <= 0) say('주머니가 빔.');
     }
     $('pkAuto').disabled = practice;
     Array.prototype.forEach.call(document.querySelectorAll('.pk-mode button'), function (b) {
@@ -236,7 +236,7 @@
     if (betId !== null) { T.settle(betId, { payout: 0, result: 'lose', note: '중단' }); betId = null; }
     h = null; busy = false;
     clearTable(); showIdle(); render();
-    say('다른 창에서 지갑이 바뀌어 이 판을 접었습니다.');
+    say('다른 창에서 지갑이 바뀌어 이 판 접음.');
   }
 
   /* ── 진행 ── */
@@ -278,7 +278,7 @@
       if (h.toAct < 0) {
         setActions(null);
         render();
-        if (h.runout()) { reveal(); say('올인 — 패를 펴고 바닥을 마저 깝니다'); await sleep(900); }
+        if (h.runout()) { reveal(); say('올인 — 패 펴고 바닥 마저 깖'); await sleep(900); }
         else await sleep(550);
         if (no !== handNo) return;
         var step = h.next();
@@ -434,12 +434,12 @@
     });
   }
   function intro() {
-    coachBox([['연습하는 법', ['「판 시작」을 누르면 손패 두 장을 받아요.', '내 차례마다 지금 상황과 무난한 선택을 쉬운 말로 알려 드려요. 노란 테두리 단추가 무난한 선택이에요.']],
-      ['목표', ['내 두 장 + 바닥 다섯 장에서 좋은 다섯 장을 골라, 가장 센 사람이 팟을 가져가요. 남들이 모두 폴드해도 내가 가져가요.']]]);
+    coachBox([['연습하는 법', ['「판 시작」을 누르면 손패 두 장 받음.', '내 차례마다 지금 상황과 무난한 선택을 쉬운 말로 알려 줌. 노란 테두리 단추가 무난한 선택.']],
+      ['목표', ['내 두 장 + 바닥 다섯 장에서 좋은 다섯 장을 골라, 가장 센 사람이 팟을 가져감. 남들이 모두 폴드해도 내가 가져감.']]]);
   }
   function waiting() {
     var me = h.players[0];
-    coachBox([['지금', [me.folded ? '접었으니 남은 사람들이 겨루는 것을 지켜봐요.' : '다른 사람 차례예요. 누가 크게 거는지 살펴보세요.']]]);
+    coachBox([['지금', [me.folded ? '접었으니 남은 사람들 겨루는 것 구경.' : '다른 사람 차례 — 누가 크게 거는지 살펴봐.']]]);
   }
   async function coach(no) {
     var me = h.players[0], street = h.street, board = h.board.slice();
@@ -455,38 +455,38 @@
     var cards = me.hole.concat(board), score = board.length ? P.evaluate(cards) : null;
     var kind = score !== null ? P.handName(score) : (me.hole[0].r === me.hole[1].r ? '원페어' : '하이카드');
     var mine = ['내 족보: ' + P.describe(cards) + ' — ' + MEANING[kind]];
-    if (board.length === 5 && P.evaluate(board) === score) mine.push('지금 족보는 바닥 다섯 장 그대로예요. 남들도 똑같이 쓸 수 있어요.');
+    if (board.length === 5 && P.evaluate(board) === score) mine.push('지금 족보는 바닥 다섯 장 그대로. 남들도 똑같이 쓸 수 있음.');
     else if (score !== null && P.category(score) >= 1 && P.category(score) <= 3 && boardPairs(board) >= (P.category(score) === 2 ? 2 : 1) &&
              !me.hole.some(function (c) { return board.some(function (b) { return b.r === c.r; }); }) && me.hole[0].r !== me.hole[1].r)
-      mine.push('바닥에 깔린 짝이라 남들도 함께 써요. 키커(남은 높은 장)가 중요해요.');
+      mine.push('바닥에 깔린 짝이라 남들도 함께 씀. 키커(남은 높은 장)가 중요.');
     var level = a.edge > 0.35 ? '아주 센 편' : a.edge > 0.1 ? '센 편' : a.edge > -0.08 ? '보통' : '약한 편';
     mine.push('이길 확률 어림: 약 ' + times(a.eq) + '% (상대 ' + a.nOpp + '명, 100번 치면 ' + times(a.eq) + '번쯤 이김) — ' + level);
 
     var acts = [];
-    if (op.canCheck) acts.push('체크: 돈을 내지 않고 차례만 넘겨요.');
+    if (op.canCheck) acts.push('체크: 돈을 내지 않고 차례만 넘김.');
     else {
-      acts.push('폴드: 이번 판을 포기해요. 더 내지 않지만 이미 넣은 돈은 못 돌려받아요.');
-      acts.push('콜: 앞 사람이 건 만큼 ' + fmt(op.toCall) + '을 따라 내고 계속해요.' + (op.toCall >= me.stack ? ' (가진 칩 전부라 올인이 돼요)' : ''));
+      acts.push('폴드: 이번 판 포기. 더 내지 않지만 이미 넣은 돈은 못 돌려받음.');
+      acts.push('콜: 앞 사람이 건 만큼 ' + fmt(op.toCall) + '을 따라 내고 계속.' + (op.toCall >= me.stack ? ' (가진 칩 전부라 올인이 됨)' : ''));
     }
-    if (op.canRaise) acts.push((op.currentBet ? '레이즈: 더 올려 걸어요.' : '벳: 이번 단계에서 처음으로 걸어요.') + ' 남들은 따라 내거나 접어야 해요. 막대 끝까지 밀면 올인(가진 칩 전부)이에요.');
+    if (op.canRaise) acts.push((op.currentBet ? '레이즈: 더 올려 걸기.' : '벳: 이번 단계에서 처음으로 걸기.') + ' 남들은 따라 내거나 접어야 함. 막대 끝까지 밀면 올인(가진 칩 전부).');
 
     var money = [];
     if (op.toCall) {
-      money.push('콜 ' + fmt(op.toCall) + '을 내고 이기면 ' + fmt(op.pot + op.toCall) + '을 가져가요.');
-      money.push('그러니 100번에 ' + times(a.odds) + '번 넘게 이기면 남는 셈이에요(팟 오즈). 지금 어림은 ' + times(a.eq) + '번.');
-      if (times(a.real) < times(a.eq)) money.push('다만 돈을 건 상대는 좋은 패일 수 있어서 ' + times(a.real) + '번쯤으로 낮춰 봐요.');
+      money.push('콜 ' + fmt(op.toCall) + '을 내고 이기면 ' + fmt(op.pot + op.toCall) + '을 가져감.');
+      money.push('그러니 100번에 ' + times(a.odds) + '번 넘게 이기면 남는 셈(팟 오즈). 지금 어림은 ' + times(a.eq) + '번.');
+      if (times(a.real) < times(a.eq)) money.push('다만 돈을 건 상대는 좋은 패일 수 있어서 ' + times(a.real) + '번쯤으로 낮춰 봐.');
     }
 
     var name = a.type === 'fold' ? '폴드' : a.type === 'check' ? '체크' : a.type === 'call' ? '콜' : (a.to === op.maxTo ? '올인 ' : op.currentBet ? '레이즈 ' : '벳 ') + fmt(a.to);
     var why = street === 'preflop' ? {
-      great: '아주 좋은 시작 패예요. 올려서 팟을 키워요.',
-      good: '괜찮은 시작 패예요. 따라가서 바닥을 봐요.',
-      free: '돈을 더 안 내고 바닥 카드를 볼 수 있어요.',
-      poor: '약한 시작 패예요. 일찍 접으면 돈을 아껴요.',
-      pricey: '나쁘지 않지만 따라가기에는 너무 비싸요.'
-    }[a.why] : a.type === 'raise' ? '패가 센 편이라 돈을 더 받아 낼 만해요.'
-      : a.type === 'check' ? '거저 다음으로 갈 수 있으니 무리하지 않아요.'
-      : a.type === 'call' ? '이길 횟수가 내는 돈에 비해 넉넉해요.' : '이길 횟수가 내는 돈에 비해 모자라요.';
+      great: '아주 좋은 시작 패. 올려서 팟을 키워.',
+      good: '괜찮은 시작 패. 따라가서 바닥을 봐.',
+      free: '돈을 더 안 내고 바닥 카드를 볼 수 있음.',
+      poor: '약한 시작 패. 일찍 접으면 돈을 아낌.',
+      pricey: '나쁘지 않지만 따라가기엔 너무 비쌈.'
+    }[a.why] : a.type === 'raise' ? '패가 센 편이라 돈을 더 받아 낼 만함.'
+      : a.type === 'check' ? '거저 다음으로 갈 수 있으니 무리하지 않기.'
+      : a.type === 'call' ? '이길 횟수가 내는 돈에 비해 넉넉함.' : '이길 횟수가 내는 돈에 비해 모자람.';
 
     var tip = $('pkTip');
     tip.textContent = '';
@@ -498,7 +498,7 @@
 
     var parts = [['지금 단계', [STAGE[street]]], ['내 패', mine], ['고를 수 있는 것', acts]];
     if (money.length) parts.push(['따라갈 만한가', money]);
-    parts.push(['알아 두기', ['무난한 선택이 늘 정답은 아니에요. 손님의 버릇(조심 · 느슨 · 거친 손)에 따라 달라질 수 있어요.']]);
+    parts.push(['알아 두기', ['무난한 선택이 늘 정답은 아님. 손님의 버릇(조심 · 느슨 · 거친 손)에 따라 달라질 수 있음.']]);
     coachBox(parts);
   }
   function boardPairs(board) {
@@ -513,11 +513,11 @@
       var score = res.scores[top.winners[0]];
       lines.push(who + ' 승 — ' + P.detail(score) + '. ' + MEANING[P.handName(score)]);
       if (!me.folded && top.winners.indexOf(0) < 0)
-        lines.push('내 패는 ' + P.detail(res.scores[0]) + '. ' + (P.category(res.scores[0]) === P.category(score) ? '같은 족보지만 숫자나 키커가 낮아' : '족보가 낮아') + ' 졌어요.');
-      if (top.winners.length > 1) lines.push('똑같이 센 패라 팟을 나눠 가졌어요.');
-    } else lines.push(who + ' 승 — 다른 사람이 모두 접어서 패를 보이지 않고 가져갔어요.');
-    if (me.folded) lines.push('나는 접었기 때문에 더 잃지는 않았어요.');
-    if (res.pots.length > 1) lines.push('올인한 사람이 있어 사이드 팟이 생겼어요. 올인한 사람은 자기가 낸 만큼까지만 겨뤄요.');
+        lines.push('내 패는 ' + P.detail(res.scores[0]) + '. ' + (P.category(res.scores[0]) === P.category(score) ? '같은 족보지만 숫자나 키커가 낮아' : '족보가 낮아') + ' 짐.');
+      if (top.winners.length > 1) lines.push('똑같이 센 패라 팟을 나눠 가짐.');
+    } else lines.push(who + ' 승 — 다른 사람이 모두 접어서 패를 안 보이고 가져감.');
+    if (me.folded) lines.push('나는 접어서 더 잃지는 않음.');
+    if (res.pots.length > 1) lines.push('올인한 사람이 있어 사이드 팟이 생김. 올인한 사람은 자기가 낸 만큼까지만 겨룸.');
     lines.push('이번 연습 판 손익: ' + window.NoriTable.signed(net) + ' (연습용 칩)');
     coachBox([['이번 판 풀이', lines]]);
   }
@@ -577,17 +577,17 @@
     var box = $('pkResult');
     box.textContent = '';
     box.className = 'pk-result r-' + (net > 0 ? 'win' : net < 0 ? 'lose' : 'push');
-    var head = !me.total ? '건 돈 없음' : (net > 0 ? '이겼습니다 ' : net < 0 ? '졌습니다 ' : '본전 ') + (net ? window.NoriTable.signed(net) : '');
+    var head = !me.total ? '건 돈 없음' : (net > 0 ? '이김 ' : net < 0 ? '짐 ' : '본전 ') + (net ? window.NoriTable.signed(net) : '');
     box.appendChild(el('strong', null, (practice ? '연습 · ' : '') + head));
     if (practice) review(res, net);
     lines.forEach(function (t) { box.appendChild(el('p', null, t)); });
     if (res.refund) box.appendChild(el('p', null, '아무도 받지 않은 ' + fmt(res.refund.amount) + ' → ' + nameOf(res.refund.seat) + '에게 돌려줌'));
     var gone = [1, 2, 3].filter(function (i) { return guests[i].stack <= 0; }).map(nameOf);
-    if (gone.length) box.appendChild(el('p', null, gone.join(', ') + ' — 돈이 다해 자리를 뜹니다'));
+    if (gone.length) box.appendChild(el('p', null, gone.join(', ') + ' — 돈이 다해 자리를 뜸'));
     box.hidden = false;
     showIdle();
     $('pkNext').textContent = '다음 판';
-    if (!practice && row === null && me.total) say('이 판은 다른 창에서 이미 닫혔습니다.');
+    if (!practice && row === null && me.total) say('이 판은 다른 창에서 이미 닫힘.');
     if (!practice && $('pkAuto').checked) startAuto();
   }
   function showIdle() {

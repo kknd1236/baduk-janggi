@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 372" width="460" height="372" role="img" font-family="sans-serif">
+<title>장기 연습 계획 — 하루 20분(공부 10 · 연습 10), 할아버지 1~4단계는 3판 2승이면 한 단계 위, 4주 차림</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5326"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="460" height="372" rx="6" fill="#fbf6ea"/>
+<text x="16" y="24" font-size="15" font-weight="700" fill="#3a2a12">하루 20분</text>
+<rect x="100" y="10" width="170" height="22" rx="4" fill="#1f5f4a"/>
+<text x="185" y="26" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">공부 10분 · 교재</text>
+<rect x="272" y="10" width="170" height="22" rx="4" fill="#b3261e"/>
+<text x="357" y="26" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">연습 10분 · 대국 · 박보</text>
+<rect x="16" y="210" width="100" height="40" rx="4" fill="#e4efe8" stroke="#1f5f4a" stroke-width="1.6"/>
+<text x="66" y="230" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">1 새싹</text>
+<text x="66" y="246" font-size="11" text-anchor="middle" fill="#6b5326">한 수 앞만</text>
+<path d="M80 204 Q 114 180 132 172" fill="none" stroke="#8a5a00" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="74" y="190" font-size="11" font-weight="700" fill="#8a5a00">3판 2승</text>
+<rect x="124" y="170" width="100" height="80" rx="4" fill="#d6e8dc" stroke="#1f5f4a" stroke-width="1.6"/>
+<text x="174" y="190" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">2 동네 꼬마</text>
+<text x="174" y="206" font-size="11" text-anchor="middle" fill="#6b5326">두 수 앞 함정</text>
+<path d="M188 164 Q 222 140 240 132" fill="none" stroke="#8a5a00" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="182" y="150" font-size="11" font-weight="700" fill="#8a5a00">3판 2승</text>
+<rect x="232" y="130" width="100" height="120" rx="4" fill="#c7dfcf" stroke="#1f5f4a" stroke-width="1.6"/>
+<text x="282" y="150" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">3 동네 형</text>
+<text x="282" y="166" font-size="11" text-anchor="middle" fill="#6b5326">세 수 앞</text>
+<path d="M296 124 Q 330 100 348 92" fill="none" stroke="#8a5a00" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="290" y="110" font-size="11" font-weight="700" fill="#8a5a00">3판 2승</text>
+<rect x="340" y="90" width="100" height="160" rx="4" fill="#f2d6d2" stroke="#b3261e" stroke-width="1.6"/>
+<text x="390" y="110" font-size="13" text-anchor="middle" font-weight="700" fill="#b3261e">4 할아버지</text>
+<text x="390" y="126" font-size="11" text-anchor="middle" fill="#6b5326">2초 깊이 읽기</text>
+<rect x="346" y="62" width="88" height="28" rx="5" fill="#2f2a22"/>
+<text x="390" y="81" font-size="11.5" text-anchor="middle" font-weight="700" fill="#fff">그다음 FSF</text>
+<rect x="16" y="266" width="102.5" height="70" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="67.25" y="284" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">1주</text>
+<text x="67.25" y="304" font-size="11" text-anchor="middle" fill="#3a2a12">01 말 · 02 규칙</text>
+<text x="67.25" y="324" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">1단계 한 판</text>
+<rect x="124.5" y="266" width="102.5" height="70" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="175.75" y="284" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">2주</text>
+<text x="175.75" y="304" font-size="11" text-anchor="middle" fill="#3a2a12">03 상차림 · 05 박보</text>
+<text x="175.75" y="324" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">1단계 이기기</text>
+<rect x="233" y="266" width="102.5" height="70" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="284.25" y="284" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">3주</text>
+<text x="284.25" y="304" font-size="11" text-anchor="middle" fill="#3a2a12">04 전술</text>
+<text x="284.25" y="324" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">2단계(추천 써도 됨)</text>
+<rect x="341.5" y="266" width="102.5" height="70" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="392.75" y="284" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">4주</text>
+<text x="392.75" y="304" font-size="11" text-anchor="middle" fill="#3a2a12">06 끝내기 · 07</text>
+<text x="392.75" y="324" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">2단계 → 3단계 도전</text>
+<text x="230" y="358" font-size="12" text-anchor="middle" fill="#6b5326">지면 무르기로 다른 수 → 그래도 어려우면 한 단계 내려도 괜찮아요</text>
+</svg>

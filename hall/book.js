@@ -93,6 +93,7 @@
   get("../").catch(function () { return get(""); }).then(function (t) {
     if (/\.sgf$/i.test(file)) out.className = "sgf";
     out.innerHTML = /\.sgf$/i.test(file) ? "<h1>" + esc(file.split("/").pop()) + "</h1><pre><code>" + esc(t) + "</code></pre>" : render(t);
+    if (window.RulesVisual) RulesVisual.book(out);   // 12-03: {{c:…}} {{h:…}} 패 그림 · 전략표 색 (rules_visual.js)
     var h1 = out.querySelector("h1"); document.title = (h1 ? h1.textContent : "교재") + " — 교재";
     document.getElementById("mv-title").textContent = h1 ? h1.textContent : file;
     if (location.hash) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }

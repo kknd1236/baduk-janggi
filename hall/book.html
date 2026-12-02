@@ -8,6 +8,7 @@
 <!-- 교재 뷰어(2026-11-28): 바둑방 서가 · 장기방 책 더미 · 「서재」 링크가 .md 를 바로 열어 바깥 틀 안에서 검은 화면만 나오던 것을 고친다.
      book.html?f=baduk/README.md — 글 변환은 book.js. 낮 · 밤 색은 hall.css 를 따르고, 음악은 바깥 틀에서 이어진다. -->
 <link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="rules_visual.css?v=6">
 <script src="ambient.js"></script>
 <style>
 .mv-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--paper-2); border-bottom: 2px solid var(--post, #6b4a2b); }
@@ -39,6 +40,7 @@
 <body>
 <div class="mv-bar"><a href="index.html" data-exit>대청</a><button type="button" id="mv-back">뒤로</button><span class="mv-t" id="mv-title">교재</span></div>
 <main id="mv">불러오는 중…</main>
-<script src="book.js"></script>
+<script src="rules_visual.js?v=6"></script>
+<script src="book.js?v=2"></script>
 </body>
 </html>

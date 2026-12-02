@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-bgm="study">
 <head>
 <script src="shell_boot.js"></script>
 <meta charset="utf-8">
@@ -8,6 +8,7 @@
 <meta name="description" content="수련장 — 규칙과 예절부터 복기까지 이어지는 바둑 · 장기 수련 과정, 오늘의 학습 · 약점 · 다음 단계, AI 사범 명부">
 <link rel="stylesheet" href="hall.css">
 <link rel="stylesheet" href="sulyeon.css">
+<link rel="stylesheet" href="sabeom_face.css?v=2">
 <script src="ambient.js"></script>
 </head>
 <body class="g-baduk">
@@ -21,7 +22,7 @@
   </div>
 
   <section aria-labelledby="hToday">
-    <h2 class="sl-sec" id="hToday">오늘의 학습 · 약점 · 다음 단계<small>기록은 이 기기에만 남습니다</small></h2>
+    <h2 class="sl-sec" id="hToday">오늘의 학습 · 약점 · 다음 단계<small>기록은 이 기기에만</small></h2>
     <div class="sl-today" id="slToday"></div>
   </section>
 
@@ -31,15 +32,15 @@
   </section>
 
   <section aria-labelledby="hMasters">
-    <h2 class="sl-sec" id="hMasters">AI 사범 명부<small>친선 · 사범 · 도전 — 누르면 그 상대의 판으로 대국실이 열립니다</small></h2>
+    <h2 class="sl-sec" id="hMasters">AI 사범 명부<small>친선 · 사범 · 도전 — 누르면 그 상대와 대국실로</small></h2>
     <div class="sl-masters" id="slMasters"></div>
-    <p class="sl-note">대국이 끝나면 사범이 「오늘 배울 것」 한두 가지를 짚어 주고, 그 기록이 위 「약점 · 다음 단계」에 모입니다.</p>
+    <p class="sl-note">대국이 끝나면 사범이 「오늘 배울 것」 한두 가지를 짚어 줌 — 기록은 위 「약점 · 다음 단계」에 모임</p>
   </section>
 
   <section aria-labelledby="hPlaces">
-    <h2 class="sl-sec" id="hPlaces">공간<small>공간마다 하는 일이 있습니다</small></h2>
+    <h2 class="sl-sec" id="hPlaces">공간<small>공간마다 하는 일</small></h2>
     <div class="sl-places" id="slPlaces"></div>
-    <p class="sl-note">사람과 두는 온라인 대국은 아직 없습니다 — 지금은 한 화면에서 번갈아 두는 「사람끼리」만 됩니다.</p>
+    <p class="sl-note">온라인 대국은 아직 없음 — 지금은 한 화면에서 번갈아 두는 「사람끼리」만</p>
     <p class="sl-note">8비트 컴퓨터로 놀이를 직접 만들어 보려면 <a href="hakwon.html">컴퓨터 학원</a></p>
     <p class="sl-note">놀이판(카드 · 화투) 배움은 <a href="nori_school.html">셈 교실</a> <span id="slSchool"></span></p>
     <script>try { var n = Object.values((JSON.parse(localStorage.getItem("bj.nori.school.v1")) || {}).p || {}).filter(function (v) { return v[2]; }).length; if (n) document.getElementById("slSchool").textContent = "— 지금까지 " + n + "문제 맞힘"; } catch (e) {}</script>
@@ -48,7 +49,8 @@
 <script src="tsumego_data.js"></script>
 <script src="yose_data.js"></script>
 <script src="bakbo_data.js"></script>
-<script src="sabeom.js"></script>
-<script src="sulyeon.js"></script>
+<script src="sabeom_face.js?v=3"></script>
+<script src="sabeom.js?v=3"></script>
+<script src="sulyeon.js?v=3"></script>
 </body>
 </html>

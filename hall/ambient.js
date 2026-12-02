@@ -49,7 +49,7 @@
     if (k) return k;
     return /book\.html|sulyeon\.html/.test(p) ? "study" : /janggi/.test(p) ? "janggi" : "baduk";
   };
-  const ROOM_SOUND = { hall: "room", baduk: "room", janggi: "room", play: "room", "baduk-garden": "garden", "janggi-yard": "garden", study: "stream", videos: "room" };
+  const ROOM_SOUND = { hall: "room", baduk: "room", janggi: "room", play: "room", "baduk-garden": "garden", "janggi-yard": "garden", omok: "room", study: "stream", videos: "room", nori: "room", cardroom: "room", hwatu: "room" };
   const resolve = () => (pick === "auto" ? ROOM_SOUND[pageKind()] || "room" : pick);
   const inGamePage = () => /(^|\/)(play|janggi_play|omok_play)\.html/.test(location.pathname);
   function level() {
@@ -165,7 +165,7 @@
   }
   function renderList() {
     const S = B.state, t = B.tape();
-    const roomName = { baduk: "기원(바둑방)", janggi: "사랑방(장기방)", hall: "대청", videos: "영상실", "baduk-garden": "정원", "janggi-yard": "마당 · 장터", play: "대국실", study: "서재 · 공부" }[B.room] || "이 방";
+    const roomName = { baduk: "기원(바둑방)", janggi: "사랑방(장기방)", hall: "대청", videos: "영상실", "baduk-garden": "정원", "janggi-yard": "마당 · 장터", omok: "오목방", play: "대국실", study: "서재 · 공부", nori: "놀이판", cardroom: "카드방", hwatu: "화투방" }[B.room] || "이 방";
     const vol = B.state.vol, fo = B.state.focus || "low";
     list.innerHTML =
       `<h3>${esc(t.name)}<small>${esc(t.about)}</small></h3>` +

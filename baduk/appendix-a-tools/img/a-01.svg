@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 416" width="460" height="416" role="img" font-family="sans-serif">
+<title>KataGo 다리 — 대국실이 127.0.0.1:8766 의 다리를 거쳐 katago.exe 와 이야기하고, 사람 흉내 모델은 대국, 보통 모델은 복기에 씀</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5326"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="460" height="416" rx="6" fill="#fbf6ea"/>
+<rect x="130" y="14" width="200" height="50" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/><text x="230" y="35" font-size="14" text-anchor="middle" font-weight="700" fill="#3a2a12">대국실 (브라우저)</text><text x="230" y="53" font-size="12" text-anchor="middle" fill="#6b5326">hall/play.html</text>
+<line x1="230" y1="66" x2="230" y2="94" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<text x="240" y="84" font-size="11.5" fill="#6b5326">127.0.0.1:8766 (막히면 8767)</text>
+<rect x="110" y="96" width="240" height="50" rx="6" fill="#fff4cf" stroke="#8a5a00" stroke-width="1.5"/><text x="230" y="117" font-size="14" text-anchor="middle" font-weight="700" fill="#3a2a12">다리 katago_bridge.py</text><text x="230" y="135" font-size="12" text-anchor="middle" fill="#6b5326">python 으로 켬 · 표준 라이브러리만</text>
+<line x1="230" y1="148" x2="230" y2="174" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect x="130" y="176" width="200" height="46" rx="6" fill="#2f2a22" stroke="#2f2a22" stroke-width="1.5"/><text x="230" y="195" font-size="14" text-anchor="middle" font-weight="700" fill="#fff">katago.exe</text><text x="230" y="213" font-size="12" text-anchor="middle" fill="#e8dcc0">v1.18.1 · OpenCL</text>
+<line x1="190" y1="224" x2="116" y2="258" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<line x1="270" y1="224" x2="344" y2="258" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="14" y="260" width="206" height="76" rx="6" fill="#fff" stroke="#1f5f4a" stroke-width="2"/><text x="117" y="285" font-size="14" text-anchor="middle" font-weight="700" fill="#1f5f4a">사람 흉내 모델</text><text x="117" y="303" font-size="12" text-anchor="middle" fill="#6b5326">humanv0 · katago_play.cfg</text><text x="117" y="321" font-size="12" text-anchor="middle" fill="#6b5326">rank_1d → 「아마 1~2단」</text>
+<rect x="240" y="260" width="206" height="76" rx="6" fill="#fff" stroke="#2b5c8a" stroke-width="2"/><text x="343" y="285" font-size="14" text-anchor="middle" font-weight="700" fill="#2b5c8a">보통 모델</text><text x="343" y="303" font-size="12" text-anchor="middle" fill="#6b5326">kata1-b18 · katago_review.cfg</text><text x="343" y="321" font-size="12" text-anchor="middle" fill="#6b5326">최강으로 읽기</text>
+<rect x="14" y="346" width="206" height="34" rx="6" fill="#efe4c8" stroke="#c9b48a" stroke-width="1.5"/><text x="117" y="368" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">→ 대국 상대</text>
+<rect x="240" y="346" width="206" height="34" rx="6" fill="#efe4c8" stroke="#c9b48a" stroke-width="1.5"/><text x="343" y="368" font-size="13" text-anchor="middle" font-weight="700" fill="#2b5c8a">→ 대국 뒤 복기 · 승률 그래프</text>
+<text x="230" y="402" font-size="12" text-anchor="middle" fill="#6b5326">다리가 꺼져 있으면 「AI 준비 중」 — 사람끼리 두기만 돼요</text>
+</svg>

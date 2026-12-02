@@ -61,11 +61,11 @@
 
   function status(text) { $("status").textContent = text; }
   const STOP_TEXT = {
-    end: () => "끝 — RTS 로 모니터에 돌아왔어요.",
-    brk: r => `$${h4(r.pc)} 의 BRK($00)에서 멈췄어요. 프로그램 끝에 RTS 가 있나요?`,
-    jam: r => `$${h4(r.pc)} 의 $${h2(r.op)} 는 명령이 아니라서 멈췄어요.`,
-    break: r => `멈춤점 $${h4(r.pc)} 에서 멈췄어요. 「한 걸음」 또는 모니터의 C(이어 하기).`,
-    user: () => "멈췄어요."
+    end: () => "끝 — RTS 로 모니터에 돌아옴.",
+    brk: r => `$${h4(r.pc)} 의 BRK($00)에서 멈춤. 끝에 RTS 있어?`,
+    jam: r => `$${h4(r.pc)} 의 $${h2(r.op)} 는 명령이 아니라 멈춤.`,
+    break: r => `멈춤점 $${h4(r.pc)} 에서 멈춤. 「한 걸음」 또는 모니터의 C(이어 하기).`,
+    user: () => "멈춤."
   };
   let onStop = null;
   function stopped(r) {
@@ -80,7 +80,7 @@
     S.unlock();
     machine.go(addr);
     target = machine.cpu.cycles; clickFrom = machine.cpu.cycles; machine.clicks.length = 0;
-    setRunning(); status(`실행 중 — $${h4(addr)} 부터. 화살표 · 빈칸 · 글자는 컴퓨터로 갑니다.`);
+    setRunning(); status(`실행 중 — $${h4(addr)} 부터. 화살표 · 빈칸 · 글자는 컴퓨터로 감.`);
     if (document.activeElement && /TEXTAREA|INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) document.activeElement.blur();
     $("screen").focus({ preventScroll: true });
     if (!(opt && opt.noScroll) && window.innerWidth <= 900) $("crt").scrollIntoView({ block: "start", behavior: "smooth" });
@@ -111,7 +111,7 @@
     const msg = ["*** HAKWON HB-8 ***", "64K RAM  6502  40X24", "", "READY."];
     msg.forEach((s, y) => { for (let i = 0; i < s.length; i++) machine.mem[M.TEXT + y * 40 + i] = s.charCodeAt(i); });
     machine.dirty = true;
-    status("켜졌어요. 수업을 고르거나 디스켓을 넣어 보세요.");
+    status("켜짐. 수업을 고르거나 디스켓을 넣어 봐.");
     updateCpu(true);
   }
 
@@ -150,7 +150,7 @@
     const flags = [["N 음수", c.n], ["V 넘침", c.v], ["D 십진", c.d], ["I 끼어들기 막음", c.i], ["Z 0이다", c.z], ["C 받아올림", c.c]];
     $("flags").replaceChildren(...flags.map(f => el("span", { class: f[1] ? "on" : "" }, f[0] + " " + f[1])));
     const lines = []; let a = c.pc;
-    if (c.pc === M.END) lines.push(el("span", { class: "cur" }, "▶ 프로그램이 끝나 모니터로 돌아왔어요."));
+    if (c.pc === M.END) lines.push(el("span", { class: "cur" }, "▶ 프로그램 끝, 모니터로 돌아옴."));
     else for (let i = 0; i < 5; i++) {
       const d = A.disasm(x => mem[x], a);
       lines.push(el("span", { class: i ? "" : "cur" }, (i ? "  " : "▶ ") + h4(a) + "  " + d.bytes.map(h2).join(" ").padEnd(9) + d.text + (i ? "\n" : "")));
@@ -275,12 +275,12 @@
   function edBuild() { const r = editor.build(); if (r) edInfo.textContent = "어셈블 성공: " + sizeText(r); else edInfo.textContent = ""; return r; }
   $("p-editor").append(
     el("h2", null, "편집기"),
-    el("p", { class: "hk-note" }, "라벨: · ORG · DB · ; 주석. 오른쪽 칸에 각 줄이 바뀐 16진 바이트가 보여요. ", el("a", { href: "book.html?f=hakwon%2F07-reference%2FREADME.md" }, "명령표 · 주소표")),
+    el("p", { class: "hk-note" }, "라벨: · ORG · DB · ; 주석. 오른쪽 칸은 각 줄의 16진 바이트. ", el("a", { href: "book.html?f=hakwon%2F07-reference%2FREADME.md" }, "명령표 · 주소표")),
     edName, editor.box, edInfo,
     el("div", { class: "hk-row" },
       btn("어셈블", () => { S.unlock(); edBuild(); }),
       btn("어셈블하고 실행", () => { const r = edBuild(); if (r) loadRun(r); }),
-      btn("싣기만", () => { const r = edBuild(); if (r) { machine.reset(); machine.load(r.segments); loadedStart = r.start; $("cpuBox").open = true; machine.cpu.pc = r.start; updateCpu(true); status(`실었어요. 「한 걸음」으로 $${h4(r.start)} 부터 따라가 보세요.`); } }),
+      btn("싣기만", () => { const r = edBuild(); if (r) { machine.reset(); machine.load(r.segments); loadedStart = r.start; $("cpuBox").open = true; machine.cpu.pc = r.start; updateCpu(true); status(`실음. 「한 걸음」으로 $${h4(r.start)} 부터 따라가 봐.`); } }),
       btn("디스켓에 저장", () => saveDisk(editor.value))
     )
   );
@@ -295,7 +295,7 @@
   function renderLessonList() {
     const pane = $("p-lesson"); pane.replaceChildren();
     const n = stampCount();
-    pane.append(el("h2", null, "수업"), el("p", { class: "hk-note" }, `도장 ${n} / ${L.list.length} — 과제를 통과하면 도장이 찍혀요. 차례대로 해도, 골라 해도 됩니다.`));
+    pane.append(el("h2", null, "수업"), el("p", { class: "hk-note" }, `도장 ${n} / ${L.list.length} — 과제를 통과하면 도장. 차례대로 해도, 골라 해도 돼.`));
     const next = L.list.find(x => !isDone(x.id));
     if (next) pane.append(el("div", { class: "hk-row" }, btn((n ? "이어서: " : "처음부터: ") + next.id + " " + next.title, () => openLesson(next.id))));
     L.chapters.forEach((c, ci) => {
@@ -321,7 +321,7 @@
       pane.append(el("h3", null, "직접 쳐 보기"), el("pre", null, x.ex), el("div", { class: "hk-row" },
         btn("보기 실행", () => {
           const r = L.build(x.ex, x.exLang || "asm"); if (!r.ok) return;
-          if (x.exLang === "mon") { machine.reset(); machine.load(r.segments); loadedStart = M.ORG; $("page").value = h4(r.segments[0].addr); $("cpuBox").open = true; updateCpu(true); status("서랍에 넣었어요. 화면이나 「메모리 보기」를 보세요."); if (window.innerWidth <= 900) $("crt").scrollIntoView({ behavior: "smooth" }); }
+          if (x.exLang === "mon") { machine.reset(); machine.load(r.segments); loadedStart = M.ORG; $("page").value = h4(r.segments[0].addr); $("cpuBox").open = true; updateCpu(true); status("서랍에 넣음. 화면이나 「메모리 보기」를 봐."); if (window.innerWidth <= 900) $("crt").scrollIntoView({ behavior: "smooth" }); }
           else loadRun(r);
         }),
         x.exLang ? null : btn("편집기로 가져가기", () => openInEditor(x.ex, x.title + " 보기"))
@@ -353,8 +353,8 @@
     } else {
       const ed = makeEditor({ short: true, lang: t.lang === "bot" ? "asm" : t.lang, label: "과제 답", onChange: v => store.set("draft." + id, v) });
       ed.set(store.get("draft." + id, t.starter || ""), t.lang === "bot" ? "asm" : t.lang);
-      if (t.lang === "mon") pane.append(el("p", { class: "hk-note" }, "모니터 줄로 적어요: 주소: 바이트 바이트 …"));
-      if (t.lang === "hex") pane.append(el("p", { class: "hk-note" }, "16진수만 띄어 적어요. $2000 부터 실립니다."));
+      if (t.lang === "mon") pane.append(el("p", { class: "hk-note" }, "모니터 줄로 적기: 주소: 바이트 바이트 …"));
+      if (t.lang === "hex") pane.append(el("p", { class: "hk-note" }, "16진수만 띄어 적기. $2000 부터 실림."));
       pane.append(ed.box);
       const row = el("div", { class: "hk-row" });
       row.append(btn("채점", () => {
@@ -375,13 +375,13 @@
         const test = t.tests[0];
         machine.reset(); Object.keys(test.set || {}).forEach(a => [].concat(test.set[a]).forEach((v, i) => { machine.mem[+a + i] = v; }));
         machine.load(built.segments);
-        if (t.lang === "mon") { $("page").value = h4(built.segments[0].addr); $("cpuBox").open = true; updateCpu(true); status("서랍에 넣었어요."); return; }
+        if (t.lang === "mon") { $("page").value = h4(built.segments[0].addr); $("cpuBox").open = true; updateCpu(true); status("서랍에 넣음."); return; }
         loadedStart = built.start; dirtyAll = true; start(built.start);
-        if (test.set) { $("page").value = "0200"; $("cpuBox").open = true; status("시험 값을 서랍에 넣고 실행했어요. 「메모리 보기」에서 결과를 확인하세요."); }
+        if (test.set) { $("page").value = "0200"; $("cpuBox").open = true; status("시험 값을 서랍에 넣고 실행. 결과는 「메모리 보기」에서."); }
       }));
       else row.append(btn("봇 겨루기 화면", () => { botSource = ed.value; renderBot(t.bot); showTab("bot"); }));
       row.append(btn("힌트", () => { p.hint = Math.min(3, (p.hint || 0) + 1); store.set("progress", progress); drawHints(); }));
-      row.append(btn("처음 코드로", () => { if (ed.value === (t.starter || "") || confirm("지금 쓴 답을 지우고 처음 코드로 돌릴까요?")) { ed.set(t.starter || ""); store.del("draft." + id); } }));
+      row.append(btn("처음 코드로", () => { if (ed.value === (t.starter || "") || confirm("쓴 답을 지우고 처음 코드로 돌릴까?")) { ed.set(t.starter || ""); store.del("draft." + id); } }));
       pane.append(row);
       const hints = el("ol", { class: "hk-hints" });
       const drawHints = () => hints.replaceChildren(...t.hints.slice(0, p.hint || 0).map(h => el("li", null, ...rich(h))));
@@ -410,7 +410,7 @@
   const history_ = []; let histI = 0;
   function say(t) { log.textContent += t + "\n"; if (log.textContent.length > 20000) log.textContent = log.textContent.slice(-15000); log.scrollTop = log.scrollHeight; }
   const HELP = [
-    "─ 명령 도움말 (16진수, $ 는 안 써도 돼요) ─",
+    "─ 명령 도움말 (16진수, $ 는 빼도 됨) ─",
     "0200           서랍 들여다보기 ($0200 부터)",
     "0200.023F      그 범위 보기     (엔터만: 다음 쪽)",
     "0200: A9 41    서랍에 바이트 넣기",
@@ -448,7 +448,7 @@
   function run(line) {
     const s = line.trim(), u = s.toUpperCase();
     if (asmAt != null) {
-      if (!s) { asmAt = null; prompt.textContent = "*"; say("어셈블러를 나왔어요."); return; }
+      if (!s) { asmAt = null; prompt.textContent = "*"; say("어셈블러 나감."); return; }
       const r = M.assemble(s, asmAt);
       if (!r.ok) { say("  ✗ " + r.errors[0].msg); return; }
       if (!r.size) return;
@@ -465,11 +465,11 @@
     else if (u === "?" || u === "H" || u === "HELP") say(HELP);
     else if (u === "CLS") log.textContent = "";
     else if (u === "R") regs();
-    else if (u === "C") { if (machine.stopped && machine.stopped.why === "break") { machine.running = true; target = machine.cpu.cycles; clickFrom = target; setRunning(); status("이어서 실행 중"); } else say("이어 할 것이 없어요."); }
-    else if (u === "B") say(machine.breaks.size ? "멈춤점: " + [...machine.breaks].map(a => "$" + h4(a)).join(" ") : "멈춤점이 없어요.");
-    else if (u === "BC") { machine.breaks.clear(); say("멈춤점을 모두 뺐어요."); }
-    else if ((m = /^B\s+\$?([0-9A-F]{1,4})$/.exec(u))) { const a = addr(m[1]); if (machine.breaks.delete(a)) say("멈춤점 $" + h4(a) + " 를 뺐어요."); else { machine.breaks.add(a); say("멈춤점 $" + h4(a)); } }
-    else if ((m = /^A\s+\$?([0-9A-F]{1,4})$/.exec(u))) { asmAt = addr(m[1]); prompt.textContent = h4(asmAt) + ">"; say("미니 어셈블러: 한 줄씩 명령을 넣으세요. 빈 줄이면 나갑니다."); }
+    else if (u === "C") { if (machine.stopped && machine.stopped.why === "break") { machine.running = true; target = machine.cpu.cycles; clickFrom = target; setRunning(); status("이어서 실행 중"); } else say("이어 할 게 없어."); }
+    else if (u === "B") say(machine.breaks.size ? "멈춤점: " + [...machine.breaks].map(a => "$" + h4(a)).join(" ") : "멈춤점 없음.");
+    else if (u === "BC") { machine.breaks.clear(); say("멈춤점 모두 뺌."); }
+    else if ((m = /^B\s+\$?([0-9A-F]{1,4})$/.exec(u))) { const a = addr(m[1]); if (machine.breaks.delete(a)) say("멈춤점 $" + h4(a) + " 뺌."); else { machine.breaks.add(a); say("멈춤점 $" + h4(a)); } }
+    else if ((m = /^A\s+\$?([0-9A-F]{1,4})$/.exec(u))) { asmAt = addr(m[1]); prompt.textContent = h4(asmAt) + ">"; say("미니 어셈블러: 한 줄씩 명령. 빈 줄이면 나감."); }
     else if ((m = /^\$?([0-9A-F]{1,4})\s*:\s*(.*)$/.exec(u))) {
       const r = L.parseHex(m[1] + ": " + m[2], 0x200);
       if (r.error) say("  ✗ " + r.error.msg); else if (r.segments.length) { r.segments.forEach(g => g.bytes.forEach((b, i) => machine.write((g.addr + i) & 0xffff, b))); dump(addr(m[1]), addr(m[1]) + r.segments[0].bytes.length - 1); }
@@ -485,7 +485,7 @@
       stepOne(); regs();
     }
     else if ((m = /^\$?([0-9A-F]{1,4})$/.exec(u))) dump(addr(m[1]), addr(m[1]) + 63);
-    else say("모르는 명령이에요. ? 를 치면 도움말이 나와요.");
+    else say("모르는 명령. ? 를 치면 도움말.");
     machine.dirty = true;
     updateCpu(true);
   }
@@ -496,21 +496,21 @@
     else if (e.key === "ArrowDown" && history_.length) { e.preventDefault(); histI = Math.min(history_.length, histI + 1); cmd.value = history_[histI] || ""; }
   });
   $("p-monitor").append(el("h2", null, "기계어 모니터"), log, el("div", { class: "hk-cmd" }, prompt, cmd, btn("넣기", enter), btn("?", () => run("?"))));
-  say("HB-8 모니터. ? 를 치면 도움말이 나옵니다.");
+  say("HB-8 모니터. ? 를 치면 도움말.");
 
   /* ───────── 디스켓 ───────── */
   let disks = store.get("disks", []);
-  const ioBox = el("textarea", { class: "io", "aria-label": "디스켓 내보내기 · 가져오기 글", placeholder: "내보내기를 누르면 여기에 글이 나와요. 다른 기기에서는 그 글을 붙여 넣고 「가져오기」." });
-  function saveDisks() { if (!store.set("disks", disks)) alert("이 브라우저에 저장할 자리가 없어요."); }
+  const ioBox = el("textarea", { class: "io", "aria-label": "디스켓 내보내기 · 가져오기 글", placeholder: "내보내기를 누르면 여기에 글이 나옴. 다른 기기에선 그 글을 붙여 넣고 「가져오기」." });
+  function saveDisks() { if (!store.set("disks", disks)) alert("이 브라우저에 저장할 자리가 없어."); }
   function saveDisk(src) {
-    if (!src.trim()) return status("저장할 글이 없어요.");
+    if (!src.trim()) return status("저장할 글이 없어.");
     const first = (src.match(/^\s*;\s*(.+)$/m) || [])[1] || "내 프로그램";
-    const name = window.prompt("디스켓 이름표에 뭐라고 적을까요?", first.slice(0, 30));
+    const name = window.prompt("디스켓 이름표에 뭐라고 적을까?", first.slice(0, 30));
     if (!name) return;
     const old = disks.find(d => d.name === name);
-    if (old && !confirm(`「${name}」 디스켓이 이미 있어요. 덮어쓸까요?`)) return;
+    if (old && !confirm(`「${name}」 디스켓이 이미 있어. 덮어쓸까?`)) return;
     if (old) { old.src = src; old.t = Date.now(); } else disks.unshift({ name, src, t: Date.now() });
-    saveDisks(); S.disk(); status(`「${name}」 디스켓에 저장했어요.`); renderDisks();
+    saveDisks(); S.disk(); status(`「${name}」 디스켓에 저장함.`); renderDisks();
   }
   function importDisks() {
     try {
@@ -522,25 +522,25 @@
         while (disks.some(x => x.name === name)) name += " (2)";
         disks.unshift({ name, src: d.src, t: Date.now() });
       });
-      saveDisks(); renderDisks(); S.disk(); status(`디스켓 ${list.length}장을 가져왔어요.`);
-    } catch (e) { status("가져올 수 없는 글이에요. 「내보내기」로 나온 글을 통째로 붙여 넣으세요."); alert("가져올 수 없는 글이에요."); }
+      saveDisks(); renderDisks(); S.disk(); status(`디스켓 ${list.length}장 가져옴.`);
+    } catch (e) { status("가져올 수 없는 글. 「내보내기」로 나온 글을 통째로 붙여 넣어."); alert("가져올 수 없는 글."); }
   }
   function diskRow(name, note, buttons) { return el("div", { class: "hk-disk" }, el("span", { class: "ic", "aria-hidden": "true" }), el("div", { class: "t" }, el("b", null, name), el("small", null, note)), ...buttons); }
   function runDisk(name, src, how) {
     S.disk();
     const r = M.assemble(src);
-    if (!r.ok || !r.size) { openInEditor(src, name); return status("어셈블이 안 돼서 편집기로 열었어요."); }
+    if (!r.ok || !r.size) { openInEditor(src, name); return status("어셈블이 안 돼 편집기로 엶."); }
     loadRun(r); status(`「${name}」 — ${how || "실행 중"}`);
   }
   function renderDisks() {
     const pane = $("p-disks"); pane.replaceChildren(el("h2", null, "디스켓 상자"));
     pane.append(el("h3", null, "내 디스켓"));
-    if (!disks.length) pane.append(el("p", { class: "hk-note" }, "아직 없어요. 편집기에서 「디스켓에 저장」을 눌러 보세요. (이 브라우저에만 남습니다)"));
+    if (!disks.length) pane.append(el("p", { class: "hk-note" }, "아직 없음. 편집기에서 「디스켓에 저장」을 눌러 봐. (이 브라우저에만 남음)"));
     disks.forEach((d, i) => pane.append(diskRow(d.name, new Date(d.t).toLocaleDateString("ko-KR"), [
       btn("열기", () => { S.disk(); openInEditor(d.src, d.name); }), btn("실행", () => runDisk(d.name, d.src)),
-      btn("버리기", () => { if (confirm(`「${d.name}」 디스켓을 지울까요? 되돌릴 수 없어요.`)) { disks.splice(i, 1); saveDisks(); renderDisks(); } })])));
+      btn("버리기", () => { if (confirm(`「${d.name}」 디스켓을 지울까? 되돌릴 수 없어.`)) { disks.splice(i, 1); saveDisks(); renderDisks(); } })])));
     pane.append(el("div", { class: "hk-row" },
-      btn("모두 내보내기", () => { ioBox.value = JSON.stringify({ hakwon: 1, disks: disks.map(d => ({ name: d.name, src: d.src })) }); ioBox.select(); status("글을 복사해 두세요."); }),
+      btn("모두 내보내기", () => { ioBox.value = JSON.stringify({ hakwon: 1, disks: disks.map(d => ({ name: d.name, src: d.src })) }); ioBox.select(); status("글을 복사해 둬."); }),
       btn("가져오기", importDisks)), ioBox);
     pane.append(el("h3", null, "게시판의 예제 디스켓"));
     let group = "";
@@ -576,7 +576,7 @@
     function go() {
       const s = sources[+srcSel.value];
       const built = s && M.assemble(s.src);
-      if (!built || !built.ok || !built.size) { out.replaceChildren(el("div", { class: "hk-errs" }, built && built.errors.length ? built.errors[0].line + "번 줄: " + built.errors[0].msg : "프로그램이 비었어요")); return; }
+      if (!built || !built.ok || !built.size) { out.replaceChildren(el("div", { class: "hk-errs" }, built && built.errors.length ? built.errors[0].line + "번 줄: " + built.errors[0].msg : "프로그램이 비었어")); return; }
       const mine = ++botRun; stop = false;
       const total = +cnt.value, job = isO ? B.omok(built, { level: opp.value }) : B.blackjack(built);
       const t0 = Date.now();
@@ -592,7 +592,7 @@
     }
     function show(job, s, total, done, ms) {
       const st = job.stats, parts = [];
-      if (job.error) parts.push(el("div", { class: "hk-errs" }, "멈췄어요: " + job.error));
+      if (job.error) parts.push(el("div", { class: "hk-errs" }, "멈춤: " + job.error));
       parts.push(el("p", null, `${done ? "끝" : "겨루는 중"} — ${st.n.toLocaleString()} / ${total.toLocaleString()}판`));
       if (st.n) {
         const pc = n => (100 * n / st.n).toFixed(1) + "%";
@@ -611,7 +611,7 @@
           const lg = store.get("botlog", []);
           lg.unshift({ t: Date.now(), kind, name: s.name, opp: isO ? opp.value : "", n: st.n, win: st.win, lose: st.lose, net: isO ? null : +(st.net / st.n).toFixed(4) });
           store.set("botlog", lg.slice(0, 30));
-          parts.push(el("p", { class: "hk-note" }, `${(ms / 1000).toFixed(1)}초 걸렸어요. 냥은 걸지 않고 기록만 남깁니다.`));
+          parts.push(el("p", { class: "hk-note" }, `${(ms / 1000).toFixed(1)}초 걸림. 냥은 안 걸고 기록만 남김.`));
         }
       }
       out.replaceChildren(...parts);

@@ -6,20 +6,20 @@
 
   // 외침 글자 → 그게 무엇인지 한 줄
   var WORDS = {
-    '쪽': '낸 패는 짝이 없었는데, 뒤집은 패가 같은 달이라 바로 먹었어요. 다른 사람에게서 피를 한 장씩 받아요.',
-    '뻑': '먹으려는 순간 같은 달이 또 나와서, 석 장이 바닥에 묶였어요. 넷째 장을 내는 사람이 모두 가져가요.',
-    '뻑 먹기': '남이 뻑으로 남긴 석 장을 넷째 장으로 가져갔어요. 피를 한 장씩 더 받아요.',
-    '자뻑': '자기가 뻑으로 남긴 것을 자기가 먹었어요. 피를 두 장씩 받아요.',
-    '따닥': '바닥 두 장, 낸 패, 뒤집은 패까지 같은 달 넉 장을 한 번에 가져갔어요. 피를 한 장씩 받아요.',
-    '싹쓸이': '바닥을 깨끗이 비웠어요. 피를 한 장씩 받아요.',
-    '폭탄': '손의 같은 달 석 장으로 바닥 한 장까지 넉 장을 가져갔어요. 이기면 점수가 2배, 뒤에 「뒤집기만」을 두 번 할 수 있어요.',
-    '흔들기': '같은 달 석 장을 들고 있다고 보여 줬어요. 이 사람이 이기면 점수가 2배예요.',
-    '덤': '보너스 패예요. 바로 내 피가 되고 한 장을 더 받아요.',
-    '스톱': '「그만!」을 불러 판이 끝났어요. 지금 점수로 셈을 해요.',
-    '나가리': '아무도 스톱을 못 하고 패가 떨어졌어요. 비긴 것이고 다음 판은 2배예요.'
+    '쪽': '낸 패는 짝이 없었는데, 뒤집은 패가 같은 달이라 바로 먹음. 다른 사람에게서 피를 한 장씩 받음.',
+    '뻑': '먹으려는 순간 같은 달이 또 나와 석 장이 바닥에 묶임. 넷째 장을 내는 사람이 모두 가져감.',
+    '뻑 먹기': '남이 뻑으로 남긴 석 장을 넷째 장으로 가져감. 피를 한 장씩 더 받음.',
+    '자뻑': '자기가 뻑으로 남긴 걸 자기가 먹음. 피를 두 장씩 받음.',
+    '따닥': '바닥 두 장, 낸 패, 뒤집은 패까지 같은 달 넉 장을 한 번에 가져감. 피를 한 장씩 받음.',
+    '싹쓸이': '바닥을 깨끗이 비움. 피를 한 장씩 받음.',
+    '폭탄': '손의 같은 달 석 장으로 바닥 한 장까지 넉 장을 가져감. 이기면 점수 2배, 뒤에 「뒤집기만」을 두 번 할 수 있음.',
+    '흔들기': '같은 달 석 장을 들고 있다고 보여 줌. 이 사람이 이기면 점수 2배.',
+    '덤': '보너스 패. 바로 내 피가 되고 한 장을 더 받음.',
+    '스톱': '「그만!」을 불러 판 끝. 지금 점수로 셈함.',
+    '나가리': '아무도 스톱을 못 하고 패가 떨어짐. 비긴 것이고 다음 판은 2배.'
   };
   function word(w) {
-    if (/고$/.test(w)) return '「한 번 더!」를 불렀어요. 판이 이어지고, 이 사람이 이기면 점수가 더 붙어요.';
+    if (/고$/.test(w)) return '「한 번 더!」를 부름. 판이 이어지고, 이 사람이 이기면 점수가 더 붙음.';
     return WORDS[w] || '';
   }
 
@@ -29,11 +29,11 @@
   // 이 패가 무슨 종류이고 모으면 무엇이 되는지(cap = 내가 먹은 패)
   function about(card, cap) {
     var sc = G.score({ cap: cap, gukjin: null });
-    if (card.bonus) return '보너스 패(덤) — 내면 바로 내 피 ' + card.pi + '장이 되고, 한 장을 더 받아 이어서 쳐요.';
+    if (card.bonus) return '보너스 패(덤) — 내면 바로 내 피 ' + card.pi + '장이 되고, 한 장을 더 받아 이어서 침.';
     if (card.type === 'gwang') return '광 — 제일 귀한 패. 3장이면 3점(비광이 끼면 2점), 4장 4점, 5장 15점. 내 광 ' + sc.gwang + '장' + (card.bi ? ' · 이 패가 비광' : '');
     if (card.type === 'yeol') {
       if (card.godori) return '열끗(새 그림) — 2·4·8월 새 석 장을 다 모으면 「고도리」 5점. 내 고도리 ' + sc.godori + '/3 · 열끗은 5장부터 1점';
-      return '열끗(동물·물건 그림) — 5장 모으면 1점, 한 장마다 1점 더. 내 열끗 ' + sc.yeol + '장' + (card.gukjin ? ' · 이 국진은 피 두 장으로 쓸 수도 있어요' : '');
+      return '열끗(동물·물건 그림) — 5장 모으면 1점, 한 장마다 1점 더. 내 열끗 ' + sc.yeol + '장' + (card.gukjin ? ' · 이 국진은 피 두 장으로도 쓸 수 있음' : '');
     }
     if (card.type === 'tti') {
       if (card.dan) return '띠(' + DAN[card.dan][0] + ') — ' + DAN[card.dan][1] + ' 석 장이면 3점. 지금 ' + sc.dan[card.dan] + '/3 · 띠는 5장부터 1점(내 띠 ' + sc.tti + '장)';
@@ -49,32 +49,32 @@
   function ifPlay(s, card) {
     if (card.bonus) return '';
     var m = matches(s, card);
-    if (!m.length) return '바닥에 ' + card.month + '월이 없어요. 내면 바닥에 놓여요(뒤집은 패가 ' + card.month + '월이면 「쪽」).';
-    if (m.length === 3) return '바닥에 ' + card.month + '월이 석 장! 내면 넉 장을 모두 가져와요.';
-    if (m.length === 2) return '바닥에 ' + card.month + '월이 두 장 — 하나를 골라 먹어요.';
-    return '바닥의 「' + short(m[0]) + '」 패와 짝이에요. 먹을 수 있어요(드물게 같은 달이 또 뒤집히면 「뻑」).';
+    if (!m.length) return '바닥에 ' + card.month + '월이 없음. 내면 바닥에 놓임(뒤집은 패가 ' + card.month + '월이면 「쪽」).';
+    if (m.length === 3) return '바닥에 ' + card.month + '월이 석 장! 내면 넉 장을 모두 가져옴.';
+    if (m.length === 2) return '바닥에 ' + card.month + '월이 두 장 — 하나를 골라 먹음.';
+    return '바닥의 「' + short(m[0]) + '」 패와 짝. 먹을 수 있음(드물게 같은 달이 또 뒤집히면 「뻑」).';
   }
 
   // 추천: { action, card, why }
   function recommend(s) {
     var a = AI.choose(s, AI.PROFILES[2]), me = s.players[0];
     if (!a) return null;
-    if (a.type === 'flip') return { action: a, why: '마땅히 낼 패가 없으니 「뒤집기만」으로 손패를 아껴요.' };
-    if (a.type === 'bomb') return { action: a, card: me.hand.filter(function (c) { return c.month === a.month; })[0], why: a.month + '월 석 장으로 「폭탄」 — 넉 장을 먹고 2배예요.' };
+    if (a.type === 'flip') return { action: a, why: '마땅히 낼 패가 없으니 「뒤집기만」으로 손패를 아낌.' };
+    if (a.type === 'bomb') return { action: a, card: me.hand.filter(function (c) { return c.month === a.month; })[0], why: a.month + '월 석 장으로 「폭탄」 — 넉 장을 먹고 2배.' };
     var card = me.hand.filter(function (c) { return c.id === a.id; })[0];
-    if (a.type === 'bonus') return { action: a, card: card, why: '덤 패는 내기만 하면 이득이라 먼저 내요.' };
+    if (a.type === 'bonus') return { action: a, card: card, why: '덤 패는 내기만 하면 이득이라 먼저 냄.' };
     var m = matches(s, card), why;
-    if (m.length === 3) why = '같은 달 넉 장을 한꺼번에 가져올 수 있어요.';
+    if (m.length === 3) why = '같은 달 넉 장을 한꺼번에 가져올 수 있음.';
     else if (m.length) {
       var best = m.slice().sort(function (x, y) { return AI.worth(y, me.cap) - AI.worth(x, me.cap); })[0];
-      why = '바닥의 「' + short(best) + '」 패를 먹을 수 있고, 모으는 데 가장 보탬이 돼요.';
+      why = '바닥의 「' + short(best) + '」 패를 먹을 수 있고, 모으는 데 가장 보탬이 됨.';
     } else if (me.hand.filter(function (c) { return c.month === card.month; }).length > 1) {
-      why = '같은 ' + card.month + '월이 손에 더 있어서, 내려놓아도 다음에 도로 가져올 수 있어요.';
+      why = '같은 ' + card.month + '월이 손에 더 있어, 내려놓아도 다음에 도로 가져올 수 있음.';
     } else {
       var other = me.hand.some(function (c) { return matches(s, c).length; });
-      why = other ? '짝이 맞는 다른 패는 「뻑」이 나기 쉬워, 아깝지 않은 패를 내려놓는 쪽을 권해요.' : '먹을 짝이 없어요. 남이 가져가도 덜 아까운 패를 내려놓아요.';
+      why = other ? '짝이 맞는 다른 패는 「뻑」이 나기 쉬워, 아깝지 않은 패를 내려놓는 쪽 추천.' : '먹을 짝이 없음. 남이 가져가도 덜 아까운 패를 내려놓음.';
     }
-    if (a.shake) why += ' 석 장이니 「흔들기」도 해요(이기면 2배).';
+    if (a.shake) why += ' 석 장이니 「흔들기」도 함(이기면 2배).';
     return { action: a, card: card, why: why };
   }
 
@@ -82,7 +82,7 @@
   function scoreLine(s, p) {
     var sc = G.score(s.players[p]);
     var how = sc.items.map(function (i) { return i.label + ' ' + i.pts + '점'; }).join(' + ');
-    return '내 점수 ' + sc.total + '점' + (how ? ' = ' + how : ' (아직 점수가 되는 묶음이 없어요)') + ' · ' + s.win + '점이 되면 고/스톱';
+    return '내 점수 ' + sc.total + '점' + (how ? ' = ' + how : ' (아직 점수 되는 묶음 없음)') + ' · ' + s.win + '점이 되면 고/스톱';
   }
 
   // 고/스톱 창의 설명
@@ -91,10 +91,10 @@
     var a = AI.choose(s, AI.PROFILES[2]);
     var top = 0;
     s.players.forEach(function (pl, i) { if (i) top = Math.max(top, G.score(pl).total); });
-    var bonus = next <= 2 ? '이기면 ' + next + '점이 더 붙어요' : '이기면 점수가 ' + Math.pow(2, next - 2) + '배가 돼요';
+    var bonus = next <= 2 ? '이기면 ' + next + '점이 더 붙음' : '이기면 점수가 ' + Math.pow(2, next - 2) + '배';
     return [
-      '스톱 = 여기서 끝내고 지금 점수를 받아요(안전).',
-      next + '고 = 더 쳐요. ' + bonus + '. 다만 점수가 더 늘어야 하고, 남이 먼저 나면 내가 더 물어요(고박).',
+      '스톱 = 여기서 끝내고 지금 점수를 받음(안전).',
+      next + '고 = 더 침. ' + bonus + '. 다만 점수가 더 늘어야 하고, 남이 먼저 나면 내가 더 물어냄(고박).',
       '추천: ' + (a.type === 'go' ? next + '고' : '스톱') + ' — 남은 내 차례 ' + left + '번, 상대 중 가장 높은 점수 ' + top + '점(' + s.win + '점이면 남).'
     ].join('\n');
   }
@@ -111,14 +111,14 @@
   var BAK = {
     pibak: '피박: 이긴 사람이 피로 점수를 냈는데 진 사람 피가 너무 적어 2배',
     gwangbak: '광박: 이긴 사람이 광으로 점수를 냈는데 진 사람은 광이 하나도 없어 2배',
-    gobak: '고박: 고를 부르고 졌기 때문에 더 물어요'
+    gobak: '고박: 고를 부르고 져서 더 물어냄'
   };
   var LINE = {
     sum: '위에 적은 점수를 모두 더한 것',
-    go: '「고」를 부른 만큼 점수가 더 붙어요',
+    go: '「고」를 부른 만큼 점수가 더 붙음',
     meong: '이긴 사람이 열끗을 7장 넘게 모아 2배',
     shake: '흔들기나 폭탄을 한 번 할 때마다 2배',
-    carry: '앞 판이 비겨서(나가리) 이번 판이 커졌어요',
+    carry: '앞 판이 비겨서(나가리) 이번 판이 커짐',
     loser: '진 사람이 내는 점수 = 위 점수에 배수를 곱한 것'
   };
 

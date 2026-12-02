@@ -22,7 +22,7 @@
     m.mem[ANS] = 0xff;
     m.cpu.cycles = 0;
     const r = m.call(start, limit);
-    if (r.why !== "end") return { ans: null, why: r.why === "long" ? "시간 넘김(루틴이 RTS 하지 않았어요)" : r.why === "brk" ? "BRK 에서 멈춤" : "모르는 명령에서 멈춤" };
+    if (r.why !== "end") return { ans: null, why: r.why === "long" ? "시간 넘김(루틴이 RTS 안 함)" : r.why === "brk" ? "BRK 에서 멈춤" : "모르는 명령에서 멈춤" };
     return { ans: m.mem[ANS], cycles: m.cpu.cycles };
   }
 
@@ -75,7 +75,7 @@
       m.mem.set([total, soft, up, cards], IN);
       const r = ask(m, bin.start, 20000);
       if (r.ans == null) { error = r.why; return 0; }
-      if (r.ans > 1) { error = `$0280 에 0(서기)이나 1(받기)을 넣어야 해요. 지금 답: ${r.ans} (내 합 ${total}, 딜러 ${up})`; return 0; }
+      if (r.ans > 1) { error = `$0280 엔 0(서기)이나 1(받기)만. 지금 답: ${r.ans} (내 합 ${total}, 딜러 ${up})`; return 0; }
       return r.ans;
     }, seed);
     return {
@@ -161,7 +161,7 @@
       const r = ask(m, bin.start, 300000);
       if (r.ans == null) { error = r.why; return -1; }
       st.cycles += r.cycles; st.asks++;
-      if (r.ans > 80 || b[r.ans]) { error = `둘 수 없는 자리예요($0280 = ${r.ans}). 빈 점 번호 0~80 을 넣어야 해요`; return -1; }
+      if (r.ans > 80 || b[r.ans]) { error = `둘 수 없는 자리($0280 = ${r.ans}). 빈 점 번호 0~80 만`; return -1; }
       return r.ans;
     };
     const theirs = (b, who) => level.move(b, who, rnd);

@@ -59,11 +59,11 @@
     $('start').textContent = pr ? '연습 시작' : '판 시작';
     if (pr) {
       $('start').disabled = false;
-      $('setupMsg').textContent = '냥이 오가지 않고 치부책에도 남지 않습니다. 차례마다 풀이가 나옵니다.';
+      $('setupMsg').textContent = '냥이 오가지 않고 치부책에도 안 남음. 차례마다 풀이가 나옴.';
       return;
     }
     $('start').disabled = !ok;
-    $('setupMsg').textContent = !ok ? '점당 ' + fmt(r) + '은 잔액 ' + fmt(need) + ' 이상이어야 합니다.'
+    $('setupMsg').textContent = !ok ? '점당 ' + fmt(r) + '은 잔액 ' + fmt(need) + ' 이상 필요.'
       : '보증금 ' + fmt(need) + ' · ' + (mode === 'matgo' ? '7점' : '3점') + '에 남' + (t && t.carry ? ' · 나가리 뒤라 이번 판 ' + Math.pow(2, t.carry) + '배' : '');
   }
   function showSetup(on) {
@@ -132,7 +132,7 @@
     $('coach').hidden = true;
     $('practiceBar').hidden = true;
     buildOpps();
-    $('status').textContent = '「판 시작」을 누르면 패를 돌립니다.';
+    $('status').textContent = '「판 시작」을 누르면 패를 돌림';
   }
 
   function buildOpps() {
@@ -195,9 +195,9 @@
     busy = true;   // 패를 돌리는 동안에는 누르지 못함(진행이 두 갈래가 되지 않게)
     const my = token;
     for (let p = 1; p < seats.length; p++) talk(p, 'hello');
-    $('status').textContent = (state.dealer === 0 ? '내가' : nameOf(state.dealer) + ' 님이') + ' 선입니다.' + (state.carry ? ' 이번 판은 ' + Math.pow(2, state.carry) + '배!' : '');
+    $('status').textContent = (state.dealer === 0 ? '내가' : nameOf(state.dealer) + ' 님이') + ' 선.' + (state.carry ? ' 이번 판은 ' + Math.pow(2, state.carry) + '배!' : '');
     $('table').scrollIntoView({ block: 'nearest' });
-    if (practice) drawCoach('같은 달(같은 그림)끼리 짝을 지어 가져오는 놀이예요. 패를 돌리는 중…');
+    if (practice) drawCoach('같은 달(같은 그림)끼리 짝지어 가져오는 놀이. 패 돌리는 중…');
     took = 0;
     if (!practice) snd('coin-stack');
     snd('hwatu-shuffle', { delay: .1 });
@@ -395,7 +395,7 @@
       busy = true;
       controls();
       $('status').textContent = nameOf(state.turn) + ' 님 차례';
-      if (practice) drawCoach(nameOf(state.turn) + ' 님이 치는 중이에요. 어떤 패를 가져가는지 보세요.');
+      if (practice) drawCoach(nameOf(state.turn) + ' 님이 치는 중. 어떤 패를 가져가는지 봐.');
       await sleep(state.phase === 'gostop' ? 900 : practice ? 1100 : 550);
       if (my !== token) return;
       const a = AI.choose(state, seats[state.turn]), p = state.turn, origin = {};
@@ -429,10 +429,10 @@
     if (card.bonus) { act({ type: 'bonus', id }); return; }
     const trioCards = S.players[0].hand.filter(c => c.month === card.month);
     if (G.bombMonths(S, 0).includes(card.month)) {
-      ask(card.month + '월 석 장 — 폭탄?', '바닥의 한 장까지 넉 장을 먹고 2배, 피도 한 장씩 받습니다.', trioCards,
+      ask(card.month + '월 석 장 — 폭탄?', '바닥의 한 장까지 넉 장을 먹고 2배, 피도 한 장씩 받음.', trioCards,
         [['폭탄!', 'main', () => act({ type: 'bomb', month: card.month })], ['한 장만', '', () => act({ type: 'card', id })], ['그만두기', '', cancel]]);
     } else if (G.canShake(S, 0, card)) {
-      ask(card.month + '월 석 장 — 흔들까요?', '석 장을 보여 주고 냅니다. 내가 이기면 2배가 됩니다.', trioCards,
+      ask(card.month + '월 석 장 — 흔들까?', '석 장을 보여 주고 냄. 내가 이기면 2배.', trioCards,
         [['흔들기', 'main', () => act({ type: 'card', id, shake: true })], ['그냥 내기', '', () => act({ type: 'card', id })], ['그만두기', '', cancel]]);
     } else act({ type: 'card', id });
   }
@@ -444,26 +444,26 @@
     controls();
     if (practice) drawCoach();
     if (S.phase === 'play') {
-      $('status').textContent = S.players[0].hand.length ? '내 차례 — 손패를 고르세요' : '내 차례 — 「뒤집기만」을 누르세요';
+      $('status').textContent = S.players[0].hand.length ? '내 차례 — 손패를 골라' : '내 차례 — 「뒤집기만」을 눌러';
     } else if (S.phase === 'pickHand' || S.phase === 'pickDraw') {
       const drawn = S.phase === 'pickDraw', mine = drawn ? S.t.drawn : S.t.played;
-      $('status').textContent = '어느 패를 먹을지 고르세요';
+      $('status').textContent = '어느 패를 먹을지 골라';
       const help = practice ? '\n' + S.options.map(c => C.short(c) + ': ' + C.about(c, S.players[0].cap)).join('\n') +
         '\n추천: ' + C.short(H.byId(AI.choose(S, AI.PROFILES[2]).id)) : '';
-      ask((drawn ? '뒤집은 패 ' : '낸 패 ') + mine.name, '어느 것을 먹을까요?' + help, S.options,
+      ask((drawn ? '뒤집은 패 ' : '낸 패 ') + mine.name, '어느 걸 먹을까?' + help, S.options,
         null, c => act({ type: 'pick', id: c.id }));
     } else if (S.phase === 'gukjin') {
-      $('status').textContent = '국진을 어디에 둘까요?';
+      $('status').textContent = '국진을 어디에 둘까?';
       const sc = G.score({ cap: S.players[0].cap, gukjin: 'yeol' }), sp = G.score({ cap: S.players[0].cap, gukjin: 'pi' });
-      ask('9월 국진', (practice ? '국진은 둘 중 하나로 쓸 수 있는 특별한 패예요. 점수가 더 큰 쪽(같으면 쌍피)을 권해요.\n' : '') + '열끗으로 두면 열끗 ' + sc.yeol + '장 · ' + sc.total + '점, 쌍피로 쓰면 피 ' + sp.pi + '장 · ' + sp.total + '점. 한 번 정하면 바꿀 수 없습니다.',
+      ask('9월 국진', (practice ? '국진은 둘 중 하나로 쓰는 특별한 패. 점수가 더 큰 쪽(같으면 쌍피) 추천.\n' : '') + '열끗으로 두면 열끗 ' + sc.yeol + '장 · ' + sc.total + '점, 쌍피로 쓰면 피 ' + sp.pi + '장 · ' + sp.total + '점. 한 번 정하면 못 바꿈.',
         [H.byId('m09y')], [['열끗으로', '', () => act({ type: 'gukjin', as: 'yeol' })], ['쌍피로', 'main', () => act({ type: 'gukjin', as: 'pi' })]]);
     } else if (S.phase === 'gostop') {
-      $('status').textContent = '났습니다! 고 할까요, 스톱 할까요?';
+      $('status').textContent = '났다! 고? 스톱?';
       const me = S.players[0], sc = G.score(me), now = G.settle(S, 0);
       const left = me.hand.length + me.flips;
       ask(sc.total + '점 — 고? 스톱?',
         sc.items.map(i => i.label + ' ' + i.pts).join(' · ') + (practice ? '\n' + C.goStop(S)
-          : '\n지금 스톱하면 +' + fmt(now.delta[0] * rate) + ' · 남은 내 차례 ' + left + '번' + (me.go ? ' · 지금 ' + me.go + '고' : '') + '\n고를 부르고 남이 먼저 나면 고박입니다.'),
+          : '\n지금 스톱하면 +' + fmt(now.delta[0] * rate) + ' · 남은 내 차례 ' + left + '번' + (me.go ? ' · 지금 ' + me.go + '고' : '') + '\n고 부르고 남이 먼저 나면 고박.'),
         null, [[(me.go + 1) + '고!', '', () => act({ type: 'go' })], ['스톱', 'main', () => act({ type: 'stop' })]]);
     }
   }
@@ -538,8 +538,8 @@
     render();
     $('me').classList.remove('turn');
     document.querySelectorAll('.gs-opp').forEach(e => e.classList.remove('turn'));
-    $('status').textContent = r.nagari ? '나가리 — 비겼어요' : (r.winner === 0 ? '내가 났습니다.' : nameOf(r.winner) + ' 님이 났습니다.');
-    drawCoach('연습 판이 끝났어요. 계산서를 한 줄씩 읽어 보세요.');
+    $('status').textContent = r.nagari ? '나가리 — 비김' : (r.winner === 0 ? '내가 났다.' : nameOf(r.winner) + ' 님이 났다.');
+    drawCoach('연습 판 끝. 계산서를 한 줄씩 읽어 봐.');
     showSetup(true);
     setTimeout(() => { if (my === token) sheetResult(r, null, r.delta[0]); }, 700);
   }
@@ -570,21 +570,21 @@
     render();
     $('me').classList.remove('turn');
     document.querySelectorAll('.gs-opp').forEach(e => e.classList.remove('turn'));
-    $('status').textContent = r.nagari ? '나가리 — 다음 판은 ' + Math.pow(2, G.nextCarry(state)) + '배' : (r.winner === 0 ? '내가 났습니다.' : nameOf(r.winner) + ' 님이 났습니다.');
+    $('status').textContent = r.nagari ? '나가리 — 다음 판은 ' + Math.pow(2, G.nextCarry(state)) + '배' : (r.winner === 0 ? '내가 났다.' : nameOf(r.winner) + ' 님이 났다.');
     if (!r.nagari) for (let p = 1; p < seats.length; p++) talk(p, r.winner === p ? 'win' : 'lose', 5000);
     showSetup(true);
     setTimeout(() => { if (my === token) sheetResult(r, row, net); }, 700);
   }
 
   function sheetResult(r, row, net) {
-    const s = openSheet(r.nagari ? '나가리' : r.chongtong ? (r.winner === 0 ? '총통! 내가 이겼습니다' : '총통 — ' + seats[r.winner].name + ' 승') : r.winner === 0 ? '이겼습니다' : seats[r.winner].name + ' 승');
+    const s = openSheet(r.nagari ? '나가리' : r.chongtong ? (r.winner === 0 ? '총통! 내가 이김' : '총통 — ' + seats[r.winner].name + ' 승') : r.winner === 0 ? '이김' : seats[r.winner].name + ' 승');
     s.classList.add('mid');
     const got = row ? row.net : net;
     s.appendChild(h('div', 'gs-net' + (got > 0 ? ' up' : got < 0 ? ' down' : ''), practice ? (got > 0 ? '+' : '') + got + '점' : N.signed(got)));
-    if (practice) s.appendChild(h('p', null, '연습이라 냥은 오가지 않았습니다.'));
-    if (!practice && got !== net) s.appendChild(h('p', null, '셈은 ' + N.signed(net) + ' — 가진 돈만큼만 냅니다.'));
+    if (practice) s.appendChild(h('p', null, '연습이라 냥은 안 오감.'));
+    if (!practice && got !== net) s.appendChild(h('p', null, '셈은 ' + N.signed(net) + ' — 가진 돈만큼만 냄.'));
     if (r.nagari) {
-      s.appendChild(h('p', null, practice ? C.word('나가리') : '아무도 스톱하지 못했습니다. 다음 판은 ' + Math.pow(2, G.nextCarry(state)) + '배입니다.'));
+      s.appendChild(h('p', null, practice ? C.word('나가리') : '아무도 스톱 못 함. 다음 판은 ' + Math.pow(2, G.nextCarry(state)) + '배.'));
     } else {
       const table = h('table', 'gs-calc');
       const tr = (a, b, cls, why) => {
@@ -595,7 +595,7 @@
         row2.appendChild(h('td', null, b));
         table.appendChild(row2);
       };
-      if (r.chongtong) tr('총통', r.base + '점', '', '처음 받은 손에 같은 달 넉 장 — 바로 이겨요');
+      if (r.chongtong) tr('총통', r.base + '점', '', '처음 받은 손에 같은 달 넉 장 — 바로 이김');
       else {
         r.score.items.forEach(i => tr(i.label, i.pts + '점', '', C.explain(i.label)));
         tr('합', r.base + '점', 'sum', C.LINE.sum);
@@ -631,6 +631,7 @@
     box.hidden = !practice || !state;
     if (box.hidden) return;
     box.textContent = '';
+    box.scrollTop = 0;
     const line = (cls, text) => box.appendChild(h('p', cls, text));
     news.slice(-2).forEach(t => line('gs-news', t));
     if (say) line('', say);
@@ -641,9 +642,9 @@
         line('', C.about(card, me.cap));
         const what = C.ifPlay(state, card);
         if (what) line('', what);
-        line('gs-tip', '한 번 더 누르면 이 패를 냅니다. 다른 패를 누르면 그 패를 설명해요.');
+        line('gs-tip', '한 번 더 누르면 이 패를 냄. 다른 패를 누르면 그 패 설명.');
       } else {
-        line('gs-tip', '내 차례! 손패를 한 번 누르면 설명, 한 번 더 누르면 내요. 파란 테두리는 바닥에 같은 달(같은 그림)이 있어 먹을 수 있는 패예요.');
+        line('gs-tip', '내 차례! 손패를 한 번 누르면 설명, 한 번 더 누르면 냄. 파란 테두리는 바닥에 같은 달(같은 그림)이 있어 먹을 수 있는 패.');
         if (reco) line('gs-card', '추천' + (reco.card ? '(금색 테두리) ' + C.short(reco.card) : '') + ': ' + reco.why);
       }
     }
@@ -655,7 +656,7 @@
   function offerPractice() {
     if (store.get('bj.gostop.asked', false) || W.stats('gostop').rounds + W.stats('matgo').rounds > 0) return;
     store.set('bj.gostop.asked', true);
-    ask('연습으로 먼저 해 볼까요?', '냥이 걸리지 않고, 차례마다 쉬운 말로 알려 드립니다.', null,
+    ask('연습으로 먼저 해 볼까?', '냥이 안 걸리고, 차례마다 쉬운 말로 알려 줌.', null,
       [['연습하기', 'main', () => { closeSheet(); $('practice').checked = true; setupInfo(); start(); }], ['바로 하기', '', closeSheet]]);
     $('sheet').classList.add('mid');
   }

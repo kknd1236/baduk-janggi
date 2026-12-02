@@ -116,7 +116,8 @@
     return Math.min(1, t);
   }
 
-  function wantGo(s, prof) {
+  // 성격대로의 어림(배짱 · 남은 장 수 · 상대 위협)
+  function feelGo(s, prof) {
     var p = s.turn, me = s.players[p], cards = me.hand.length + me.flips;
     var risk = 0;
     s.players.forEach(function (pl, i) { if (i !== p && pl.hand.length + pl.flips > 0) risk = Math.max(risk, threat(s, pl)); });
@@ -126,11 +127,43 @@
     return chance * 0.6 + prof.bold * 0.6 - risk > 0.25 - Math.random() * 0.15;
   }
 
-  function choose(s, prof) {
+  /* 고를 부르면 대체로 얼마가 되나 — 보이지 않는 패(더미 · 남의 손)만 다시 섞어 끝까지 둬 봄(엿보기 없음).
+     돌려줌: { stop: 지금 스톱하면 내 점, go: 고 뒤 평균 내 점 } */
+  var clone = typeof structuredClone === 'function' ? structuredClone : function (o) { return JSON.parse(JSON.stringify(o)); };
+  function shuffleIn(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function rollGo(s, tries) {
+    var p = s.turn, st = clone(s), sum = 0, k, g;
+    G.apply(st, { type: 'stop' });
+    var stopV = st.result.delta[p];
+    for (k = 0; k < tries; k++) {
+      var c = clone(s), pool = c.deck.slice(), sizes = [];
+      c.players.forEach(function (pl, i) { sizes.push(pl.hand.length); if (i !== p) pool = pool.concat(pl.hand); });
+      shuffleIn(pool);
+      c.players.forEach(function (pl, i) { if (i !== p) pl.hand = pool.splice(0, sizes[i]); });
+      c.deck = pool;
+      G.apply(c, { type: 'go' });
+      for (g = 0; c.phase !== 'over' && g < 400; g++) {
+        if (c.phase === 'draw' || c.phase === 'resolve') G.step(c);
+        else G.apply(c, choose(c, PROFILES[2], true));
+      }
+      sum += c.result ? c.result.delta[p] : 0;
+    }
+    return { stop: stopV, go: sum / tries };
+  }
+
+  function wantGo(s, prof, quick) {
+    var feel = feelGo(s, prof);
+    if (!feel || quick) return feel;
+    // 배짱으로 고를 부르더라도, 굴려 본 고가 스톱의 60% 에도 못 미치면 헛고 — 어느 손님도 부르지 않음
+    var r = rollGo(s, 80);
+    return !(r.go < r.stop * 0.6);
+  }
+
+  function choose(s, prof, quick) {
     prof = prof || PROFILES[2];
     if (s.phase === 'play') return choosePlay(s, prof);
     if (s.phase === 'pickHand' || s.phase === 'pickDraw') return choosePick(s, prof);
-    if (s.phase === 'gostop') return { type: wantGo(s, prof) ? 'go' : 'stop' };
+    if (s.phase === 'gostop') return { type: wantGo(s, prof, quick) ? 'go' : 'stop' };
     if (s.phase === 'gukjin') {
       var pl = s.players[s.turn];
       return { type: 'gukjin', as: G.score({ cap: pl.cap, gukjin: null }).gukjinAsPi ? 'pi' : 'yeol' };

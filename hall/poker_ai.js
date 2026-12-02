@@ -370,10 +370,16 @@
     var nOpp = h.players.filter(function (q, i) { return i !== seat && !q.folded; }).length;
     var stackAll = p.bet + p.stack;
 
+    // 허세로 올리는 건 내 돈의 4할까지만 — 쓰레기 패로 올인하는 허세는 없음
+    var bluffTo = function (to) {
+      var r = raiseTo(h, op, to);
+      return r.to - p.bet <= stackAll * 0.4 ? r : null;
+    };
+
     if (h.street === 'preflop') {
       var order = (seat - h.button - 1 + n * 2) % n;         // 0 = 단추 바로 왼쪽, n-1 = 단추
       var pos = order === n - 1 ? 1.5 : order === n - 2 ? 0.8 : 0;
-      var score = chen(p.hole) + pos + (rnd() - 0.5) * 2;
+      var base = chen(p.hole), score = base + pos + (rnd() - 0.5) * 2;
       var level = Math.max(0, Math.log(h.currentBet / h.bb) / Math.LN2);    // 올린 판일수록 문턱이 높다
       var risk = op.toCall / Math.max(1, stackAll);                          // 내 돈 가운데 몇을 걸어야 하나
       var need = st.open + level * 1.25 + (risk > 0.25 ? 2 : 0) + (risk > 0.6 ? 1.5 : 0);
@@ -382,9 +388,9 @@
         if (score >= 15 && level >= 2.5 && rnd() < 0.6) to = op.maxTo;
         return raiseTo(h, op, to);
       }
-      if (op.canRaise && level < 0.5 && rnd() < st.bluff * 0.5) return raiseTo(h, op, h.bb * 3);
+      if (op.canRaise && level < 0.5 && rnd() < st.bluff * 0.5) { var pb = bluffTo(h.bb * 3); if (pb) return pb; }
       if (op.canCheck) return { type: 'check' };
-      if (score >= need) return { type: 'call' };
+      if (score >= need || base >= 14) return { type: 'call' };    // QQ · KK · AA 는 누가 올인해도 버리지 않음
       if (op.toCall <= h.sb && rnd() < 0.5 + st.loose * 3) return { type: 'call' };
       return passive;
     }
@@ -399,7 +405,7 @@
     if (op.canCheck) {
       if (op.canRaise) {
         if (edge > 0.3 && rnd() < st.aggr + (edge > 0.6 ? 0.15 : 0)) return raiseTo(h, op, size(edge > 0.6 ? 0.75 + rnd() * 0.25 : 0.45 + rnd() * 0.3));
-        if (rnd() < st.bluff / Math.max(1, nOpp)) return raiseTo(h, op, size(0.4 + rnd() * 0.6));
+        if (rnd() < st.bluff / Math.max(1, nOpp)) { var cb = bluffTo(size(0.4 + rnd() * 0.6)); if (cb) return cb; }
       }
       return { type: 'check' };
     }
@@ -411,7 +417,9 @@
     }
     var margin = st.loose - (commit > 0.4 ? 0.08 : 0);
     if (real + margin >= odds) return { type: 'call' };
-    if (op.canRaise && commit < 0.25 && nOpp === 1 && rnd() < st.bluff * 0.4) return raiseTo(h, op, size(0.8));
+    // 거의 이긴 패(아무 패를 든 상대에게 9할 넘게 이김)는 얼마를 걸어와도 받는다
+    if (eq >= 0.9) return { type: 'call' };
+    if (op.canRaise && commit < 0.25 && nOpp === 1 && rnd() < st.bluff * 0.4) { var rb = bluffTo(size(0.8)); if (rb) return rb; }
     return passive;
   }
 
@@ -439,7 +447,7 @@
       var start = score >= 10 ? 'great' : score >= 7 ? 'good' : 'poor';
       if (op.canRaise && score >= 10 && level < 1.5) return raise(h.currentBet * 3, 'great');
       if (op.canCheck) return done('check', 'free');
-      if (score >= 7 + level * 1.25 + (commit > 0.25 ? 3 : 0)) return done('call', start);
+      if (score >= 7 + level * 1.25 + (commit > 0.25 ? 3 : 0) || chen(p.hole) >= 14) return done('call', start);
       return done('fold', score >= 7 ? 'pricey' : 'poor');
     }
     var size = op.currentBet + (op.pot + op.toCall) * 0.5;
@@ -448,7 +456,7 @@
       return done('check', 'free');
     }
     if (op.canRaise && out.edge > 0.65) return raise(size, 'strong');
-    if (real >= out.odds + (commit > 0.4 ? 0.08 : 0)) return done('call', 'odds');
+    if (real >= out.odds + (commit > 0.4 ? 0.08 : 0) || eq >= 0.9) return done('call', 'odds');
     return done('fold', 'odds');
   }
 

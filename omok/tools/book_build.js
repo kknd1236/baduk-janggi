@@ -123,7 +123,7 @@ function svg(fig, id) {
   for (const n of list(fig.b)) stones.set(n, 1);
   for (const n of list(fig.w)) stones.set(n, 2);
   const num = fig.n || {}, txt = fig.t || {};
-  const used = [...stones.keys(), ...list(fig.x), ...list(fig.o), ...Object.keys(num), ...Object.keys(txt)];
+  const used = [...stones.keys(), ...list(fig.x), ...list(fig.o), ...Object.keys(num), ...Object.keys(txt), ...list(fig.box)];
   const xy = n => { const i = P(n); return [i % 15, (i / 15) | 0]; };
   let x0 = 14, x1 = 0, y0 = 14, y1 = 0;
   for (const n of used) { const [x, y] = xy(n); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -147,6 +147,10 @@ function svg(fig, id) {
   for (const i of STAR) { const x = i % 15, y = (i / 15) | 0; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="3.5" fill="#3a2a12"/>`); }
   for (let x = x0; x <= x1; x++) o.push(`<text x="${X(x)}" y="${h - 6}" font-size="13" text-anchor="middle" fill="#3a2a12">${R.COLS[x]}</text>`);
   for (let y = y0; y <= y1; y++) o.push(`<text x="12" y="${Y(y) + 4.5}" font-size="13" text-anchor="middle" fill="#3a2a12">${15 - y}</text>`);
+  if (fig.box) {   // 12-03: 네모 테두리(두 모서리 자리) — 04 「흑 3수는 5×5 안」
+    const [[ax, ay], [bx, by]] = list(fig.box).map(xy), h2 = C / 2;
+    o.push(`<rect x="${X(Math.min(ax, bx)) - h2}" y="${Y(Math.min(ay, by)) - h2}" width="${(Math.abs(bx - ax) + 1) * C}" height="${(Math.abs(by - ay) + 1) * C}" rx="6" fill="#fff4cf" fill-opacity=".35" stroke="#8a5a00" stroke-width="2" stroke-dasharray="6 4"/>`);
+  }
   for (const [n, c] of stones) {
     const [x, y] = xy(n);
     o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="15" fill="${c === 1 ? "#181818" : "#fbfaf5"}" stroke="${c === 1 ? "#000" : "#4a4030"}" stroke-width="1"/>`);
@@ -388,6 +392,16 @@ figure("03-q3", { b: "K7 K8 K9 L10 M10", w: "K6", title: "문제 3" }, b => {
   same("답 전부", d, DEFQ3);
 });
 
+// 12-03: 두 줄이 만날 점에 먼저 — 흑 G8 H8(가로) · K10 K11(세로)이 만나는 K8. 백 L7 M6 과 이어짐
+figure("03-08", { b: "G8 H8 K10 K11", w: "L7 M6", o: "K8", title: "멀리서 미리 막기 — 흑 두 줄이 만나는 K8에 백이 먼저" }, b => {
+  const s = shape(b, "K8", 1, "free");
+  ok("흑 K8 은 삼 둘(자유룰 삼삼)", s.threes >= 2, s);
+  ok("흑 K8 은 렌주룰에선 금수", forb(b, "K8", 1, "renju"));
+  const x = put(b, "K8", 2);
+  ok("백 K8 은 백 돌 셋으로 이어짐", R.run(x, P("K8"), 2, [1, -1]).length === 3 || R.run(x, P("K8"), 2, [1, 1]).length === 3);
+  ok("백 K8 뒤 흑에게 삼삼 · 사삼 자리 없음(자유룰)", empties(x).every(i => { const t = R.shape(x, i, 1, "free"); return t.five || (t.threes + t.fours) < 2; }));
+});
+
 // ═══ 04 포석 ═══
 // 26주형: 흑 1 = H8, 백 2 = H9(직접) · J9(간접), 흑 3 = 아래 13곳
 const DIRECT = "H10 J10 K10 J9 K9 J8 K8 H7 J7 K7 H6 J6 K6".split(" ");
@@ -416,6 +430,10 @@ figure("04-01", { b: "H8", n: { H9: [2, 2] }, t: letters(DIRECT), title: "직접
 figure("04-02", { b: "H8", n: { J9: [2, 2] }, t: letters(INDIRECT), title: "간접주형 3수 자리" }, () => {
   openingCheck(INDIRECT, "J9", (dx, dy) => [-dy, -dx]);   // H8-J9 대각선 거울
   same("포월 = 간접 7번 = J7", [INAME[6], INDIRECT[6]], ["포월", "J7"]);
+});
+// 12-03: 처음 세 수 — 백 2는 천원 둘레 8곳(직접 · 간접), 흑 3은 5×5 안
+figure("04-09", { b: "H8", t: { H9: "직", G8: "직", J8: "직", H7: "직", G9: "간", J9: "간", G7: "간", J7: "간" }, box: "F10 K6", title: "처음 세 수 — 백 2 자리(직접 · 간접)와 흑 3의 5×5 네모" }, () => {
+  ok("천원 H8", P("H8") === 7 * 15 + 7);
 });
 figure("04-03", { n: { H8: [1, 1], H9: [2, 2], J9: [3, 1] }, title: "화월" }, () => {
   same("화월 3수", DIRECT[DNAME.indexOf("화월")], "J9");
@@ -546,6 +564,7 @@ current = "md";
 const APP = ["omok_play.html", "omok_puzzle.html", "omok.html"].map(n => path.join(ROOT, "..", "hall", n));   // 메인 세션이 만드는 방
 const mds = [path.join(ROOT, "README.md"), ...Object.values(CH).map(d => path.join(ROOT, d, "README.md"))];
 const used = new Set();
+for (const f of ["06-plan/img/06-d1.svg"]) { const t = path.join(ROOT, f); ok("손그림 있음 " + f, fs.existsSync(t)); made.add(t); }   // 12-03: 손그림 도식(docs/baduk/tools/textbook/diagrams.js)
 for (const md of mds) {
   if (!fs.existsSync(md)) { ok("글 있음 " + path.relative(ROOT, md), false); continue; }
   const text = fs.readFileSync(md, "utf8"), rel = path.relative(ROOT, md);

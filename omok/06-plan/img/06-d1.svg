@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 262" width="460" height="262" role="img" font-family="sans-serif">
+<title>오목 연습 계획 — 하루 20분(다시 보기 5 · 묘수풀이 5 · 한 판 10), 4주 목표, 세 판에 두 판이면 한 단계 위</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5326"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="460" height="262" rx="6" fill="#fbf6ea"/>
+<text x="16" y="24" font-size="15" font-weight="700" fill="#3a2a12">하루 20분쯤</text>
+<text x="444" y="24" font-size="12" text-anchor="end" fill="#6b5326">자주 하는 게 많이 하는 것보다 좋아요</text>
+<rect x="17" y="36" width="105" height="46" rx="4" fill="#8a5a00"/>
+<text x="69.5" y="55" font-size="14" text-anchor="middle" font-weight="700" fill="#fff">5분</text>
+<text x="69.5" y="73" font-size="11.5" text-anchor="middle" fill="#fff">틀린 모양 다시 보기</text>
+<rect x="124" y="36" width="105" height="46" rx="4" fill="#2b5c8a"/>
+<text x="176.5" y="55" font-size="14" text-anchor="middle" font-weight="700" fill="#fff">5분</text>
+<text x="176.5" y="73" font-size="11.5" text-anchor="middle" fill="#fff">묘수풀이</text>
+<rect x="231" y="36" width="212" height="46" rx="4" fill="#1f5f4a"/>
+<text x="337" y="55" font-size="14" text-anchor="middle" font-weight="700" fill="#fff">10분</text>
+<text x="337" y="73" font-size="11.5" text-anchor="middle" fill="#fff">한 판 + 되짚기</text>
+<rect x="16" y="100" width="102.5" height="92" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="67.25" y="120" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">1주</text>
+<text x="67.25" y="142" font-size="11.5" text-anchor="middle" fill="#3a2a12">다섯 · 사 · 삼</text>
+<text x="67.25" y="158" font-size="11.5" text-anchor="middle" fill="#3a2a12">알아보기</text>
+<text x="67.25" y="180" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">자유룰 하루 2판</text>
+<line x1="119.5" y1="146" x2="124.5" y2="146" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="124.5" y="100" width="102.5" height="92" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="175.75" y="120" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">2주</text>
+<text x="175.75" y="142" font-size="11.5" text-anchor="middle" fill="#3a2a12">사삼 만들기</text>
+<text x="175.75" y="158" font-size="11.5" text-anchor="middle" fill="#3a2a12">삼 · 사 막기</text>
+<text x="175.75" y="180" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">묘수풀이 + 1판</text>
+<line x1="228" y1="146" x2="233" y2="146" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="233" y="100" width="102.5" height="92" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="284.25" y="120" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">3주</text>
+<text x="284.25" y="142" font-size="11.5" text-anchor="middle" fill="#3a2a12">렌주룰 금수</text>
+<text x="284.25" y="158" font-size="11.5" text-anchor="middle" fill="#3a2a12">주형 이름</text>
+<text x="284.25" y="180" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">흑 · 백 번갈아</text>
+<line x1="336.5" y1="146" x2="341.5" y2="146" stroke="#6b5326" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="341.5" y="100" width="102.5" height="92" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="392.75" y="120" font-size="13" text-anchor="middle" font-weight="700" fill="#6b5326">4주</text>
+<text x="392.75" y="142" font-size="11.5" text-anchor="middle" fill="#3a2a12">VCF 읽기</text>
+<text x="392.75" y="158" font-size="11.5" text-anchor="middle" fill="#3a2a12">금수 이용</text>
+<text x="392.75" y="180" font-size="11" text-anchor="middle" font-weight="700" fill="#1f5f4a">묘수풀이 + 되짚기</text>
+<rect x="14" y="208" width="432" height="42" rx="6" fill="#efe4c8" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="230" y="234" font-size="12.5" text-anchor="middle" font-weight="700" fill="#3a2a12">세 판에 두 판쯤 이기면 한 단계 위 · 흑과 백을 둘 다 해 보기</text>
+</svg>

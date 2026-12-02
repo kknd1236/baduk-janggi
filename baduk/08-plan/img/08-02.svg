@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 398" width="460" height="398" role="img" font-family="sans-serif">
+<title>12주 큰 그림 — 4주 · 8주는 약점 주간, 12주는 점검 주간, 접바둑은 4점 → 3점 → 2~3점 → 호선</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5326"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="460" height="398" rx="6" fill="#fbf6ea"/>
+<text x="16" y="22" font-size="15" font-weight="700" fill="#3a2a12">12주: 5급 → 1급</text>
+<text x="444" y="22" font-size="12" text-anchor="end" fill="#6b5326">● = AI 와 접바둑 점수</text>
+<text x="85" y="42" font-size="12" text-anchor="middle" font-weight="700" fill="#6b5326">1~4주</text>
+<text x="235" y="42" font-size="12" text-anchor="middle" font-weight="700" fill="#6b5326">5~8주</text>
+<text x="385" y="42" font-size="12" text-anchor="middle" font-weight="700" fill="#6b5326">9~12주</text>
+<rect x="15" y="50" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="25" y="69" font-size="12" font-weight="700" fill="#6b5326">1주</text>
+<text x="59" y="69" font-size="12.5" fill="#3a2a12">01 기초 점검</text>
+<circle cx="33" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="50" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="67" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="84" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="145" y="97" font-size="12" text-anchor="end" fill="#6b5326">4점</text>
+<rect x="15" y="118" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="25" y="137" font-size="12" font-weight="700" fill="#6b5326">2주</text>
+<text x="59" y="137" font-size="12.5" fill="#3a2a12">02 포석 순서</text>
+<circle cx="33" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="50" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="67" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="84" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="145" y="165" font-size="12" text-anchor="end" fill="#6b5326">4점</text>
+<rect x="15" y="186" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="25" y="205" font-size="12" font-weight="700" fill="#6b5326">3주</text>
+<text x="59" y="205" font-size="12.5" fill="#3a2a12">03 정석 1~3</text>
+<circle cx="33" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="50" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="67" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="84" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="145" y="233" font-size="12" text-anchor="end" fill="#6b5326">4점</text>
+<rect x="15" y="254" width="140" height="62" rx="6" fill="#f3d9a4" stroke="#8a5a00" stroke-width="2"/>
+<text x="25" y="273" font-size="12" font-weight="700" fill="#6b5326">4주</text>
+<text x="59" y="273" font-size="12.5" font-weight="700" fill="#3a2a12">약점 주간 ①</text>
+<circle cx="33" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="50" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="67" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="84" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="145" y="301" font-size="12" text-anchor="end" fill="#6b5326">4점</text>
+<rect x="165" y="50" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="175" y="69" font-size="12" font-weight="700" fill="#6b5326">5주</text>
+<text x="209" y="69" font-size="12.5" fill="#3a2a12">04 약한 돌</text>
+<circle cx="183" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="200" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="217" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="295" y="97" font-size="12" text-anchor="end" fill="#6b5326">3점</text>
+<rect x="165" y="118" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="175" y="137" font-size="12" font-weight="700" fill="#6b5326">6주</text>
+<text x="209" y="137" font-size="12.5" fill="#3a2a12">04 공격 · 타개</text>
+<circle cx="183" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="200" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="217" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="295" y="165" font-size="12" text-anchor="end" fill="#6b5326">3점</text>
+<rect x="165" y="186" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="175" y="205" font-size="12" font-weight="700" fill="#6b5326">7주</text>
+<text x="209" y="205" font-size="12.5" fill="#3a2a12">05 눈 · 수상전</text>
+<circle cx="183" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="200" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="217" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="295" y="233" font-size="12" text-anchor="end" fill="#6b5326">2~3점</text>
+<rect x="165" y="254" width="140" height="62" rx="6" fill="#f3d9a4" stroke="#8a5a00" stroke-width="2"/>
+<text x="175" y="273" font-size="12" font-weight="700" fill="#6b5326">8주</text>
+<text x="209" y="273" font-size="12.5" font-weight="700" fill="#3a2a12">약점 주간 ②</text>
+<circle cx="183" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="200" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="217" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<text x="295" y="301" font-size="12" text-anchor="end" fill="#6b5326">2~3점</text>
+<rect x="315" y="50" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="325" y="69" font-size="12" font-weight="700" fill="#6b5326">9주</text>
+<text x="359" y="69" font-size="12.5" fill="#3a2a12">06 끝내기 순서</text>
+<circle cx="333" cy="92" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="350" cy="92" r="7" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<text x="445" y="97" font-size="12" text-anchor="end" font-weight="700" fill="#1f5f4a">호선</text>
+<rect x="315" y="118" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="325" y="137" font-size="12" font-weight="700" fill="#6b5326">10주</text>
+<text x="359" y="137" font-size="12.5" fill="#3a2a12">07 기보 맞히기</text>
+<circle cx="333" cy="160" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="350" cy="160" r="7" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<text x="445" y="165" font-size="12" text-anchor="end" font-weight="700" fill="#1f5f4a">호선</text>
+<rect x="315" y="186" width="140" height="62" rx="6" fill="#fff" stroke="#c9b48a" stroke-width="1.2"/>
+<text x="325" y="205" font-size="12" font-weight="700" fill="#6b5326">11주</text>
+<text x="359" y="205" font-size="12.5" fill="#3a2a12">전체 복습</text>
+<circle cx="333" cy="228" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="350" cy="228" r="7" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<text x="445" y="233" font-size="12" text-anchor="end" font-weight="700" fill="#1f5f4a">호선</text>
+<rect x="315" y="254" width="140" height="62" rx="6" fill="#d6e8dc" stroke="#1f5f4a" stroke-width="2"/>
+<text x="325" y="273" font-size="12" font-weight="700" fill="#6b5326">12주</text>
+<text x="359" y="273" font-size="12.5" font-weight="700" fill="#3a2a12">점검 주간</text>
+<circle cx="333" cy="296" r="7" fill="#181818" stroke="#000" stroke-width="1"/>
+<circle cx="350" cy="296" r="7" fill="#fbfaf5" stroke="#4a4030" stroke-width="1"/>
+<text x="445" y="301" font-size="12" text-anchor="end" font-weight="700" fill="#1f5f4a">호선</text>
+<rect x="14" y="328" width="432" height="58" rx="6" fill="#efe4c8" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="230" y="350" font-size="13" text-anchor="middle" font-weight="700" fill="#1f5f4a">같은 점수 5판 중 4승 → 한 점 줄이기</text>
+<text x="230" y="372" font-size="13" text-anchor="middle" font-weight="700" fill="#b3261e">5판 중 0승 → 한 점 늘리기 (표보다 이 규칙이 먼저)</text>
+</svg>
