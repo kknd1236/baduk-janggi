@@ -325,7 +325,10 @@
     });
     const btns = $('handBtns');
     btns.textContent = '';
-    if (turn && S.phase === 'play' && me.flips > 0) btns.appendChild(button('뒤집기만 (' + me.flips + '번 남음)', 'nori-upright', () => act({ type: 'flip' })));
+    if (turn && S.phase === 'play' && me.flips > 0) {
+      btns.appendChild(button('뒤집기만 (' + me.flips + '번 남음)', 'nori-upright', () => act({ type: 'flip' })));
+      btns.scrollIntoView({ block: 'nearest' });   // 휴대폰: 판 바닥 아래에 숨지 않게
+    }
   }
 
   /* ── 일어난 일 보여 주기 ── */

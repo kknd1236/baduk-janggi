@@ -45,6 +45,10 @@
     return `<g class="jp${p.sel ? " sel" : ""}" data-id="${p.id ?? ""}" transform="translate(${X(p.x)} ${Y(p.y)})"><g class="jpi">` + shadow + face +
       `<text text-anchor="middle" dominant-baseline="central" font-family="Song Myung, Gowun Batang, serif" font-size="${r * 1.15}" fill="${col}">${(p.side === "han" ? HAN : CHO)[p.t]}</text></g></g>`;
   }
+  const NAME = { R: "차", C: "포", H: "마", E: "상", A: "사", K: "궁" };
+  const pname = p => p.t === "P" ? (p.side === "han" ? "병" : "졸") : NAME[p.t] || "";
+  // 누르는 칸: 말 · 점의 그림보다 넓게 교차점 한 칸 전체(47.5) — 휴대폰에서 손끝이 조금 빗나가도 맞는다(2026-12-02)
+  const HIT = `<rect class="jhit" x="${-C / 2}" y="${-C / 2}" width="${C}" height="${C}" fill="transparent"/>`;
   const star = ([x, y]) => `<text x="${X(x)}" y="${Y(y) + 1}" text-anchor="middle" dominant-baseline="central" font-size="30" fill="#d8a21a" stroke="#7a5a10" stroke-width=".8" class="jstar">★</text>`;
 
   let seq = 0;
@@ -75,7 +79,7 @@
         (o.dots || []).forEach(d => {
           const g = document.createElementNS(NS, "g");
           g.setAttribute("class", "jdot"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", d.label);
-          g.innerHTML = `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="22" fill="transparent"/>` +
+          g.innerHTML = `<rect x="${X(d.x) - C / 2}" y="${Y(d.y) - C / 2}" width="${C}" height="${C}" fill="transparent"/>` +
             (d.cap ? `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="25" fill="none" stroke="rgba(31,95,74,.8)" stroke-width="3"/>` : `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="8" fill="rgba(31,95,74,.55)"/>`);
           g.addEventListener("click", d.on);
           g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.on(); } });
@@ -83,7 +87,10 @@
         });
         (o.pick || []).forEach(p => { // 고를 수 있는 내 말
           const g = svg.querySelector(`.jp[data-id="${p.id}"]`); if (!g) return;
-          g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", p.label); g.style.cursor = "pointer";
+          const pc = (o.pieces || []).find(q => String(q.id) === String(p.id)), nm = pc ? pname(pc) : "";
+          g.insertAdjacentHTML("afterbegin", HIT);
+          g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", nm && !p.label.includes(nm) ? nm + " — " + p.label : p.label); g.style.cursor = "pointer";
+          if (pc && pc.sel) g.setAttribute("aria-pressed", "true");
           g.addEventListener("click", p.on);
           g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.on(); } });
         });

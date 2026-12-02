@@ -270,6 +270,8 @@
     });
     if (ghost >= 0 && view === null) {
       const cx = PAD + (ghost % N) * CELL, cy = PAD + ((ghost / N) | 0) * CELL;
+      // 십자 안내선 — 작은 화면에서 고른 줄 · 칸이 한눈에 보이게
+      el("path", { d: `M${PAD} ${cy}H${PAD + (N - 1) * CELL}M${cx} ${PAD}V${PAD + (N - 1) * CELL}`, stroke: "#b8322a", "stroke-width": 1.6, opacity: .55, "pointer-events": "none" }, svg);
       el("circle", { cx, cy, r: R, fill: g.toPlay === 1 ? "url(#prB)" : "url(#prW)", opacity: .55 }, svg);
       el("circle", { cx, cy, r: R + 2, fill: "none", stroke: "#b8322a", "stroke-width": 2, "stroke-dasharray": "3 3" }, svg);
     }
@@ -404,7 +406,7 @@
   function getWorker() {
     if (workerReady) return workerReady;
     workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=11", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      worker = new Worker(new URL("play_net.js?v=12", location.href)); // v: 바꾸면 옛 사본을 안 씀
       worker.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
@@ -1003,7 +1005,7 @@
       box.appendChild(chips("AI 세기", "rank", list.map(r => ({ v: r, t: rankName(r) }))));
       box.appendChild(h("p", "sub pr-plan", S.opp === "ai"
         ? "9급~5단은 그 급수 사람이 둘 법한 수(KataGo 사람 흉내 모델). <b>프로</b>는 2023년 프로 기보 흉내에 수읽기를 더함, <b>최강</b>은 KataGo 그대로(프로보다 훨씬 셈). 프로 · 최강은 한 수에 몇 초."
-        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 19줄로 두어 맞췄어요(7급 · 8급 · 4단은 이웃 급수 사이 값). 3단~5단은 KataGo 흉내보다 조금 센 편이에요."));
+        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 19줄로 두어 맞췄어요. 6급~8급은 세기 차이가 작고, 3단~5단은 KataGo 흉내보다 조금 센 편이에요."));
     }
     if (ava()) {   // 흑 · 백 AI 고르기(고르기 칸) · 빠르기
       const opts = [].concat(webOK() ? RANKS.map(r => ["web:" + r, "브라우저 AI " + rankName(r)]) : [], aiReady() ? kgRanks().map(r => ["ai:" + r, "KataGo " + rankName(r)]) : []);
@@ -1116,7 +1118,8 @@
             <div class="pr-advice" data-pane="advice" role="tabpanel" hidden></div>
             <div class="pr-gamesbox" data-pane="games" role="tabpanel" hidden></div>
             <div data-pane="play" role="tabpanel">
-            <div class="row pr-confirm" hidden><button class="btn pr-place" type="button" data-act="place">여기 착점</button><button class="btn" type="button" data-act="unghost">취소</button></div>
+            <div class="row pr-confirm" hidden><button class="btn pr-place" type="button" data-act="place">여기 착점</button><button class="btn" type="button" data-act="unghost">취소</button>
+              <span class="pr-nudge" role="group" aria-label="고른 자리를 한 칸씩 옮기기"><button class="btn" type="button" data-nudge="-1,0" aria-label="왼쪽으로 한 칸">◀</button><button class="btn" type="button" data-nudge="0,-1" aria-label="위로 한 칸">▲</button><button class="btn" type="button" data-nudge="0,1" aria-label="아래로 한 칸">▼</button><button class="btn" type="button" data-nudge="1,0" aria-label="오른쪽으로 한 칸">▶</button></span></div>
             <div class="pr-scorebox" hidden></div>
             <div class="row pr-scoreacts" hidden><button class="btn pr-place" type="button" data-act="scoreok">계가 확정</button><button class="btn" type="button" data-act="scoreno">이어 두기</button></div>
             <div class="row pr-acts">
@@ -1167,6 +1170,19 @@
     svg.addEventListener("focus", () => g && cursor >= 0 && drawBoard()); svg.addEventListener("blur", () => g && cursor >= 0 && drawBoard());
     act("place").addEventListener("click", () => { if (ghost >= 0) commit(ghost); });
     act("unghost").addEventListener("click", () => { ghost = -1; drawBoard(); renderConfirm(); say("취소했어요."); });
+    // 휴대폰 19줄은 한 칸이 손가락보다 작다 — 빗나간 자리를 다시 누르지 않고 한 칸씩 옮긴다(둘 수 없는 자리는 건너뜀, 2026-12-02)
+    ui.confirm.querySelector(".pr-nudge").addEventListener("click", e => {
+      const b = e.target.closest("[data-nudge]"); if (!b || ghost < 0 || !g) return;
+      const [dx, dy] = b.dataset.nudge.split(",").map(Number), N = g.N;
+      let x = ghost % N, y = (ghost / N) | 0;
+      for (;;) {
+        x += dx; y += dy;
+        if (x < 0 || y < 0 || x >= N || y >= N) { say("더 옮길 자리가 없어요(판 끝)."); return; }
+        const i = y * N + x;
+        if (!g.tryPlay(i, g.toPlay).err) { ghost = i; break; }
+      }
+      clack(true); drawBoard(); renderConfirm(); say(`${GB.label(ghost, N)} 에 둘까요? [여기 착점]`);
+    });
     act("pass").addEventListener("click", doPass);
     act("undo").addEventListener("click", undo);
     act("score").addEventListener("click", () => { if (!g.over && !busy) { stopClock(); enterScoring(); } });

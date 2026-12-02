@@ -829,3 +829,20 @@ html:has(.pr-game:not([hidden])) .jp-rec { max-height: none; min-height: 3em; }
   html:has(.pr-game:not([hidden])) .pr-side .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
   html:has(.pr-game:not([hidden])) .pr-side .chip { min-height: 28px; }
 }
+
+/* ══ 휴대폰 터치 · 접근성 (2026-12-02, 사용자 요청: 모바일에서도 바둑 · 장기 · 화투를 원활하게) ══
+   · 두 번 눌러 착점(바둑) · 두 번 눌러 내기(화투)가 iOS 의 「두 번 눌러 확대」로 새지 않게 — 누르는 것과 판은 touch-action: manipulation(밀기 · 두 손가락 확대는 그대로)
+   · 판을 누를 때 회색 번쩍임 없앰, 장기 말 · 바둑 「한 칸씩 옮기기」 단추는 손끝 크기 */
+button, a, label, select, summary, .btn, .chip, .room, .mi,
+.pr-board svg, .jp-board svg, .jboard svg, .jp-pv svg { touch-action: manipulation; }
+.pr-board svg, .jp-board svg, .jboard svg { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.jp[role="button"]:focus { outline: none; }
+.jp[role="button"]:focus-visible .jpi { filter: drop-shadow(0 0 2px #d8a21a) drop-shadow(0 0 4px #d8a21a); }
+.pr-confirm { flex-wrap: wrap; align-items: center; }
+.pr-nudge { display: inline-flex; gap: 4px; margin-left: auto; }
+.pr-nudge .btn { min-width: 40px; min-height: 40px; padding: 0; justify-content: center; font-size: 14px; }
+@media (pointer: fine) { .pr-nudge { display: none; } }   /* 마우스는 정확하니 화살표 칸은 손가락 화면에서만(키보드는 판의 화살표 키) */
+@media (orientation: portrait) and (max-width: 520px) {
+  html:has(.pr-game:not([hidden])) .pr-confirm .btn { min-height: 40px; }
+  html:has(.pr-game:not([hidden])) .pr-nudge .btn { min-width: 38px; }
+}

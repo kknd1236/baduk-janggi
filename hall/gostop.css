@@ -163,3 +163,8 @@
 .gs-sheet { border-width: 1px; box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(176,141,74,.5), 0 16px 40px rgba(0,0,0,.5); }
 .gs-badge.pt { background: #efe3c2; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
 .hw.is-hint .hw-face { box-shadow: 0 0 0 1.5px rgba(170,215,245,.9), 0 3px 0 #560d09, 0 0 6px 1px rgba(143,208,255,.45); }
+
+/* 세로 휴대폰(2026-12-02): 손패 7장을 한 줄에 — 두 줄이면 판 바닥이 넘쳐 「뒤집기만」 단추가 아래로 숨었다. 패 42px 은 손끝 크기(42×67) */
+@media (max-width: 520px) and (orientation: portrait) {
+  .gs-hand { --hw-w: 42px; gap: 8px 5px; max-width: none; }
+}

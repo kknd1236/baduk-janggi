@@ -164,7 +164,7 @@
     const pos = { N: g.N, board: Array.from(g.board), ko: g.ko, toPlay: g.toPlay, komi: g.komi, setupB: g.setup.b.length, setupW: g.setup.w.length,
       moves: g.moves.map(m => ({ c: m.c, i: m.i })), prev: [sn[sn.length - 1], sn[sn.length - 2]].filter(Boolean).map(q => ({ board: Array.from(q.board), ko: q.ko })) };
     return new Promise((res, rej) => {
-      const wk = new Worker("play_net.js?v=11");
+      const wk = new Worker("play_net.js?v=12");
       const t = setTimeout(() => done(new Error("시간 초과")), 90000);
       const done = (err, v) => { clearTimeout(t); wk.terminate(); err ? rej(err) : res(v); };
       wk.onerror = e => done(new Error(e.message || "워커 오류"));
