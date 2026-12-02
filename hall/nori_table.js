@@ -237,6 +237,21 @@
     var T = { game: games[0], recovered: recovered };
 
     var strip = h('div', 'nt-strip');
+    // 나가기는 띠 맨 앞에(휴대폰에서 바로가기 막대 끝에 숨던 것, 2026-12-02) — 판이 걸려 있으면 nav.js 의 확인 창이 묻는다
+    function guardOld(e) {   // nav.js 가 없을 때만 일한다(있으면 그쪽이 먼저 잡고 여기까지 오지 않음)
+      if (T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
+    }
+    var exitA = h('a', 'nbtn nt-exit');
+    exitA.href = 'nori.html'; exitA.setAttribute('data-exit', ''); exitA.setAttribute('aria-label', '놀이판으로 나가기');
+    exitA.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>놀이판</span>';
+    exitA.addEventListener('click', guardOld);
+    strip.appendChild(exitA);
+    window.BJNavGuard = function () {
+      if (!T.playing()) return null;
+      var s = T.atStake();
+      return { title: '판이 아직 끝나지 않았어요', body: '지금 나가면 이번 판에 건 ' + (s > 0 ? fmt(s) : '돈') + '을 잃은 것으로 칩니다. 다시 와도 이 판은 이어지지 않아요.',
+        ok: '그래도 나가기', cancel: '판 계속하기', danger: true };
+    };
     function num(label, cls) {
       var d = h('div', 'nt-num ' + cls);
       d.appendChild(h('small', null, label));
@@ -248,12 +263,10 @@
     var balEl = num('지금 자산', 'bal'), stakeEl = num('이번 판', 'stake');
     var links = h('nav', 'nt-links');
     links.setAttribute('aria-label', '놀이판 길');
-    [['ledger.html', '치부책'], ['nori.html', '놀이판으로']].forEach(function (x) {
+    [['ledger.html', '치부책']].forEach(function (x) {
       var a = h('a', 'nbtn', x[1]);
       a.href = x[0];
-      a.addEventListener('click', function (e) {
-        if (T.playing() && !window.confirm('판이 끝나지 않았습니다. 나갔다가 다시 오면 건 돈을 잃은 것으로 칩니다. 나갈까요?')) e.preventDefault();
-      });
+      a.addEventListener('click', guardOld);
       links.appendChild(a);
     });
     links.appendChild(viewToggle());

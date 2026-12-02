@@ -307,3 +307,12 @@ html.vd-room body { padding: 0; }
 /* 숨은(opacity 0) 알림 · 말풍선에도 유리 흐림이 비쳐 회색 알약이 남던 것 — 보일 때만 흐림 */
 .amb-toast:not(.show), .scene .tip:not(.show), .scene .toast:not(.show) { -webkit-backdrop-filter: none; backdrop-filter: none; visibility: hidden; }
 @media (max-width: 640px) { .stage-menu .mi.go::after { content: none; } }
+/* 나가기(← 대청)는 메뉴 맨 앞에 붙박이 — 가로로 밀어도 늘 보이고, 다른 칸과 다르게 생김(2026-12-02 나가기 점검) */
+.stage-menu .mi.exit { position: sticky; left: 0; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding-left: 10px;
+  background: #f3ead8; color: #1e1b17; font-weight: 600; box-shadow: 8px 0 12px -4px rgba(20, 16, 12, .9); }
+.stage-menu .mi.exit svg { width: 16px; height: 16px; flex: none; }
+.stage-menu .mi.exit:hover, .stage-menu .mi.exit:focus-visible { background: #fff; }
+.stage-menu .mi.exit:focus-visible { outline: 3px solid #e9cf8a; outline-offset: 2px; }
+.stage-menu .mi.exit + .mi { margin-left: 4px; }
+/* 창(사활 · 박보 …)이 열려 있으면 곡 알림이 창 머리(제목 · ✕)를 가렸다 — 창이 열린 동안은 알림을 띄우지 않음(2026-12-02) */
+html.win-open .amb-toast { visibility: hidden; opacity: 0; }

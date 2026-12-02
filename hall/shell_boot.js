@@ -35,3 +35,12 @@
   }, true);
 })();
 
+/* 공용 길잡이 nav.js(나가기 통일 · 떠 있는 나가기 · 나가기 확인 창, 2026-12-02) — 이 파일이 있는 폴더에서 함께 불러온다. */
+(function () {
+  try {
+    var me = document.currentScript && document.currentScript.src;
+    var s = document.createElement("script");
+    s.src = me ? me.replace(/shell_boot\.js([?#].*)?$/, "nav.js") : "nav.js";
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();

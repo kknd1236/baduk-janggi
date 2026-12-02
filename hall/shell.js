@@ -52,6 +52,8 @@
   const back = () => {
     const w = W();
     try { if (w && w.Win && w.Win.back && w.Win.back()) return "page"; } catch (e) {}
+    // 방마다 제 「나가기」(← 바둑방 · ← 놀이판 …)로 — 판이 걸려 있으면 그 방의 확인 창을 거친다(nav.js)
+    try { if (w && w.BJNav && w.BJNav.back()) return "page"; } catch (e) {}
     try {
       const pg = w && w.location.pathname.split("/").pop();
       if (w && pg && pg !== "index.html") { w.location.href = "index.html"; return "page"; }

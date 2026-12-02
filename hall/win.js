@@ -76,9 +76,12 @@
   function menu(items, title) {
     menuEl = h("nav", "stage-menu"); menuEl.setAttribute("aria-label", "이 방에서 할 일");
     if (title) menuEl.append(h("span", "stage-title", title));
+    // 나가기(← 대청)는 맨 앞에 붙박아 둔다 — 휴대폰에서 가로 막대 끝에 숨지 않게(2026-12-02)
+    items = items.filter(it => /^←/.test(it.label)).concat(items.filter(it => !/^←/.test(it.label)));
     items.forEach(it => {
       let b;
       if (it.win) { b = h("button", "mi", it.label); b.type = "button"; b.dataset.win = it.win; b.addEventListener("click", () => cur === it.win ? close() : open(it.win)); }
+      else if (/^←/.test(it.label)) { b = h("a", "mi exit"); b.href = it.href; b.dataset.exit = ""; b.setAttribute("aria-label", it.label.replace(/^←\s*/, "") + "(으)로 나가기"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; b.append(it.label.replace(/^←\s*/, "")); }
       else { b = h("a", "mi go", it.label); b.href = it.href; }
       if (it.hint) b.title = it.hint;
       menuEl.appendChild(b);

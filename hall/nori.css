@@ -512,3 +512,14 @@ main.nori-wrap:has(.nori-stage) > :is(.pk-ask, .bc-offer):not([hidden]) {
 /* 고스톱 · 맞고 판 시작 전 고르는 칸은 어느 크기에서나 빈 판 위에 뜨는 카드로(판 높이를 빼앗지 않게) */
 main.nori-wrap:has(> .nori-stage) > .gs-setup:not([hidden]) { position: fixed; z-index: 50; left: 50%; top: 58%; transform: translate(-50%, -50%);
   width: min(560px, calc(100vw - 40px)); margin: 0; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); border-radius: 16px; }
+
+/* ── 나가기(← 놀이판) — 잔액 띠 맨 앞, 늘 보임(2026-12-02 나가기 점검) ── */
+.nt-strip .nt-exit, .nt-strip a.nt-exit:visited { flex: none; display: inline-flex; align-items: center; gap: 3px; min-height: 36px; padding: 0 12px 0 8px;
+  border-radius: 999px; background: #f3ead8; color: #1e1b17; border-color: transparent; font-weight: 700; font-size: 13px; text-decoration: none; }
+.nt-strip .nt-exit:hover { background: #fff; }
+.nt-strip .nt-exit svg { width: 16px; height: 16px; flex: none; }
+:root[data-theme="dark"] .nt-strip a.nt-exit, :root[data-theme="dark"] .nt-strip a.nt-exit:visited { color: #1e1b17; }
+@media (max-width: 520px) {
+  main.nori-wrap:has(.nori-stage) .nt-strip .nt-exit { min-height: 34px; padding: 0 10px 0 6px; font-size: 12.5px; }
+  main.nori-wrap:has(.nori-stage) .nt-strip { padding-left: 5px; }
+}
