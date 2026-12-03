@@ -37,10 +37,11 @@
   // ── 공간 소리(2026-11-29 음악 콘셉트 — 음악이 주인공이 아니라 장소를 은근히 만드는 소리)
   //   빗소리(비 오는 날의 기원) · 실내(기원 · 사랑방의 낮은 방 울림과 가끔 풍경) · 바람과 새(정원 · 마당, 아주 약하게) · 물소리(강의 · 문제 풀이)
   //   「방에 맞게」를 고르면 방마다 어울리는 소리로: 대청 · 바둑방 · 장기방 = 실내, 정원 · 마당 = 바람과 새, 교재 · 수련장 = 물소리, 대국실 = 실내(더 작게).
-  //   bj.sound = "0"(끔) | "auto" | "rain" | "room" | "garden" | "stream" (옛 "1" 은 빗소리). 음량 bj.amb.vol(0~10, 기본 6).
+  //   bj.sound = "0"(끔) | "auto" | "rain" | "room" | "garden" | "stream" | "waves" | "fire" (옛 "1" 은 빗소리). 음량 bj.amb.vol(0~10, 기본 6).
+  //   첫 화면 스킨(skin.js)은 html[data-amb-skin] 에 그 풍경 소리를 적고 Ambient.refresh() — 「방에 맞게」면 그 소리(2026-12-04).
   //   대국실에서는 음악과 같은 「대국 중」 배율을 따른다(bgm.js focusMul) — 돌 놓는 소리와 겹치지 않게.
-  const SOUNDS = { rain: "빗소리", room: "실내", garden: "바람 · 새", stream: "물소리" };
-  const CYCLE = ["0", "auto", "rain", "room", "garden", "stream"];
+  const SOUNDS = { rain: "빗소리", room: "실내", garden: "바람 · 새", stream: "물소리", waves: "파도", fire: "화롯불" };
+  const CYCLE = ["0", "auto", "rain", "room", "garden", "stream", "waves", "fire"];
   let ctx, master, on = false, kindNow = "", timers = [];
   let pick = store.get("bj.sound", "0"); if (pick === "1") pick = "rain"; if (!CYCLE.includes(pick)) pick = "0";
   let ambVol = +store.get("bj.amb.vol", "6"); if (!(ambVol >= 0 && ambVol <= 10)) ambVol = 6;
@@ -50,7 +51,7 @@
     return /book\.html|sulyeon\.html/.test(p) ? "study" : /janggi/.test(p) ? "janggi" : "baduk";
   };
   const ROOM_SOUND = { hall: "room", baduk: "room", janggi: "room", play: "room", "baduk-garden": "garden", "janggi-yard": "garden", omok: "room", study: "stream", videos: "room", nori: "room", cardroom: "room", hwatu: "room" };
-  const resolve = () => (pick === "auto" ? ROOM_SOUND[pageKind()] || "room" : pick);
+  const resolve = () => (pick === "auto" ? (SOUNDS[root.dataset.ambSkin] ? root.dataset.ambSkin : ROOM_SOUND[pageKind()] || "room") : pick);
   const inGamePage = () => /(^|\/)(play|janggi_play|omok_play)\.html/.test(location.pathname);
   function level() {
     const e = engine(), f = inGamePage() && e && e.focusMul ? Math.max(e.focusMul(), .3) : 1;   // 대국 중 「끄기」여도 공간 소리는 아주 작게 남김
@@ -112,6 +113,28 @@
       const s = noise([["bandpass", 900, .5], ["lowpass", 2400]], .16);
       lfo(s.gain, .35, .04);
       const bub = () => { blip(380 + Math.random() * 420, 700 + Math.random() * 500, .06, .012); later(bub, 120, 900); }; bub();
+    },
+    waves() {   // 파도: 낮은 밀물 소리가 9초쯤마다 부풀고, 그 끝에 자갈 쓸리는 쉬 소리 + 아주 가끔 먼 갈매기
+      const low = noise([["lowpass", 520]], .16, true);
+      lfo(low.gain, .11, .13);
+      const wash = noise([["bandpass", 1900, .7], ["lowpass", 3800]], .045);
+      lfo(wash.gain, .11, .04);
+      const gull = () => { const b = 1500 + Math.random() * 400; blip(b, b * .72, .32, .010, "triangle"); setTimeout(() => { if (on) blip(b * .95, b * .7, .28, .008, "triangle"); }, 260); later(gull, 20000, 45000); };
+      later(gull, 9000, 18000);
+    },
+    fire() {   // 화롯불: 낮게 타는 소리 + 탁탁 튀는 소리
+      noise([["lowpass", 320]], .12, true);
+      const hiss = noise([["bandpass", 2600, .9]], .012); lfo(hiss.gain, .4, .008);
+      const white = noiseBuffer(ctx, false);
+      const pop = (big) => {
+        const t = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = white; f.type = "highpass"; f.frequency.value = big ? 900 : 1800 + Math.random() * 2400;
+        const a = big ? .10 : .025 + Math.random() * .04, len = big ? .05 : .012 + Math.random() * .02;
+        g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+        src.connect(f).connect(g).connect(master); src.start(t, Math.random()); src.stop(t + len + .01);
+      };
+      const crackle = () => { const n = 1 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) setTimeout(() => { if (on) pop(false); }, i * (25 + Math.random() * 70)); later(crackle, 150, 1400); }; crackle();
+      const snap = () => { pop(true); later(snap, 4000, 12000); }; later(snap, 2000, 5000);
     }
   };
   function start(kind) {
@@ -254,5 +277,10 @@
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
-  window.Ambient = { setSound, isNight, toast };
+  // 「방에 맞게」인데 정할 소리가 바뀌었으면(첫 화면 스킨 · 계절을 바꿈, 대청으로 들어감) 그 소리로 갈아 끼운다
+  function refresh() {
+    if (soundBtn) soundBtn.innerHTML = soundLabel();
+    if (on && pick === "auto" && resolve() !== kindNow) { stop(); try { start(resolve()); } catch (e) { on = false; } }
+  }
+  window.Ambient = { setSound, isNight, toast, refresh };
 })();

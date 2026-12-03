@@ -96,4 +96,6 @@
 
 </details>
 
+그 시절 이야기: [사삼으로 이기는 판 풀이](../../hall/omok_history.html#world-vcf)
+
 다음: [06 연습 계획](../06-plan/README.md) · [목차](../README.md) · [묘수풀이](../../hall/omok_puzzle.html)

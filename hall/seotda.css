@@ -115,3 +115,7 @@
 .sd-seat.won { border-color: rgba(240,214,140,.85); box-shadow: 0 0 12px rgba(240,214,140,.4); }
 .sd-say span { border-radius: 2px; background: #efe5ca url(real/grain.webp) 0 0 / 96px; rotate: -.6deg; }
 .sd-cards .hw:nth-child(2) { margin-left: -2px; }
+/* 패 나눔: 위에서 날아와 살짝 돌며 놓임(12-04) — 소리는 0.2초 닿는 때(seotda.js) */
+.sd-in { animation: sdIn .24s cubic-bezier(.2, .7, .3, 1) backwards; }
+@keyframes sdIn { from { opacity: 0; transform: translateY(-34px) rotate(-7deg) scale(.9); } 80% { opacity: 1; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sd-in { animation: none; } }

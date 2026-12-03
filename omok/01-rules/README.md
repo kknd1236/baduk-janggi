@@ -140,4 +140,6 @@ H8은 삼삼처럼 보여요. 그런데 가로 줄(F8, G8, H8)이 열린 사가 
 
 </details>
 
+그 시절 이야기: [흑에게만 금수를 둔 까닭](../../hall/omok_history.html#old-why)
+
 다음: [02 기본 모양과 공격](../02-attack/README.md) · [목차](../README.md) · [대국실](../../hall/omok_play.html)

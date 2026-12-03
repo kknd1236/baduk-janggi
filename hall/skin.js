@@ -22,18 +22,18 @@
   // 그림마다 바둑판 자리 [왼 · 위 · 오른 · 아래](%) · 찻잔 김 자리 [x, y](%) · 움직임 · 물빛 자리
   const ART = {
     pavilion: {
-      spring: { board: [37, 71, 63, 89], cup: [65, 85], fx: "petals" },
-      summer: { board: [38, 67, 62, 84], cup: [39, 84], fx: "rain" },
-      autumn: { board: [39, 65, 61, 83], cup: [64, 78], fx: "leaves" },
-      winter: { board: [38, 73, 62, 90], cup: [64, 87], fx: "snow" }
+      spring: { board: [37, 71, 63, 89], cup: [65, 85], fx: "petals", snd: "garden" },
+      summer: { board: [38, 67, 62, 84], cup: [39, 84], fx: "rain", snd: "rain" },
+      autumn: { board: [39, 65, 61, 83], cup: [64, 78], fx: "leaves", snd: "garden" },
+      winter: { board: [38, 73, 62, 90], cup: [64, 87], fx: "snow", snd: "garden" }
     },
     fishing: {
-      spring: { board: [35, 70, 64, 90], cup: [61, 85], fx: "glint", water: [10, 33, 95, 55] },
-      summer: { board: [38, 66, 62, 84], cup: [35, 84], fx: "fireflies" },
-      autumn: { board: [35, 69, 62, 90], cup: [30, 84], fx: "glint+leaves", water: [52, 33, 72, 60] },
-      winter: { board: [34, 72, 57, 89], cup: [44, 89], fx: "snow-light" }
+      spring: { board: [35, 70, 64, 90], cup: [61, 85], fx: "glint", water: [10, 33, 95, 55], snd: "waves" },
+      summer: { board: [38, 66, 62, 84], cup: [35, 84], fx: "fireflies", snd: "waves" },
+      autumn: { board: [35, 69, 62, 90], cup: [30, 84], fx: "glint+leaves", water: [52, 33, 72, 60], snd: "waves" },
+      winter: { board: [34, 72, 57, 89], cup: [44, 89], fx: "snow-light", snd: "fire" }
     },
-    prohall: { any: { board: [32, 57, 63, 83], cup: [66, 84], fx: "dust" } }
+    prohall: { any: { board: [32, 57, 63, 83], cup: [66, 84], fx: "dust", snd: "room" } }
   };
 
   const autoSeason = () => { const m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? "spring" : m <= 8 && m >= 6 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter"; };
@@ -75,18 +75,26 @@
     const [l, t, r, b] = a.board;
     Object.assign(hot.style, { left: l + "%", top: t + "%", width: (r - l) + "%", height: (b - t) + "%" });
     art.style.transformOrigin = ((l + r) / 2) + "% " + ((t + b) / 2) + "%";
+    root.parentNode.style.setProperty("--skin-board-top", t);   // 세로 화면에서 안내 띠를 바둑판 위에 두려고(skin.css)
     Object.assign(steam.style, { left: a.cup[0] + "%", top: a.cup[1] + "%" });
     root.querySelector(".skin-title small").textContent = p.sub;
     const hint = document.querySelector(".entry .knock-hint"); if (hint) hint.textContent = "바둑판을 누르면 들어갑니다 · Enter";
     startFx(a);
+    setAmb(a.snd);
+  }
+  // 공간 소리(ambient.js)가 「방에 맞게」면 이 풍경 소리 — 정자 바람 · 새(여름은 비), 낚시터 파도(겨울은 화롯불), 대국장 실내
+  function setAmb(k) {
+    const r = document.documentElement;
+    if (k) r.dataset.ambSkin = k; else delete r.dataset.ambSkin;
+    try { if (window.Ambient && Ambient.refresh) Ambient.refresh(); } catch (e) {}
   }
 
   function go() {
     if (entering) return; entering = true;
     hot.classList.add("opening");
-    if (reduce()) { opts.enter && opts.enter(); return; }
+    if (reduce()) { setAmb(null); opts.enter && opts.enter(); return; }
     root.classList.add("entering");
-    setTimeout(() => opts.enter && opts.enter(), 850);
+    setTimeout(() => { setAmb(null); opts.enter && opts.enter(); }, 850);
   }
 
   // ── 고르는 칸(왼쪽 아래): 「풍경 · 계절」 단추를 누르면 펼쳐진다

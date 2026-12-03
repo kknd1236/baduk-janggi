@@ -56,6 +56,8 @@
 .skin-row button[aria-pressed="true"] { background: #f3e6c8; color: #1e1b17; border-color: #f3e6c8; font-weight: 600; }
 /* 한옥 앞마당일 때도 고르는 칸은 보인다 — 안내 띠와 겹치지 않게 */
 @media (max-width: 560px) { .entry .knock-hint { bottom: 62px; } .skin-title small { display: none; } }
+/* 세로 화면: 그림 높이 = 화면 높이라 바둑판 윗변(%)이 곧 vh — 안내 띠를 바둑판 바로 위에(가리지 않게) */
+@media (max-aspect-ratio: 1/1) { .entry.skinned .knock-hint { bottom: calc((100 - var(--skin-board-top, 70)) * 1vh + 10px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .skin-kb, .skin-steam i { animation: none; }

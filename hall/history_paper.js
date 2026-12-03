@@ -277,6 +277,8 @@
     const srcs = h("section", "hs-sources");
     if (is.sources) { srcs.append(h("h3", "sect", "이 호의 출처")); const ul = h("ul"); is.sources.forEach(([t, u]) => ul.append(h("li", null, u ? link(u, t) : t))); srcs.append(ul); }
     page.replaceChildren(dl, idx, front, cols, nav, srcs);
+    // 화투 그림(CC BY-SA)이 실린 호는 출처 줄도 함께(2026-12-04)
+    if (window.Hwatu && Hwatu.credit && page.querySelector(".hs-hwa")) srcs.append(h("p", "hs-src", Hwatu.credit));
     page.id = "issue"; page.setAttribute("role", "tabpanel"); page.setAttribute("aria-labelledby", "tab-" + is.id);
     // 같은 호 안의 id 는 「호-기사」 꼴로
     page.querySelectorAll("[id]").forEach(e => { if (e !== page && !e.id.startsWith(is.id + "-")) e.id = is.id + "-" + e.id; });

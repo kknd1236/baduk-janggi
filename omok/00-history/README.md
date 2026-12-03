@@ -42,4 +42,6 @@
 
 </details>
 
+그 시절 이야기: [오목의 내력(신문 지면)](../../hall/omok_history.html#old)
+
 다음: [01 규칙](../01-rules/README.md) · [목차](../README.md) · [오목방](../../hall/omok.html)

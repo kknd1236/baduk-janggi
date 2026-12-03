@@ -63,9 +63,11 @@
     for (var k = seat.els.length; k < p.cards.length; k++) {
       var mine = i === 0 && !(peeking && k === 1);
       var el = H.el(mine ? H.byId(p.cards[k]) : null, { mark: true });
+      el.classList.add('sd-in'); el.style.animationDelay = (i * .06) + 's';   // 패가 날아와 놓임(12-04, seotda.css)
+      el.addEventListener('animationend', function () { this.classList.remove('sd-in'); this.style.animationDelay = ''; }, { once: true });
       seat.cards.appendChild(el);
       seat.els.push(el);
-      snd('hwatu-slap', { volume: .55, delay: i * .06 }); // 놓이는 움직임이 없어 바로(자리마다 살짝 차례로)
+      snd('hwatu-slap', { volume: .55, delay: i * .06, land: .2 }); // 바닥에 닿는 때(자리마다 살짝 차례로)
     }
     seat.els.forEach(function (el, k) {
       var open = reveal && !p.folded || (i === 0 && !(peeking && k === 1));

@@ -120,4 +120,6 @@
 
 </details>
 
+그 시절 이야기: [화월 · 포월, 주형 이름의 내력](../../hall/omok_history.html#world-opening)
+
 다음: [05 중급 전술](../05-tactics/README.md) · [목차](../README.md) · [대국실](../../hall/omok_play.html)
