@@ -19,6 +19,9 @@
 | 336913 | coin1.wav | The-Sacha-Rush | https://freesound.org/people/The-Sacha-Rush/sounds/336913/ |
 | 668355 | single-tick.wav | DeltaCode | https://freesound.org/people/DeltaCode/sounds/668355/ |
 | 472473 | 42- toc_mader.wav | mushusito | https://freesound.org/people/mushusito/sounds/472473/ |
+| 151177 | Plastic Cards (credit, debit, etc).wav | afleetingspeck | https://freesound.org/people/afleetingspeck/sounds/151177/ |
+| 466796 | Throwing Cards On Table | HogantheLogan | https://freesound.org/people/HogantheLogan/sounds/466796/ |
+| 19245 | shuffle.wav | deathpie | https://freesound.org/people/deathpie/sounds/19245/ |
 | K | Casino Audio 1.1 | Kenney Vleugels (Kenney.nl) | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips (묶음 https://opengameart.org/sites/default/files/kenney_casino-audio.zip , 안의 License.txt = CC0) |
 
 Freesound 원본은 로그인 없이 받을 수 있는 고음질 미리듣기(mp3)를 썼습니다.
@@ -82,6 +85,22 @@ Freesound 원본은 로그인 없이 받을 수 있는 고음질 미리듣기(mp
 | `hwatu-gather-1.wav` | mmarin2358 — https://freesound.org/people/mmarin2358/sounds/774754/<br>Kenney `card-shove-3.ogg` — https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 1.0 |
 | `hwatu-gather-2.wav` | mmarin2358 — https://freesound.org/people/mmarin2358/sounds/774754/<br>Kenney `card-shove-4.ogg` — https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 1.0 |
 | `hwatu-shuffle-1.wav` | mmarin2358 — https://freesound.org/people/mmarin2358/sounds/774754/ | CC0 1.0 |
+| `hwatu-hit-1.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-hit-2.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-hit-3.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-hit-4.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-hit-5.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-place-1.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-place-2.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-place-3.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-place-4.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-flip-1.wav` | HogantheLogan — https://freesound.org/people/HogantheLogan/sounds/466796/ | CC0 1.0 |
+| `hwatu-flip-2.wav` | HogantheLogan — https://freesound.org/people/HogantheLogan/sounds/466796/ | CC0 1.0 |
+| `hwatu-flip-3.wav` | HogantheLogan — https://freesound.org/people/HogantheLogan/sounds/466796/ | CC0 1.0 |
+| `hwatu-deal-1.wav` | HogantheLogan — https://freesound.org/people/HogantheLogan/sounds/466796/ | CC0 1.0 |
+| `hwatu-bomb.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-double.wav` | afleetingspeck — https://freesound.org/people/afleetingspeck/sounds/151177/ | CC0 1.0 |
+| `hwatu-riffle.wav` | deathpie — https://freesound.org/people/deathpie/sounds/19245/ | CC0 1.0 |
 
 ## 사용자 제공 녹음(2026-12-02)
 
@@ -94,3 +113,5 @@ Freesound 원본은 로그인 없이 받을 수 있는 고음질 미리듣기(mp
 
 예전 CC0 돌 소리 `stone-1.wav` ~ `stone-5.wav` 는 되돌릴 때를 위해 남겨 둠(`sfx.js` 의 "stone" 줄 머리를 "stone", 벌 수 5 로).
 녹음 초읽기 목소리 `../voice/1~3/` 도 사용자 제공(`src/docs/바둑사운드/Wav/`)입니다.
+
+고스톱 화투 소리(2026-12-04 더함, 받은 날 그날 각 쪽 라이선스 CC0 확인): 플라스틱 카드를 나무 탁자에 내리친 녹음 · 패를 던지는 녹음 · 패 섞는 녹음을 브라우저 Web Audio 로 잘라 담요 위 소리처럼 다듬음(낮은 울림 · 꼬리 덜기, 빈 자리 놓기는 높은 소리 덜기).

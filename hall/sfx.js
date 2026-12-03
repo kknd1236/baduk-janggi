@@ -25,6 +25,8 @@
  *   chip-sweep        칩 쓸어 가기
  *   coin-place        엽전 하나                 coin-stack      엽전 쌓기             coin-sweep  엽전 쓸어 가기
  *   hwatu-slap        화투를 담요에 「착」      hwatu-gather    먹은 패 모으기        hwatu-shuffle  화투 섞기
+ *   (12-04 고스톱 — 플라스틱 패 녹음) hwatu-hit  짝 맞춰 내려치기 「딱」   hwatu-place  빈 자리에 「툭」   hwatu-flip  더미 뒤집기 「착」
+ *   hwatu-bomb  폭탄(여러 장 「따다닥」)   hwatu-double  따닥(두 번)   hwatu-riffle  손에서 패 섞기 「착착착」   hwatu-deal  패 돌리기
  */
 (function () {
   "use strict";
@@ -42,7 +44,9 @@
     "card-deal": ["card-deal", 4, .7, .05], "card-place": ["card-place", 4, .7, .05], "card-flip": ["card-flip", 2, .7, .05], "card-shuffle": ["card-shuffle", 1, .7, 0],
     "chip-place": ["chip-place", 3, .75, .05], "chip-stack": ["chip-stack", 3, .75, .05], "chip-sweep": ["chip-sweep", 2, .75, .05],
     "coin-place": ["coin-place", 2, .65, .06], "coin-stack": ["coin-stack", 1, .7, .05], "coin-sweep": ["coin-sweep", 1, .75, .05],
-    "hwatu-slap": ["hwatu-slap", 4, 1, .05], "hwatu-gather": ["hwatu-gather", 2, .7, .05], "hwatu-shuffle": ["hwatu-shuffle", 1, .7, .04]
+    "hwatu-slap": ["hwatu-slap", 4, 1, .05], "hwatu-gather": ["hwatu-gather", 2, .7, .05], "hwatu-shuffle": ["hwatu-shuffle", 1, .7, .04],
+    "hwatu-hit": ["hwatu-hit", 5, 1, .05], "hwatu-place": ["hwatu-place", 4, .9, .06], "hwatu-flip": ["hwatu-flip", 3, .9, .05],
+    "hwatu-bomb": ["hwatu-bomb", 0, 1, .03], "hwatu-double": ["hwatu-double", 0, 1, .04], "hwatu-riffle": ["hwatu-riffle", 0, .8, .03], "hwatu-deal": ["hwatu-deal", 1, .8, .07]
   };
   // 벌 수 0 = 파일 하나(번호 없음)
   const files = n => { const [head, k] = S[n]; return k ? Array.from({ length: k }, (_, i) => `${head}-${i + 1}.wav`) : [head + ".wav"]; };
@@ -55,7 +59,7 @@
     "baccarat": ["card-deal", "card-flip", "card-shuffle", "coin-place", "coin-sweep"],
     "seotda": ["hwatu-slap", "hwatu-shuffle", "coin-place", "coin-stack", "coin-sweep"],
     "poker": ["card-deal", "card-place", "card-flip", "coin-place", "coin-stack", "coin-sweep"],
-    "gostop": ["hwatu-slap", "hwatu-gather", "hwatu-shuffle", "coin-stack", "coin-sweep"],
+    "gostop": ["hwatu-hit", "hwatu-place", "hwatu-flip", "hwatu-bomb", "hwatu-double", "hwatu-riffle", "hwatu-deal", "hwatu-gather", "coin-stack", "coin-sweep"],
     "blackjack": ["card-deal", "card-flip", "card-shuffle", "coin-place", "coin-stack", "coin-sweep"]
   };
 

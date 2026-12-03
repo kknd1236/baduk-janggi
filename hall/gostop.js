@@ -200,8 +200,9 @@
     if (practice) drawCoach('같은 달(같은 그림)끼리 짝지어 가져오는 놀이. 패 돌리는 중…');
     took = 0;
     if (!practice) snd('coin-stack');
-    snd('hwatu-shuffle', { delay: .1 });
-    [0, .09, .18].forEach(d => snd('hwatu-slap', { delay: d, land: .3, volume: .6 })); // 패 돌리기
+    // 섞기 「착착착」 두 번 → 패 돌리기(몇 장씩 툭툭 던져 줌) — 12-04 실제 판처럼
+    snd('hwatu-riffle', { delay: .05 }); snd('hwatu-riffle', { delay: .62, volume: .7, rate: 1.05 });
+    [1.25, 1.42, 1.6, 1.78].forEach((d, i) => snd(i % 2 ? 'hwatu-deal' : 'hwatu-place', { delay: d, volume: .75 }));
     await render();
     await sleep(500);
     if (my !== token) return;
@@ -348,14 +349,29 @@
   function snd(name, o) { if (window.Sfx) window.Sfx.play(name, o); } // 효과음(sfx.js)
   let took = 0; // 지금까지 먹은 패 수
   const taken = () => state.players.reduce((n, p) => n + p.cap.length, 0);
-  // 패 움직임(H.move .32초)이 닿는 때에: 내거나 뒤집은 패는 「착」, 먹거나 뺏은 패는 거두는 소리
+  // 패 움직임(H.move .32초)이 닿는 때에 — 12-04 실제 판처럼(플라스틱 패 녹음, sfx/LICENSE.md):
+  //   낸 패 · 뒤집은 패가 바닥의 같은 달 패 위로 가면 내려치는 「딱」, 빈 자리면 담요에 「툭」, 더미에서 뒤집어 놓으면 「착」
+  //   폭탄은 여러 장 「따다닥」, 따닥은 두 번, 흔들기는 손에서 패를 흔드는 소리, 먹거나 뺏은 패는 거두는 소리
   function moveSounds(ev) {
     let k = 0;
-    ev.forEach(e => { if (e.t === 'play' || e.t === 'draw') snd('hwatu-slap', { delay: k++ * .14, land: .3 }); });
+    const onFloor = m => state.floor.filter(c => c.month === m).length;   // 이 단계(내기 · 뒤집기)가 끝난 바닥 — 가져가기는 다음 단계
+    ev.forEach(e => {
+      if (e.t === 'say' && e.word === '흔들기') { snd('hwatu-riffle', { volume: .55, rate: 1.25 }); k++; }
+      if (e.t === 'say' && e.word === '폭탄') snd('hwatu-bomb', { delay: k++ * .14, land: .3 });
+      if (e.t !== 'play' && e.t !== 'draw') return;
+      const hit = onFloor(e.card.month) > 1;
+      if (e.t === 'play') snd(hit ? 'hwatu-hit' : 'hwatu-place', { delay: k++ * .14, land: .3, volume: hit ? 1 : .85 });
+      else snd(hit ? 'hwatu-hit' : 'hwatu-flip', { delay: k++ * .14, land: .3, volume: hit ? .9 : .85 });
+    });
     const now = taken();
     if (now > took || ev.some(e => e.t === 'steal')) snd('hwatu-gather', { delay: k > 1 ? .14 : 0, land: .34 });
     took = now;
-    if (ev.some(e => e.t === 'say' && (/고$/.test(e.word) || e.word === '스톱' || e.word === '폭탄'))) snd('hwatu-slap', { delay: .12, rate: .85 }); // 고 · 스톱 · 폭탄: 힘주어 한 번
+    ev.forEach(e => {
+      if (e.t !== 'say') return;
+      if (e.word === '따닥') snd('hwatu-double', { delay: .05 });
+      else if (e.word === '쪽' || e.word === '싹쓸이') snd('hwatu-hit', { delay: .05, rate: .92 });
+      else if (/고$/.test(e.word) || e.word === '스톱') snd('hwatu-hit', { delay: .12, rate: .85 });   // 고 · 스톱: 힘주어 한 번
+    });
   }
   async function show(ev, origin) {
     ev.forEach(e => { if (e.t === 'play' && e.p) origin[e.card.id] = $('opp' + e.p).querySelector('.gs-opphand'); });
