@@ -67,11 +67,11 @@
       el.addEventListener('animationend', function () { this.classList.remove('sd-in'); this.style.animationDelay = ''; }, { once: true });
       seat.cards.appendChild(el);
       seat.els.push(el);
-      snd('hwatu-slap', { volume: .55, delay: i * .06, land: .2 }); // 바닥에 닿는 때(자리마다 살짝 차례로)
+      snd(k % 2 ? 'hwatu-deal' : 'hwatu-place', { volume: .7, delay: i * .06, land: .2 }); // 엎어 돌린 패가 닿는 때(자리마다 살짝 차례로, 12-04 새 소리)
     }
     seat.els.forEach(function (el, k) {
       var open = reveal && !p.folded || (i === 0 && !(peeking && k === 1));
-      if (open && el.classList.contains('is-down')) { H.setCard(el, H.byId(p.cards[k])); H.flip(el, true); snd('hwatu-slap', { delay: i * .06, land: .3 }); }
+      if (open && el.classList.contains('is-down')) { H.setCard(el, H.byId(p.cards[k])); H.flip(el, true); snd(reveal ? 'hwatu-hit' : 'hwatu-flip', { volume: reveal ? .9 : .75, delay: i * .06 + k * .05, land: .3 }); } // 판 끝에 까는 패는 「딱」, 내 패 보기는 「착」
       el.classList.toggle('is-dim', !!(hand && p.folded));
     });
   }
@@ -445,7 +445,7 @@
     seats.forEach(function (s, i) { say(i, ''); });
     hand = S.newHand(players, { ante: ante, dealer: dealer, shuffle: H.shuffle });
     snd('coin-stack');
-    snd('hwatu-shuffle', { delay: .1 });
+    snd('hwatu-riffle', { delay: .1 }); snd('hwatu-riffle', { delay: .67, volume: .7, rate: 1.05 }); // 두 번 섞기(고스톱과 같은 녹음)
     showNotes(came);
     render();
     step();

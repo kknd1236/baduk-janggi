@@ -57,7 +57,7 @@
     "play": BADUK.concat("baduk-start", ROOM), "omok_play": BADUK.concat("baduk-start", ROOM), "janggi_play": JANGGI.concat("janggi-start", ROOM),
     "index": BADUK, "baduk": BADUK, "library": BADUK, "janggi": JANGGI, "janggi_library": JANGGI,
     "baccarat": ["card-deal", "card-flip", "card-shuffle", "coin-place", "coin-sweep"],
-    "seotda": ["hwatu-slap", "hwatu-shuffle", "coin-place", "coin-stack", "coin-sweep"],
+    "seotda": ["hwatu-place", "hwatu-deal", "hwatu-flip", "hwatu-hit", "hwatu-riffle", "coin-place", "coin-stack", "coin-sweep"],
     "poker": ["card-deal", "card-place", "card-flip", "coin-place", "coin-stack", "coin-sweep"],
     "gostop": ["hwatu-hit", "hwatu-place", "hwatu-flip", "hwatu-bomb", "hwatu-double", "hwatu-riffle", "hwatu-deal", "hwatu-gather", "coin-stack", "coin-sweep"],
     "blackjack": ["card-deal", "card-flip", "card-shuffle", "coin-place", "coin-stack", "coin-sweep"]
