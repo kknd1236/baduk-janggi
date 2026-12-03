@@ -103,7 +103,7 @@
   };
   const REMEDY = {
     "사활": ["사활 문제", "index.html#tsumego"], "연결": ["교재 04 전투", BOOK("baduk/04-fighting/README.md")], "끝내기": null,
-    "포석": ["교재 02 포석", BOOK("baduk/02-fuseki/README.md")], "시간": ["초읽기 켜고 한 판", "play.html"],
+    "포석": ["교재 02 포석", BOOK("baduk/02-fuseki/README.md")], "시간": ["초읽기 켜고 한 판", "play.html"], "끈기": ["접바둑으로 한 판", "play.html"],
     "궁 지키기": ["박보", "janggi.html#bakbo"], "말 지키기": ["교재 04 전술", BOOK("janggi/04-tactics/README.md")], "말 바꾸기": ["교재 04 전술", BOOK("janggi/04-tactics/README.md")]
   };
   function weakTags(g) {

@@ -66,7 +66,11 @@
     const big = d.size >= 19 ? 10 : d.size >= 13 ? 6 : 4;
     const margin = s ? Math.abs(s.black - s.white) : 0;
     if (o.how === "time") out.push({ tag: "시간", text: "초읽기에 걸림 — 어려운 곳만 오래 생각하고, 뻔한 응수는 빨리.", link: "play.html", go: "초읽기 켜고 한 판" });
-    if (!won && o.how === "resign" && d.moves < (d.size >= 19 ? 150 : 60)) out.push({ tag: "사활", text: "큰 돌이 잡혀 일찍 끝남 — 내 돌이 두 눈을 낼 수 있는지 늘 먼저 보기.", link: "index.html#tsumego", go: "사활 문제 풀기" });
+    if (!won && o.how === "resign" && d.moves < (d.size >= 19 ? 150 : 60)) {
+      // 잡힌 돌이 있을 때만 「큰 돌이 잡혀」 — 몇 수 만에 그냥 던진 판에 그 말은 틀림(12-03 고침)
+      if (lostStones >= Math.ceil(big / 2)) out.push({ tag: "사활", text: "큰 돌이 잡혀 일찍 끝남 — 내 돌이 두 눈을 낼 수 있는지 늘 먼저 보기.", link: "index.html#tsumego", go: "사활 문제 풀기" });
+      else out.push({ tag: "끈기", text: "일찍 기권함 — 불리해 보여도 끝까지 두면 뒤집을 틈이 많아. 버거우면 접바둑으로.", link: "play.html", go: "접바둑으로 한 판" });
+    }
     if (lostStones >= big) out.push({ tag: "연결", text: `내 돌 ${lostStones}개 잡힘 — 끊기는 곳은 먼저 잇고, 약한 돌이 둘이면 하나는 버리기.`, link: BOOK("baduk/04-fighting/README.md"), go: "전투 장 읽기" });
     if (!won && o.how === "score" && margin <= (d.size >= 19 ? 10 : 5)) out.push({ tag: "끝내기", text: `${margin}집 차이 — 끝내기로 뒤집을 수 있던 판. 선수 끝내기부터 두기.`, link: "index.html#yose", go: "끝내기 문제 풀기" });
     if (!won && o.how === "score" && margin > (d.size >= 19 ? 10 : 5) && lostStones < big) out.push({ tag: "포석", text: "잡힌 돌은 적은데 집이 모자람 — 귀 → 변 → 중앙 순서로 큰 곳 먼저.", link: BOOK("baduk/02-fuseki/README.md"), go: "포석 장 읽기" });
@@ -150,7 +154,8 @@
   function addReview(d) {
     const card = document.getElementById("sbLesson"), ol = card && card.querySelector("ol");
     if (!fresh || !ol) return;
-    const part = d.n <= d.size * 2 ? "포석" : d.n > d.size * 8 ? "끝내기" : "중반";
+    const part = d.game === "janggi" ? (d.n <= 20 ? "포진" : d.n > 80 ? "끝내기" : "중반")
+      : d.n <= d.size * 2 ? "포석" : d.n > d.size * 8 ? "끝내기" : "중반";
     const text = `${d.n}수(${d.at})에서 승률 ${d.pct}% 떨어짐${d.best ? ` — ${d.best} 이(가) 나았음` : ""}. 그 장면 다시 두기.`;
     ol.insertAdjacentHTML("beforeend", `<li><span class="sb-tag">${part} 실수</span> ${esc(text)}</li>`);
     if (fresh.logged) {

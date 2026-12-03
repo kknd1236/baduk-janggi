@@ -525,4 +525,8 @@
   left();
   drawRoad();
   draw();
+  // 효과음 음량 막대 — 규칙 칸 맨 위(블랙잭과 같은 Sfx.control)
+  (function () { const d = document.querySelector('.bc-rules'); if (!window.Sfx || !d) return;
+    const p = document.createElement('p'); p.className = 'nori-vol'; p.appendChild(window.Sfx.control());
+    const sm = d.querySelector('summary'); sm ? sm.after(p) : d.prepend(p); })();
 })();

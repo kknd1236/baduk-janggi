@@ -401,7 +401,7 @@
   function getWorker() {
     if (workerReady) return workerReady;
     workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=15", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      worker = new Worker(new URL("play_net.js?v=16", location.href)); // v: 바꾸면 옛 사본을 안 씀
       worker.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
