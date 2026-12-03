@@ -1,4 +1,4 @@
-/* 장기 대국실 — 사람끼리, 또는 AI(브라우저 안 알파베타 네 단계 · Fairy-Stockfish 다리가 켜져 있으면 그것도).
+/* 장기 대국실 — 사람끼리, 또는 AI(브라우저 안 알파베타 다섯 단계 · Fairy-Stockfish 다리가 켜져 있으면 그것도).
    규칙 · 판정 · AI 는 janggi_ai.js(말 움직임은 janggi_moves.js), 판 그림은 janggi_board.js.
    상차림 고르기 · 빅장(점수 / 비김 / 금지) · 점수(초 72, 한 72 + 덤 1.5 = 73.5) · 무르기 · 기보(보기 · 저장 · 복사) · 수 추천 · 두던 판 이어 두기.
    초읽기(한 수 N초, 넘기면 기회 하나씩 써서 다 쓰면 시간패) · 되풀이 금지(같은 판이 세 번째로 나오는 수는 못 둠).
@@ -23,6 +23,15 @@
   const DEF = { opp: "ai", level: 1, me: "cho", mySet: "마상마상", oppSet: "random", bik: "score", sound: true, byo: 0, choLv: 1, hanLv: 3, speed: 2500 };
   const BYO_N = 3; // 초읽기 기회
   let S = Object.assign({}, DEF, store.get("bj.janggi.settings", {}));
+  // 12-03: 3 · 4단계 사이에 새 4단계(이웃 아저씨)를 끼워 옛 4단계(할아버지 진심)는 5단계 — 저장된 옛 4 를 한 번만 5 로 옮김
+  if (!store.get("bj.janggi.lv5", false)) {
+    const up = v => (+v === 4 ? 5 : v);
+    S.level = up(S.level); S.choLv = up(S.choLv); S.hanLv = up(S.hanLv); store.set("bj.janggi.settings", S);
+    const g0 = store.get("bj.janggi.game", null);
+    if (g0) { g0.level = up(g0.level); if (g0.levels) { g0.levels.cho = up(g0.levels.cho); g0.levels.han = up(g0.levels.han); } store.set("bj.janggi.game", g0); }
+    store.set("bj.janggi.log", store.get("bj.janggi.log", []).map(l => Object.assign(l, { level: up(l.level) })));
+    store.set("bj.janggi.lv5", true);
+  }
   const SPD = v => [800, 2500, 6000].includes(+v) ? +v : !v ? 2500 : +v <= 300 ? 800 : +v <= 1000 ? 2500 : 6000; // AI 대 AI 수 사이(12-02 사용자 「2~3배 느리게」 — 옛 0.3/1/2~2.5초 → 0.8/2.5/6초)
   S.speed = SPD(S.speed);
   let G = null;           // { hist: [{ st, m, note, cap, check }], me, opp, level, sets, end, gameId, engine }
@@ -42,7 +51,7 @@
     try { fsf = await getJSON(BRIDGE + "/status", {}, 1200); } catch (e) { fsf = { state: "off", message: "" }; }
     renderEngine();
   }
-  // 세기(12-02 사다리, 8판씩): 약하게(skill 4) 는 3단계에 6-2 · 4단계와 엇비슷 — 옛 skill 0 은 2단계와 4-4 라 올림. 보통은 4단계에 8-0, 최강은 보통에 이김. rank = 추정 급수. 12-02 헛수 없애기 뒤: 약하게 대 3단계 7-1 · 대 4단계 4-4(그대로 둠 — FSF 최강으로 잰 큰 실수 비율이 할아버지 1~3단계보다 낮음). 12-03 16판: 대 3단계 13-3 · 대 4단계 10-6 → 6급→4급(4단계는 5급으로)
+  // 세기(12-02 사다리, 8판씩): 약하게(skill 4) 는 3단계에 6-2 · 4단계와 엇비슷 — 옛 skill 0 은 2단계와 4-4 라 올림. 보통은 4단계에 8-0, 최강은 보통에 이김. rank = 추정 급수. 12-02 헛수 없애기 뒤: 약하게 대 3단계 7-1 · 대 4단계 4-4(그대로 둠 — FSF 최강으로 잰 큰 실수 비율이 할아버지 1~3단계보다 낮음). 12-03 16판: 대 3단계 13-3 · 대 4단계 10-6 → 6급→4급(4단계는 5급으로) (이 「4단계」는 옛 번호 — 지금 5단계 할아버지)
   const FSF_LEVELS = { 11: { name: "Fairy-Stockfish 약하게", rank: "4급", skill: 4, ms: 300 }, 12: { name: "Fairy-Stockfish 보통", rank: "아마 초단", skill: 8, ms: 600 }, 13: { name: "Fairy-Stockfish 최강", rank: "프로 이상", skill: 20, ms: 1500 } };
   const levelRank = l => (AI.LEVELS[l] || FSF_LEVELS[l] || {}).rank || "";
   const levelName = l => (AI.LEVELS[l] || FSF_LEVELS[l] || {}).name || "";
@@ -53,7 +62,7 @@
 
   // ── AI 일꾼(웹 워커). 안 되면 화면 안에서 바로 계산
   let worker = null, wid = 0; const waits = {};
-  try { worker = new Worker("janggi_ai.js?v=3"); worker.onmessage = e => { const f = waits[e.data.id]; delete waits[e.data.id]; if (f) f(e.data); }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
+  try { worker = new Worker("janggi_ai.js?v=5"); worker.onmessage = e => { const f = waits[e.data.id]; delete waits[e.data.id]; if (f) f(e.data); }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
   function askAI(st, level) {
     const history = G.hist.map(x => AI.key(x.st));
     if (FSF_LEVELS[level]) {
@@ -130,7 +139,7 @@
     const oppSet = S.oppSet === "random" ? rnd() : S.oppSet;
     const me = S.opp === "ai" ? S.me : "cho";
     const sets = me === "cho" ? { cho: S.mySet, han: oppSet } : { cho: oppSet, han: S.mySet };
-    const ava = S.opp === "aivai", eff = l => (FSF_LEVELS[l] && fsf.state !== "ready" ? 4 : l);
+    const ava = S.opp === "aivai", eff = l => (FSF_LEVELS[l] && fsf.state !== "ready" ? 5 : l);
     start({ sets, opp: S.opp, me, level: S.level, levels: ava ? { cho: eff(S.choLv), han: eff(S.hanLv) } : null, speed: S.speed, bik: S.bik, byo: ava ? 0 : S.byo, moves: [] });
     say(`${SIDE.cho} ${sets.cho} · ${SIDE.han} ${sets.han}. 초 먼저` + (G.opp === "ai" ? ` 상대: ${levelName(G.level)}.` : ava ? ` ${sideName("cho")} 대 ${sideName("han")} — 지켜보세요.` : ""));
     sfx("janggi-start");
@@ -512,8 +521,8 @@
   function renderEngine() {
     const ready = fsf.state === "ready";
     ui.engine.className = "pr-engine " + (ready ? "ready" : "off");
-    ui.engine.innerHTML = (ready ? `AI: 브라우저 안 할아버지(네 단계) + <b>Fairy-Stockfish 준비됨</b>${fsf.version ? " (" + fsf.version + ")" : ""}.`
-      : `AI: 브라우저 안 할아버지(네 단계)가 둡니다. Fairy-Stockfish: ${fsf.state === "error" ? "다리는 켜졌지만 엔진을 못 찾음 — " + fsf.message : "못 찾음(다리가 꺼져 있음)"}.`) +
+    ui.engine.innerHTML = (ready ? `AI: 브라우저 안 할아버지(다섯 단계) + <b>Fairy-Stockfish 준비됨</b>${fsf.version ? " (" + fsf.version + ")" : ""}.`
+      : `AI: 브라우저 안 할아버지(다섯 단계)가 둡니다. Fairy-Stockfish: ${fsf.state === "error" ? "다리는 켜졌지만 엔진을 못 찾음 — " + fsf.message : "못 찾음(다리가 꺼져 있음)"}.`) +
       `<details class="jp-eng"><summary>엔진 설정 · Fairy-Stockfish 안내</summary>
         <p><b>무엇인가요?</b> Fairy-Stockfish 는 체스 프로그램 Stockfish 를 바탕으로 장기 · 상기 · 쇼기 같은 여러 장기류를 두게 만든 무료 프로그램(GPL-3.0)이에요. 장기(janggi)도 아주 세게 둬요. 이 대국실에서는 「FSF 약하게 · 보통 · 최강」 상대, 「형세판단」, 「엔진 해설」에 써요.</p>
         <p><b>어디서 받나요?</b> 공식 GitHub 릴리스 <a href="https://github.com/fairy-stockfish/Fairy-Stockfish/releases" target="_blank" rel="noopener">github.com/fairy-stockfish/Fairy-Stockfish/releases</a> 에서 <b>largeboard</b> 가 이름에 든 파일을 받아요(장기판이 9×10 이라 꼭 largeboard). 이 집에서 쓰는 것: <code>fairy-stockfish-largeboard_x86-64-bmi2.exe</code>(fairy_sf_14, 약 1.9MB). 오래된 PC 는 <code>…largeboard_x86-64.exe</code>.</p>
@@ -544,13 +553,13 @@
     const box = ui.setup; if (!box) return;
     box.textContent = "";
     const ready = fsf.state === "ready";
-    // 다리가 꺼져 있으면 FSF 고른 것을 화면에서만 4단계로(저장값은 그대로 — 다리를 켜면 다시 FSF)
-    const lv = k => (FSF_LEVELS[S[k]] && !ready ? 4 : S[k]);
+    // 다리가 꺼져 있으면 FSF 고른 것을 화면에서만 5단계(할아버지)로(저장값은 그대로 — 다리를 켜면 다시 FSF)
+    const lv = k => (FSF_LEVELS[S[k]] && !ready ? 5 : S[k]);
     const fm = l => (SF ? SF.mini(charOf(l)) : "");
-    const lvOpts = () => { const o = [1, 2, 3, 4].map(l => ({ v: l, t: `${fm(l)}${l}단계 ${AI.LEVELS[l].name} <small>약 ${levelRank(l)}</small>` })); if (ready) Object.keys(FSF_LEVELS).forEach(l => o.push({ v: +l, t: `${fm(+l)}${FSF_LEVELS[l].name.replace("Fairy-Stockfish ", "FSF ")} <small>약 ${levelRank(l)}</small>` })); return o; };
+    const lvOpts = () => { const o = [1, 2, 3, 4, 5].map(l => ({ v: l, t: `${fm(l)}${l}단계 ${AI.LEVELS[l].name} <small>약 ${levelRank(l)}</small>` })); if (ready) Object.keys(FSF_LEVELS).forEach(l => o.push({ v: +l, t: `${fm(+l)}${FSF_LEVELS[l].name.replace("Fairy-Stockfish ", "FSF ")} <small>약 ${levelRank(l)}</small>` })); return o; };
     const RANK_NOTE = " 급수는 AI 끼리 둔 결과로 미루어 본 짐작(추정)이에요.";
     const lvSay = l => (AI.LEVELS[l] ? AI.LEVELS[l].say : "장기 프로그램 Fairy-Stockfish. 「약하게」는 할아버지(진심)와 비슷하거나 조금 세요. 「보통」부터는 할아버지(진심)도 이겨요.") + RANK_NOTE;
-    if (FSF_LEVELS[S.level] && !ready) S.level = 4;
+    if (FSF_LEVELS[S.level] && !ready) S.level = 5;
     box.appendChild(chips("상대", "opp", [{ v: "ai", t: "할아버지(AI)" }, { v: "human", t: "사람끼리 <small>한 화면에서 번갈아</small>" }, { v: "aivai", t: "AI 대 AI <small>구경하기</small>" }]));
     if (S.opp === "ai") {
       box.appendChild(chips("AI 세기", "level", lvOpts(), lvSay(S.level)));

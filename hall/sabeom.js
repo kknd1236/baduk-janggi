@@ -44,7 +44,7 @@
       hi: "자, 한 판 두자꾸나. 모르면 물어보렴.", win: "허허, 많이 늘었구나.", lose: "괜찮다. 어디서 말을 잃었는지 같이 보자꾸나." },
     { id: "j-park", face: "park", game: "janggi", role: "challenge", mark: "市", name: "장터 박 영감", place: "장터",
       who: "장날마다 장기판을 펴는 소문난 고수. 진심으로 깊이 읽습니다.",
-      play: { opp: "ai", level: 4, me: "cho" }, note: "4단계(진심) · 내가 초", bgm: "janggi-yard",
+      play: { opp: "ai", level: 5, me: "cho" }, note: "5단계(진심) · 내가 초", bgm: "janggi-yard",
       goal: "박 영감을 이기기 — 외통이면 더 좋고", hi: "젊은이, 장터 장기는 물리기 없네.",
       win: "허, 내가 졌네! 오늘 막걸리는 내가 사지.", lose: "다음 장날에 또 오게." }
   ];

@@ -29,6 +29,7 @@
     hyeong: { bg: "#e2e6d2", cloth: "#5d6b3c", skin: SKIN2, hs: "short", hc: "#1f1a15", hat: "band", hatc: "#f2efe6", eyes: "sharp" },
     halbe:  { bg: "#f0e2c8", cloth: "#f2efe6", skin: OLD, hs: "none", hc: "#d8d2c6", hat: "gat", eyes: "calm", brow: 1, beard: "long", bc: "#f4f1ea", cheek: 1 },
     yun:    { bg: "#dcebd6", cloth: "#7c8f5a", skin: OLD, hs: "short", hc: "#bdb6aa", eyes: "smile", glasses: 1, cheek: 1 },
+    ajsi:   { bg: "#dfe3d6", cloth: "#4a6278", skin: SKIN2, hs: "short", hc: "#3a3128", eyes: "calm", brow: 1, beard: "short", bc: "#3a3128" },
     park:   { bg: "#f2d7b8", cloth: "#8a6a4a", skin: "#e3b48a", hs: "bald", hc: "#c9c2b6", hat: "band", hatc: "#f4f1ea", eyes: "sharp", brow: 1, bc: "#ddd6ca", beard: "short" },
     fsf1:   { bg: "#2b3a33", robot: "#a9cdb6", glow: "#8cf0a8" },
     fsf2:   { bg: "#26324a", robot: "#a9bde0", glow: "#7ec8ff" },
@@ -197,8 +198,8 @@
     const i = Math.max(1, Math.min(6, +lv || 1)) - 1;
     return mk(OMOK[i], (L && L.name) || "", OMOK_T[i], (L && L.grade) || "", (L && L.who) || "");
   }
-  // 장기: janggi_ai.js 의 1~4단계 · Fairy-Stockfish 11~13
-  const JANGGI = { 1: ["ssak", "장기 새싹"], 2: ["kkoma", "마당의 꼬마"], 3: ["hyeong", "동네 형"], 4: ["halbe", "사랑방 할아버지"], 11: ["fsf1", "장기 기계 · 약하게"], 12: ["fsf2", "장기 기계 · 보통"], 13: ["fsf3", "장기 기계 · 최강"] };
+  // 장기: janggi_ai.js 의 1~5단계(4 = 12-03 새로 낀 「이웃 아저씨」) · Fairy-Stockfish 11~13
+  const JANGGI = { 1: ["ssak", "장기 새싹"], 2: ["kkoma", "마당의 꼬마"], 3: ["hyeong", "동네 형"], 4: ["ajsi", "이웃 아저씨"], 5: ["halbe", "사랑방 할아버지"], 11: ["fsf1", "장기 기계 · 약하게"], 12: ["fsf2", "장기 기계 · 보통"], 13: ["fsf3", "장기 기계 · 최강"] };
   function janggi(lv, name, rank, who) {
     const j = JANGGI[lv] || JANGGI[1];
     return mk(j[0], name || "", j[1], rank || "", who || "");
