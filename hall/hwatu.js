@@ -176,13 +176,25 @@
   const SVG_OPEN = '<svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">';
   const RIM = `<rect x=".6" y=".6" width="98.8" height="158.8" rx="7.6" fill="none" stroke="${C.rim}" stroke-width="1.2"/></svg>`;
 
+  /* 보너스 패(12-04 다시 그림): 48장 도안 결에 맞춰 흰 바탕 · 굵은 검은 윤곽 · 납작한 색면.
+     홍단처럼 붉은 띠에 검은 글씨(쌍피 · 삼피), 붉은 끈에 꿴 엽전(장 수 = 피 수), 아래 검은 언덕 */
   function coin(x, y, r) {
-    return O(x, y, r, C.yellow, OL(2.4)) + O(x, y, r * .72, 'none', OL(1.2)) + R(x - r * .26, y - r * .26, r * .52, r * .52, C.white, 0, OL(1.6));
+    const h = r * .27, d = r * .52;   // 네모 구멍 반, 글자 자리
+    const marks = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([u, v]) =>
+      R(x + u * d - (v ? r * .1 : r * .04), y + v * d - (u ? r * .1 : r * .04), v ? r * .2 : r * .08, u ? r * .2 : r * .08, C.ink)).join('');
+    return O(x, y, r, C.yellow, OL(2.6)) + O(x, y, r * .8, 'none', OL(1)) + marks + R(x - h, y - h, h * 2, h * 2, C.white, 0, OL(1.8));
   }
   function bonusSvg(c) {
-    const coins = c.pi === 3 ? coin(50, 52, 20) + coin(30, 88, 20) + coin(70, 88, 20) : coin(36, 54, 22) + coin(62, 82, 22);
-    return SVG_OPEN + R(0, 0, 100, 160, C.red, 8) + R(6, 6, 88, 148, C.white) + R(6, 6, 88, 22, C.ink) + T(50, 17.5, '덤', 17, C.white) +
-      coins + R(6, 116, 88, 38, C.red) + T(50, 136, c.pi === 3 ? '삼피' : '쌍피', 30, C.white) + RIM;
+    const three = c.pi === 3, word = three ? ['삼', '피'] : ['쌍', '피'];
+    const face = `<path d="M12.5 7H87.5Q94 7 94 13.5V146.5Q94 153 87.5 153H12.5Q6 153 6 146.5V13.5Q6 7 12.5 7Z" fill="#fff"/>`;
+    const hill = `<path d="M6 132L15 123L23 128L34 117L44 125L55 115L66 124L76 118L86 125L94 121V146.5Q94 153 87.5 153H12.5Q6 153 6 146.5Z" fill="${C.ink}"/>`;
+    const ribbon = `<path d="M12 14H35V106L23.5 98L12 106Z" fill="${C.red}"${OL(2)}/>` + T(23.5, 37, word[0], 20, C.ink) + T(23.5, 66, word[1], 20, C.ink);
+    const cord = (d, w) => `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${w + 2.2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${C.red}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const tassel = (x, y) => `<path d="M${x - 4} ${y}H${x + 4}L${x + 7} ${y + 22}H${x - 7}Z" fill="${C.red}"${OL(1.8)}/>` + R(x - 5, y - 3, 10, 5, C.yellow, 1.5, OL(1.5));
+    const art = three
+      ? cord('M64 10V28', 2.4) + coin(64, 44, 16) + cord('M64 60L56 74M64 60L72 74', 2.2) + coin(52, 79, 15) + coin(78, 79, 15) + cord('M64 94V106', 2.4) + tassel(64, 106)
+      : cord('M64 10V96', 2.4) + coin(64, 42, 19) + coin(64, 81, 19) + tassel(64, 101);
+    return SVG_OPEN + R(0, 0, 100, 160, C.red, 8) + face + hill + ribbon + art + RIM;
   }
   function svg(card) {   // 패 앞면 <svg> (48장은 도안 파일을 <image> 로 담음)
     if (!card) return backSvg();
