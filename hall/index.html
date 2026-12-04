@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>바둑왕 · 장기왕</title>
 <meta name="description" content="옛 기원 대청 — 바둑왕과 장기왕으로 들어가는 입구, 급별 사활과 연습 달력, 그 시절 이야기">
-<link rel="stylesheet" href="hall.css">
+<link rel="stylesheet" href="hall.css?v=paint">
 <link rel="stylesheet" href="stage.css">
-<link rel="stylesheet" href="skin.css?v=2">
+<link rel="stylesheet" href="skin.css?v=3">
 <script src="ambient.js"></script>
 </head>
 <body>
@@ -107,12 +107,12 @@
 <script src="tsumego.js?v=4"></script>
 <script src="yose_data.js"></script>
 <script src="yose.js?v=4"></script>
-<script src="scene.js?v=hakwon"></script>
+<script src="scene.js?v=paint"></script>
 <script src="fx.js"></script>
 <script src="videos_data.js"></script>
 <script src="tv.js"></script>
 <script src="win.js"></script>
-<script src="skin.js?v=2"></script>
+<script src="skin.js?v=3"></script>
 <script>
 (function () {
   "use strict";
@@ -130,7 +130,8 @@
     try { sessionStorage.setItem("bj.entered", "1"); } catch (e) {}
     entry.classList.add("open");
     document.documentElement.classList.add("arrive");
-    setTimeout(() => { entry.remove(); document.documentElement.classList.remove("arrive"); }, 900);
+    if (entry.classList.contains("skinned")) document.documentElement.classList.add("arrive-soft");   // 풍경 → 대청은 빛 속으로 이어지게(skin.css)
+    setTimeout(() => { entry.remove(); document.documentElement.classList.remove("arrive", "arrive-soft"); }, 900);
   }
   const openEntry = () => { const d = entry.querySelector('.hot[data-go="enter"]'); if (d && !d.classList.contains("opening")) d.dispatchEvent(new MouseEvent("click", { bubbles: true })); };
   if (entered) entry.remove();

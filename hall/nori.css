@@ -1016,3 +1016,12 @@ main.nori-wrap:where(:not(.nori-lobby)):has(#practice-flag:not([hidden])) .sd-si
   main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) .bj-side > .bj-rules:not([open]) > summary { height: 26px; line-height: 26px; }
   main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) .bj-side > .bj-coach { height: 160px; }
 }
+
+/* 별채 첫 화면 배경(2026-12-05) — 대청 · 방과 같은 화풍의 그림(rooms/nori.webp) 위에 판들이 놓인다 */
+body:has(.nori-lobby) {
+  background: linear-gradient(to bottom, rgba(18, 11, 6, .42), rgba(18, 11, 6, .62) 45%, rgba(18, 11, 6, .82)), url("rooms/nori.webp") center 30% / cover fixed #1c130b;
+}
+/* 그림 위에서 읽히게: 판 밖의 글은 밝게 */
+.nori-lobby > h2, .nori-lobby > section > h2, .nori-lobby .nl-top .nl-view small, .nori-lobby .nl-fine, .nori-lobby .nl-fine a { color: #f1e4c6; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.nori-lobby h2 small, .nori-lobby .nl-naegi h2 small { color: #d9c9a4 !important; }
+.nori-lobby .nq-chip { color: #f1e4c6; border-color: rgba(241, 228, 198, .55); background: rgba(30, 18, 10, .55); }

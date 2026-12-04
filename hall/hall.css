@@ -233,6 +233,20 @@ footer { margin-top: 40px; text-align: center; font-size: 12px; color: var(--ink
 .scene .hot:hover .door-r, .scene .hot:focus-visible .door-r { transform: translateX(10px); }
 .scene .hot.opening .door-l { transform: translateX(-96px); }
 .scene .hot.opening .door-r { transform: translateX(96px); }
+/* 그림 장면(scene.js painted, 2026-12-05) — 테두리 대신 은은한 금빛 빛무리 */
+.scene svg.painted .hl { stroke-width: 0; }
+.scene svg.painted .hot:hover .hl, .scene svg.painted .hot:focus-visible .hl {
+  stroke: rgba(240, 206, 128, .9); stroke-width: 2.5; filter: drop-shadow(0 0 6px rgba(255, 214, 140, .85)); }
+.scene svg.painted .hot:hover .hit { fill: rgba(255, 228, 170, .07); }
+.scene svg.painted .paint-sign { text-shadow: 0 1px 2px rgba(0, 0, 0, .6); paint-order: stroke; stroke: rgba(40, 20, 8, .55); stroke-width: 2px; }
+.scene svg.painted .paint-tag { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
+.scene svg.painted .hot.opening .door-l { transform: translateX(-104px); }
+.scene svg.painted .hot.opening .door-r { transform: translateX(104px); }
+.scene svg.painted .paint-flame { mix-blend-mode: screen; transform-box: fill-box; transform-origin: 50% 70%; animation: paintFlame 2.4s ease-in-out infinite alternate; }
+@keyframes paintFlame { 0% { opacity: .55; transform: scale(.94); } 40% { opacity: .9; transform: scale(1.04); } 100% { opacity: .7; transform: scale(.98); } }
+.scene svg.painted .paint-dust circle { opacity: 0; animation: paintDust 16s linear infinite; }
+@keyframes paintDust { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .55; } 80% { opacity: .4; } 100% { opacity: 0; transform: translate(26px, -40px); } }
+@media (prefers-reduced-motion: reduce) { .scene svg.painted .paint-flame, .scene svg.painted .paint-dust circle { animation: none; } }
 .scene .tip {
   position: absolute; pointer-events: none; transform: translate(-50%, -120%);
   background: rgba(42,36,28,.9); color: #f3e6c8; font-size: 13px; padding: 2px 10px; border-radius: 3px;
