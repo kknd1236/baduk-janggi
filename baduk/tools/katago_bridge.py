@@ -217,11 +217,15 @@ class Gtp:
         n = int(q.get("size", 19))
         self._cmd("boardsize %d" % n)
         self._cmd("clear_board")
+        # 한국 규칙은 엔진을 켠 뒤 한 번만(clear_board 뒤에도 남음) — 수마다 보내면 로그에 「Changed rules to Japanese」 가 수마다 찍힘.
+        # KataGo 는 korean 을 japanese 와 같은 규칙으로 다룬다(의도한 것). 덤은 규칙 뒤에 매번.
+        if getattr(self, "_rules_proc", None) is not self.proc:
+            try:
+                self._cmd("kata-set-rules korean")
+            except RuntimeError:
+                pass
+            self._rules_proc = self.proc
         self._cmd("komi %s" % float(q.get("komi", 6.5)))
-        try:
-            self._cmd("kata-set-rules korean")
-        except RuntimeError:
-            pass
         sb, sw = q.get("setupB") or [], q.get("setupW") or []
         if sb and not sw and len(sb) >= 2:
             self._cmd("set_free_handicap " + " ".join(sb))

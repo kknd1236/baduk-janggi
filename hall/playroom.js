@@ -304,6 +304,7 @@
     const sc = scoring ? g.score(scoring) : fin ? fin.score : null, jd =judge && !judge.busy && judge.n <= g.moves.length && view === null && !scoring ? judge : null;
     const jdNow = jd && jd.n === g.moves.length ? jd : null; // 옛 판 형세(대국이 몇 수 나아감)는 새 결과가 올 때까지 흐리게 남김 — 매 수 깜빡이지 않게(12-05 관전 1단계)
     const R = CELL * .47, BM = window.BJMotion;
+    const deadX = (cx, cy) => { const d = `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`; el("path", { d, stroke: "rgba(255,255,255,.85)", "stroke-width": 4.4, "stroke-linecap": "round" }, svg); el("path", { d, stroke: "#b8322a", "stroke-width": 2.4, "stroke-linecap": "round" }, svg); }; // 사석 ×(흰 테두리 — 검은 칸 위에서도 보이게)
     if (fresh >= 0 && BM) { BM.fast = ava() && +S.speed <= 400; mot = { r: BM.start(BM.STONE.land, BM.STONE.total), i: fresh, n: g.moves.length }; }
     const A = mot && BM.live(mot.r) && view === null && !scoring && shown.moves.length === mot.n && last === mot.i ? mot.r : null; // 무르기 · 지난 수 보기에는 붙지 않음
     for (let i = 0; i < N * N; i++) {
@@ -317,7 +318,7 @@
       if (V3 && c === 2) el("path", { d: `M${cx - R * .6} ${cy + R * .25}q${R * .6} ${R * .35} ${R * 1.2} 0M${cx - R * .45} ${cy + R * .55}q${R * .45} ${R * .22} ${R * .9} 0`, fill: "none", stroke: "rgba(150,135,110,.35)", "stroke-width": .7 }, grp); // 조개 결
       if (A && i === last) BM.drop(grp, A);
       if (i === last && !scoring) { const mk = el("circle", { cx, cy, r: 5, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 1.8 }, svg); if (A) BM.after(mk, A); }
-      if (dead) { el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg); }
+      if (dead && !(sc && deadSet && deadSet.has(i) && sc.owner[i])) deadX(cx, cy); // 집 칸이 덮을 자리는 칸 뒤에 그림(아래)
     }
     if (wr.gid === gameId && wr.swings.length && !vnum && !scoring) wr.swings.forEach(sw => { // 승부처 돌: 빨간 점선 고리
       if (sw.i < 0 || shown.moves.length < sw.n || b[sw.i] !== sw.c) return;
@@ -332,6 +333,7 @@
     if (sc) for (let i = 0; i < N * N; i++) if (sc.owner[i] && (!b[i] || deadSet.has(i))) {
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, fill: sc.owner[i] === 1 ? "#1a1a1a" : "#f7f3ea", stroke: "#3b2a14", "stroke-width": .8 }, svg);
+      if (b[i] && deadSet.has(i)) deadX(cx, cy); // 사석 × 는 집 칸 위에(QA v0.4.15 — 칸이 × 를 덮어 범례 「× = 사석」 이 안 보였음)
     }
     const jov = jd && (jdNow ? svg : el("g", { opacity: .4, "pointer-events": "none" }, svg)), LY = layers(); // 옛 판이면 한 묶음으로 흐리게
     if (jd) for (let i = 0; i < N * N; i++) { // 형세판단: 영역(네모 크기 = 확신) · 죽은 돌 ×
@@ -2066,5 +2068,32 @@
     // 내기 판(naegi.js)이 시작될 때: 수마다 조언을 끔(켜 둔 채 내기를 두면 공짜 훈수)
     advOff() { if (!S.advAuto && !S.advAutoMe) return false; S.advAuto = S.advAutoMe = false; store.set("bj.play.settings", S); advAsk = false; if (tab === "advice") renderAdvice(); return true; },
     _load: loadSGFText
+  };
+
+  // 시험용 진입점(QA v0.4.15 요청 — qa-auto 가 CDP 로 대국실 iframe 안에서 부름). 화면 조작 없이 상태 읽기 · 판 시작 · SGF 넣고 빼기.
+  //   state()      판 · 설정 · 엔진 · 결과를 JSON 으로 옮길 수 있는 꼴로
+  //   startGame(o) 설정(S)에 o 를 덮어 쓰고 새 판(예: {size:9, opp:"aivai", aiB:"web:9k", aiW:"ai:1d", speed:"200"}) — 고른 값은 저장됨
+  //   loadSgf(t)   SGF 글을 불러옴(붙여넣기 칸과 같음) → true/false
+  //   sgf()        지금 판 SGF · snapshot() = state + sgf + 화면 안내 줄
+  // 흑 · 백 AI 값 이름(web:… · ai:…)을 바꾸게 되면 QA 에 알릴 것.
+  const pick = (o, ks) => ks.reduce((a, k) => (o && o[k] !== undefined && (a[k] = o[k]), a), {});
+  window.__bjTest = {
+    ver: 1,
+    state() {
+      const ov = g && g.over;
+      return {
+        gameId, me, view, tab, busy: !!busy, scoring: !!scoring, paused: !!paused,
+        settings: JSON.parse(JSON.stringify(S)),
+        engine: pick(engine, ["state", "message", "version"]), bridge: !!bridge,
+        game: g ? { size: g.N, komi: g.komi, handicap: g.handicap, moves: g.moves.length, toPlay: g.toPlay, caps: [g.caps[1], g.caps[2]], meta: Object.assign({}, g.meta),
+          over: ov ? { how: ov.how, winner: ov.winner, text: ov.text, score: ov.score ? pick(ov.score, ["terrB", "terrW", "capB", "capW", "deadB", "deadW", "komi", "black", "white", "diff", "winner"]) : null } : null } : null,
+        winrate: wr.gid === gameId && wr.pts ? { src: wrSrc(), pts: wrKeys().map(n => [n, wr.pts.get(n).w, wr.pts.get(n).src]), swings: wr.swings.map(x => pick(x, ["n", "c", "i", "d"])) } : null,
+        resign: avaEv.gid === gameId ? pick(avaEv, ["n", "winB", "src", "low", "run", "lose", "due"]) : null
+      };
+    },
+    startGame(o) { Object.assign(S, o || {}); store.set("bj.play.settings", S); newGame(); return this.state(); },
+    loadSgf: (text, name) => loadSGFText(text, name || "test.sgf"),
+    sgf: () => g ? g.toSGF() : "",
+    snapshot() { return Object.assign(this.state(), { sgf: this.sgf(), info: ui.info ? ui.info.textContent : "", at: new Date().toISOString() }); }
   };
 })();
