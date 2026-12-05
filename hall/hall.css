@@ -905,3 +905,29 @@ html[data-room] body > :is(.wrap, .vd-wrap, .sl-wrap, .vs-wrap, #mv, .nori-wrap,
 /* 영상실은 한 화면에 다 들어가는 틀 — 위아래 여백만큼 줄이고 폭도 좁혀 둘레로 방이 보이게 */
 html[data-room="videos"] body > .vd-wrap { max-width: 1140px; height: calc(100dvh - 28px); min-height: 0; margin: 14px auto; }
 @media (max-width: 720px) { html[data-room="videos"] body > .vd-wrap { height: auto; margin: 0; } }
+/* 게임 판 화면도 방 그림 위에(2026-12-05): 대국실(바둑 · 장기 · 오목) · 오목 묘수풀이 · 놀이판(블랙잭 · 바카라 · 포커 · 고스톱 · 맞고 · 섯다).
+   고르는 화면(대국 전)은 위 판(한지 틀 + 여백) 그대로. 판을 펴 둔 한 화면 고정(100dvh) 중에는 바깥 여백이 넘치게 하므로
+   틀을 투명 · 여백 없이 — 판(.play-room 카드 · 펠트 · 담요) 둘레로 방 그림이 보인다. 위 규칙이 #mv 때문에 id 급이라 !important.
+   틀 안의 position:fixed 칸(규칙 펼침 · 결과 · 고르기 판)이 틀에 갇히지 않게 이 쪽들은 흐림(backdrop-filter)을 끈다. */
+html[data-room] body > :is(.pr-wrap, main.nori-wrap) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-room]:has(.pr-game:not([hidden])) body > .pr-wrap,
+html[data-room] body > main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) {
+  margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0 !important;
+  background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+}
+/* 놀이판 판 밖 제목 · 작은 글이 그림 위에 바로 놓이면 밝게 */
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > :is(h1, h2, p) {
+  color: #f1e4c6; text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+}
+/* 놀이판 옆 칸(걸기 · 단추) · 구슬판 · 접힌 규칙 줄은 한지 판에 얹어 그림 위에서도 읽히게 */
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) :is(.bj-side, .bc-side, .pk-panel, .sd-side),
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > :is(.bc-road, details:not([open])) {
+  background: color-mix(in srgb, var(--paper) 92%, transparent); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 240, 210, .12);
+}
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) :is(.bj-side, .bc-side, .pk-panel, .sd-side) { box-sizing: border-box; padding: 8px; }
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > .bc-road { padding: 4px 10px 6px; }
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > details:not([open]) { padding-left: 12px; padding-right: 12px; }
+html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > .gs-head h1 { color: #f1e4c6; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+@media (orientation: landscape) {   /* 가로: 옆 칸은 내용 높이만큼만 — 그 아래로 방 그림이 보인다 */
+  html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) :is(.bj-side, .bc-side, .pk-panel, .sd-side) { align-self: start; max-height: 100%; }
+}
