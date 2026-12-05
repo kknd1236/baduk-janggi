@@ -52,8 +52,14 @@ NOWIN = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 def find_files():
     exe = None
-    for p in (os.path.join(ENGINE, "bin", "katago.exe"), os.path.join(ENGINE, "katago.exe"),
-              os.path.join(ENGINE, "bin", "katago"), os.path.join(ENGINE, "katago")):
+    # katago_gpu_bench.py 가 고른 백엔드 폴더(bin-cuda · bin-trt)가 있으면 먼저(없으면 원래 OpenCL 판 bin/)
+    pick = os.path.join(ENGINE, "backend.txt")
+    first = []
+    if os.path.isfile(pick):
+        d = open(pick, encoding="utf-8").read().strip()
+        first = [os.path.join(ENGINE, d, "katago.exe"), os.path.join(ENGINE, d, "katago")]
+    for p in first + [os.path.join(ENGINE, "bin", "katago.exe"), os.path.join(ENGINE, "katago.exe"),
+              os.path.join(ENGINE, "bin", "katago"), os.path.join(ENGINE, "katago")]:
         if os.path.isfile(p):
             exe = p
             break
@@ -230,8 +236,17 @@ class Reviewer:
                 r = json.loads(line)
             except ValueError:
                 continue
+            if "action" in r:  # terminate 응답은 버림
+                continue
             job = self.jobs.get(r.get("id"))
             if not job:
+                continue
+            if job.get("live"):  # /analyze/start: 중간 보고마다 마지막 것만 남김
+                job["snap"] = self.shape(r)
+                job["seq"] += 1
+                if not r.get("isDuringSearch"):
+                    job["done"] = True
+                job["t"] = time.time()
                 continue
             if job.get("one"):  # /analyze: 한 국면 전체를 그대로
                 job["raw"] = r
@@ -268,6 +283,67 @@ class Reviewer:
             self.proc.stdin.flush()
             return jid
 
+
+    @staticmethod
+    def body(q, jid):
+        moves = [[c, v] for c, v in q.get("moves") or []]
+        init = [["B", v] for v in q.get("setupB") or []] + [["W", v] for v in q.get("setupW") or []]
+        n = int(q.get("size", 19))
+        first = moves[0][0] if moves else ("W" if init and not q.get("setupW") else "B")
+        return {"id": jid, "moves": moves, "initialStones": init, "initialPlayer": first, "rules": "korean",
+                "komi": float(q.get("komi", 6.5)), "boardXSize": n, "boardYSize": n, "includeOwnership": True,
+                "analyzeTurns": [len(moves)], "maxVisits": int(q.get("visits", 200)),
+                "overrideSettings": {"maxTime": float(q.get("maxTime", 8))}}
+
+    @staticmethod
+    def shape(r):
+        """분석 결과 → 화면 모양(후보 8수 · 방문 수 · 첫 느낌 · 수순). 중간 보고도 같은 모양."""
+        if "error" in r:
+            return {"error": r["error"]}
+        ri = r.get("rootInfo") or {}
+        mi = sorted(r.get("moveInfos") or [], key=lambda m: m.get("order", 0))[:8]
+        return {"winrate": ri.get("winrate"), "scoreLead": ri.get("scoreLead"), "visits": ri.get("visits"),
+                "ownership": r.get("ownership"), "ownershipStdev": r.get("ownershipStdev"), "partial": bool(r.get("isDuringSearch")),
+                "moves": [{"move": m["move"], "winrate": m.get("winrate"), "scoreLead": m.get("scoreLead"), "visits": m.get("visits"),
+                           "prior": m.get("prior"), "pv": (m.get("pv") or [])[:8]} for m in mi]}
+
+    def live_start(self, q):
+        """실시간 분석(중간 보고) — 0.4초마다 엔진이 보내는 중간 결과를 남겨 두고 GET /analyze?id= 로 읽게 한다.
+        같은 쪽(q.who)이 새로 부르면 앞 것은 멈춘다(그래픽을 한 판에만)."""
+        with self.lock:
+            self.ensure()
+            for k, j in list(self.jobs.items()):
+                if j.get("live") and (j.get("who") == q.get("who") or time.time() - j["t"] > 120):
+                    self._stop(k)
+            self.n += 1
+            jid = "l%d" % self.n
+            b = self.body(q, jid)
+            b["reportDuringSearchEvery"] = float(q.get("every", 0.4))
+            b["includeOwnershipStdev"] = True
+            self.jobs[jid] = {"live": True, "who": q.get("who"), "done": False, "snap": None, "seq": 0, "t": time.time()}
+            self.proc.stdin.write(json.dumps(b) + "\n")
+            self.proc.stdin.flush()
+            return jid
+
+    def live_get(self, jid):
+        j = self.jobs.get(jid)
+        if not j or not j.get("live"):
+            return None
+        out = dict(j["snap"] or {"moves": [], "partial": True})
+        out.update({"id": jid, "done": j["done"], "seq": j["seq"]})
+        if j["done"]:
+            self.jobs.pop(jid, None)
+        return out
+
+    def _stop(self, jid):
+        j = self.jobs.pop(jid, None)
+        if j and self.proc and self.proc.poll() is None:
+            self.proc.stdin.write(json.dumps({"id": "t" + jid, "action": "terminate", "terminateId": jid}) + "\n")
+            self.proc.stdin.flush()
+
+    def live_stop(self, jid):
+        with self.lock:
+            self._stop(jid)
 
     def analyze(self, q):
         with self.lock:
@@ -329,6 +405,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"state": GTP.state, "message": GTP.message, "version": GTP.version,
                                     "ranks": list(RANKS), "engineDir": ENGINE, "strong": os.path.basename(strong_model() or ""), "gpus": gpu_names(), "discrete": discrete_gpu(),
                                     "files": {"exe": bool(exe), "normal": bool(normal), "human": bool(human)}})
+        if u.path == "/analyze":
+            r = REVIEW.live_get((parse_qs(u.query).get("id") or [""])[0])
+            return self._send(200, r) if r else self._send(404, {"error": "그런 분석이 없어요"})
         if u.path == "/review":
             jid = (parse_qs(u.query).get("id") or [""])[0]
             job = REVIEW.jobs.get(jid)
@@ -351,6 +430,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"id": REVIEW.start(q)})
             if self.path == "/analyze":
                 return self._send(200, REVIEW.analyze(q))
+            if self.path == "/analyze/start":  # 실시간 분석 — 중간 보고(2026-12-05 사용자 결정: GTP 따로 대신 analysis 중간 보고)
+                return self._send(200, {"id": REVIEW.live_start(q)})
+            if self.path == "/analyze/stop":
+                REVIEW.live_stop(q.get("id", ""))
+                return self._send(200, {"ok": True})
             self._send(404, {"error": "없는 길"})
         except Exception as e:  # 화면에 이유를 돌려준다
             self._send(500, {"error": str(e)})

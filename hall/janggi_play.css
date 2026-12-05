@@ -44,3 +44,24 @@
 .jp-mark { border-radius: 7px; }
 .jp-board svg { max-height: calc(100dvh - 150px); width: auto; max-width: min(100%, 560px); margin: 0 auto; }
 @media (max-width: 860px) { .jp-board svg { max-height: none; width: 100%; } }
+
+/* 분석(12-05) — 후보 수 · 복기 표 · 복기 문제 */
+.jp-ana, .jp-rv { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; text-align: left; }
+.jp-ana[hidden], .jp-rv[hidden] { display: none; }
+.jp-ana p, .jp-rv p { margin: 4px 0; }
+.jp-x { float: right; padding: 2px 10px; font-size: 12px; }
+.jp-cand li { cursor: pointer; border-radius: 6px; padding: 2px 4px; }
+.jp-cand li.on, .jp-cand li:hover { background: rgba(31,95,74,.12); }
+.btn[data-a="ctrl"].on { background: var(--ink); color: var(--paper); }
+.jp-rvt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.jp-rvt th, .jp-rvt td { padding: 3px 4px; border-bottom: 1px dashed var(--line); text-align: left; }
+.jp-rvt tbody tr { cursor: pointer; }
+.jp-rvt tbody tr:hover, .jp-rvt tbody tr.on { background: rgba(31,95,74,.12); }
+.jp-rvt tr.g3 td:last-child { color: #b3261e; font-weight: 700; }
+.jp-rvt tr.g2 td:last-child { color: #c2621a; font-weight: 700; }
+.jp-rvt tr.g1 td:last-child { color: var(--ink-soft); }
+.jp-quiz { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 12px; }
+.jp-quiz[hidden] { display: none; }
+.jp-quiz-in { background: var(--paper, #fbf6ea); color: var(--ink, #222); border-radius: 12px; padding: 12px 14px; width: min(560px, 100%); max-height: 92vh; overflow-y: auto; text-align: left; }
+.jp-qlist { padding-left: 1.4em; } .jp-qlist li { margin: 6px 0; }
+.jp-qboard svg { width: 100%; height: auto; display: block; max-width: 480px; margin: 0 auto; }

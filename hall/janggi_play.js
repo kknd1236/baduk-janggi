@@ -38,6 +38,10 @@
   let sel = -1, view = null, busy = false, hint = null, gameSeq = 0;
   // 수 추천 · 형세판단은 본 대국과 따로(12-05): 두는 쪽의 busy 를 쓰지 않아 AI 가 수를 못 내고 멈추는 일이 없게
   let hintBusy = false, judgeBusy = false;
+  // 분석(12-05): cand = 후보 수 변화도 { n, side, src, lines: [{ m, note, cp, mate, pct, depth, pv: [{ m, side, note }] }] } · candShow = 판 위 수순을 보일 후보
+  //   ctrlOn = 장악 지도 · rv = 엔진 해설 뒤 복기 표 { list: [{ k, side, d, grade, played, best }] } · rvMark = 판 위 둔 수 ↔ 추천 수
+  let cand = null, candShow = -1, candBusy = false, ctrlOn = false, rv = null, rvMark = null;
+  const PROB_KEY = "bj.janggi.reviewProblems.v1"; // 복기 문제 [{ id, d, title, B: [[칸, 종류, 쪽]], side, bik, best, bestNote, played, drop, ok?, tries? }]
   let root, board, ui = {};
 
   // ── Fairy-Stockfish 다리(있으면): docs/janggi/tools/fsf_bridge.py, 127.0.0.1:8779
@@ -149,6 +153,7 @@
       : ava ? `대국을 시작합니다. 초 ${levelName(G.levels.cho)}, 한 ${levelName(G.levels.han)}. 초 먼저` : "대국을 시작합니다. 초가 먼저 둡니다.");
   }
   function start(o) {
+    cand = null; candShow = -1; rv = null; rvMark = null; if (ui.ana) { ui.ana.hidden = true; ui.rv.hidden = true; }
     G = { uid: o.uid || "j" + Date.now().toString(36), sets: o.sets, opp: o.opp, me: o.me, level: o.level, bik: o.bik || "score", byo: o.byo || 0, end: null, gameId: ++gameSeq };
     if (o.mineId) G.mineId = o.mineId; // 나갔다 와도 「내 대국」의 같은 칸에 이어 저장
     if (o.opp === "aivai") { G.levels = Object.assign({ cho: 1, han: 3 }, o.levels || {}); G.speed = SPD(o.speed); G.paused = false; G.byo = 0; }
@@ -270,6 +275,192 @@
       .finally(() => { hintBusy = false; });
   }
 
+  // ── 장악 지도(12-05): 장기는 집이 없어 「누가 그 칸을 노리나」 — 양쪽이 갈 수 있는 칸 수의 차를 색 점으로,
+  //    노려지는데 안 지켜졌거나(또는 더 싼 말에게 노려진) 말은 노란 점선 고리 + 「!」
+  function control(B) {
+    const c = { cho: new Array(90).fill(0), han: new Array(90).fill(0) }, low = { cho: new Array(90).fill(99), han: new Array(90).fill(99) };
+    ["cho", "han"].forEach(s => AI.gen(B, s).forEach(m => { const f = (m / 100) | 0, t = m % 100; c[s][t]++; low[s][t] = Math.min(low[s][t], AI.PTS[B[f].t] || 0); }));
+    const hang = [];
+    B.forEach((p, i) => {
+      if (!p || p.t === "K") return;
+      const en = AI.other(p.side);
+      if (!c[en][i]) return;
+      const B2 = B.slice(); B2[i] = { t: p.t, side: en }; // 내 말이 지켜지나: 그 자리를 상대 말로 바꿔 내 쪽이 잡을 수 있나
+      const guard = AI.gen(B2, p.side).some(m => m % 100 === i);
+      if (!guard || low[en][i] < AI.PTS[p.t]) hang.push(i);
+    });
+    return { c, hang };
+  }
+  function controlSvg(st, X, Y) {
+    const { c, hang } = control(st.B);
+    let o = "";
+    for (let i = 0; i < 90; i++) {
+      if (st.B[i]) continue;
+      const d = c.cho[i] - c.han[i]; if (!d && !c.cho[i]) continue;
+      const col = d > 0 ? "31,95,74" : d < 0 ? "179,38,30" : "120,110,90", a = d ? Math.min(.75, .25 + .17 * Math.abs(d)) : .25, r = d ? 5 + Math.min(3, Math.abs(d)) * 2 : 4;
+      o += `<rect x="${X(i) - r}" y="${Y(i) - r}" width="${2 * r}" height="${2 * r}" rx="2" fill="rgba(${col},${a})" transform="rotate(45 ${X(i)} ${Y(i)})"/>`;
+    }
+    hang.forEach(i => { o += `<circle cx="${X(i)}" cy="${Y(i)}" r="27" fill="none" stroke="#d8a21a" stroke-width="3" stroke-dasharray="5 4"/><text x="${X(i) + 20}" y="${Y(i) - 16}" font-size="18" font-weight="800" fill="#b8322a" stroke="#fff" stroke-width=".8">!</text>`; });
+    return o;
+  }
+  function toggleCtrl() {
+    ctrlOn = !ctrlOn; render();
+    say(ctrlOn ? "장악 지도 — 초록 마름모 = 초가 더 노리는 칸, 빨강 = 한이 더 노리는 칸(클수록 많이), 노란 고리 「!」 = 노려지는데 안 지켜진 말" : "장악 지도 끔", ctrlOn ? "ok" : "");
+  }
+
+  // ── 후보 수 변화도(12-05): Fairy-Stockfish 다리면 MultiPV 4수(점수 · 깊이 · 예상 수순), 없으면 할아버지 AI 로 모든 수를 얕게 읽어 상위 4수
+  const scoreText = l => l.mate != null ? (l.mate > 0 ? `${Math.abs(l.mate)}수 안 외통` : `${Math.abs(l.mate)}수 안 외통 당함`) : `점수 ${l.cp >= 0 ? "+" : ""}${(l.cp / 100).toFixed(1)}`;
+  function pvOf(st, ucis) {
+    const out = []; let s = st;
+    for (const u of ucis) {
+      const m = AI.fromUci(s, u); if (m == null || !AI.legalMoves(s, G.bik).includes(m)) break;
+      out.push({ m, side: s.side, note: m === -1 ? "쉼" : AI.notation(s.B, m, s.side) });
+      const r = AI.play(s, m, G.bik); s = r.st; if (r.end) break;
+    }
+    return out;
+  }
+  async function askCand() {
+    if (!G || candBusy) return;
+    const H = shown(), st = H.st, n = view === null ? G.hist.length - 1 : view, id = G.gameId;
+    candBusy = true; candShow = -1; ui.ana.hidden = false; ui.ana.innerHTML = `<p class="sub">후보 수 읽는 중…(${fsf.state === "ready" ? "Fairy-Stockfish" : "할아버지 AI"})</p>`;
+    try {
+      let lines, src;
+      if (fsf.state === "ready") {
+        const a = await getJSON(BRIDGE + "/analyse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fen: AI.toFen(st), movetime: 1500, multipv: 4 }) }, 12000);
+        src = "Fairy-Stockfish";
+        lines = (a.lines || [a]).map(l => { const pv = pvOf(st, l.pv || [l.move]); return pv.length ? { m: pv[0].m, note: pv[0].note, cp: l.cp, mate: l.mate, depth: l.depth, pv } : null; })
+          .filter((l, k, all) => l && all.findIndex(x => x && x.m === l.m) === k); // 깊이가 바뀌는 순간 MultiPV 줄이 섞여 같은 수가 두 번 올 수 있어 거름
+      } else {
+        src = "할아버지 AI(얕게)";
+        await new Promise(r => setTimeout(r, 20));
+        lines = AI.scoreAll(st, 2, G.bik).slice(0, 4).map(x => ({ m: x.m, note: x.m === -1 ? "쉼" : AI.notation(st.B, x.m, st.side), cp: Math.max(-3000, Math.min(3000, x.v)), depth: 2, pv: pvOf(st, [AI.toUci(st, x.m)]) }));
+      }
+      lines.forEach(l => { l.pct = l.mate != null ? (l.mate > 0 ? 100 : 0) : AI.toPct(l.cp); });
+      if (!G || G.gameId !== id) return;
+      cand = { n, side: st.side, src, lines };
+    } catch (e) { ui.ana.innerHTML = `<p class="no">후보 수 못 읽음: ${esc(e.message || e)}</p>`; return; }
+    finally { candBusy = false; }
+    renderCand(); render();
+  }
+  function renderCand() {
+    if (!cand) { ui.ana.hidden = true; return; }
+    const idx = view === null ? G.hist.length - 1 : view, now = cand.n === idx, best = cand.lines[0];
+    ui.ana.hidden = false;
+    ui.ana.innerHTML = `<p><b>후보 수 — ${cand.n}수째 판 · ${SIDE[cand.side]} 차례</b> <small>(${cand.src}${now ? "" : " · 지금 보는 판과 달라요"})</small> <button class="btn jp-x" type="button" data-x>닫기</button></p><ol class="pr-adv pr-cand jp-cand">` +
+      cand.lines.map((l, k) => `<li data-k="${k}" tabindex="0"${k === candShow ? ' class="on"' : ""}><b>${esc(l.note)}</b> — ${SIDE[cand.side]} 형세 ${Math.round(l.pct)}% · ${scoreText(l)}` +
+        (k && best && l.mate == null && best.mate == null ? ` <small>(1번보다 ${((best.cp - l.cp) / 100).toFixed(1)}점 낮음)</small>` : "") +
+        ` <small>깊이 ${l.depth}</small>` + (l.pv.length > 1 ? `<br><small>예상 변화 ${l.pv.slice(0, 6).map(q => esc(q.note)).join(" → ")}</small>` : "") + `</li>`).join("") +
+      `</ol><p class="sub">판 위 초록 화살표 = 후보 차례(1 이 가장 좋음). 후보에 마우스를 올리거나 누르면 예상 변화가 번호 화살표(초 초록 · 한 빨강)로 나와요.</p>`;
+    ui.ana.querySelector("[data-x]").addEventListener("click", () => { cand = null; candShow = -1; renderCand(); render(); });
+    ui.ana.querySelectorAll(".jp-cand li").forEach(li => {
+      const k = +li.dataset.k, show = on => { const v = on ? k : -1; if (candShow !== v) { candShow = v; render(); ui.ana.querySelectorAll(".jp-cand li").forEach(o => o.classList.toggle("on", +o.dataset.k === candShow)); } };
+      li.addEventListener("mouseenter", () => show(true)); li.addEventListener("mouseleave", () => show(false));
+      li.addEventListener("focus", () => show(true)); li.addEventListener("blur", () => show(false));
+      li.addEventListener("click", () => show(candShow !== k));
+    });
+  }
+
+  // ── 복기 표(12-05): 엔진 해설(wr · bestM) → 수마다 손해(형세 % 가 떨어진 만큼) · 등급, 누르면 그 판에 둔 수(빨강 점선) ↔ 추천 수(초록)
+  const GRADE = d => d >= 20 ? "큰 실수" : d >= 10 ? "실수" : "아쉬움";
+  function buildRv(moves, wr, bestM, states) {
+    const list = [];
+    for (let k = 0; k < moves.length && k + 1 < wr.length; k++) {
+      const s0 = states[k], side = s0.side, d = side === "cho" ? wr[k] - wr[k + 1] : wr[k + 1] - wr[k];
+      if (d < 5 || bestM[k] == null || bestM[k] === moves[k]) continue;
+      if (G.opp === "ai" && side !== G.me) continue; // 나 대 AI 면 내 수만
+      list.push({ k, side, d: Math.round(d * 10) / 10, grade: GRADE(d), played: moves[k], best: bestM[k],
+        playedNote: moves[k] === -1 ? "쉼" : AI.notation(s0.B, moves[k], side), bestNote: bestM[k] === -1 ? "쉼" : AI.notation(s0.B, bestM[k], side) });
+    }
+    return { list };
+  }
+  function renderRv() {
+    if (!rv) { ui.rv.hidden = true; return; }
+    ui.rv.hidden = false;
+    const cnt = g => rv.list.filter(x => x.grade === g).length;
+    ui.rv.innerHTML = `<p><b>복기 표</b> <small>(${esc(rv.src)} · ${G.opp === "ai" ? "내 수만" : "두 쪽 모두"} — 큰 실수 ${cnt("큰 실수")} · 실수 ${cnt("실수")} · 아쉬움 ${cnt("아쉬움")})</small> <button class="btn jp-x" type="button" data-x>닫기</button></p>` +
+      (rv.list.length ? `<table class="jp-rvt"><thead><tr><th>수</th><th>둔 수</th><th>추천 수</th><th>예상 손실</th><th>등급</th></tr></thead><tbody>` +
+        rv.list.map((x, i) => `<tr data-i="${i}" tabindex="0" class="g${x.grade === "큰 실수" ? 3 : x.grade === "실수" ? 2 : 1}${rvMark && rvMark.k === x.k ? " on" : ""}"><td>${x.k + 1} ${SIDE[x.side]}</td><td>${esc(x.playedNote)}</td><td>${esc(x.bestNote)}</td><td>형세 −${x.d}%</td><td>${x.grade}</td></tr>`).join("") +
+        `</tbody></table><p class="sub">줄을 누르면 그 수 두기 전 판으로 가서 둔 수(빨강 점선)와 추천 수(초록)를 보여 줘요. 형세 10% 넘게 잃은 수는 「복기 문제」로 모아 두었어요.</p>` : `<p class="sub">크게 손해 본 수가 없어요(형세 5% 넘게 떨어진 수 없음).</p>`);
+    ui.rv.querySelector("[data-x]").addEventListener("click", () => { rv = null; rvMark = null; renderRv(); render(); });
+    ui.rv.querySelectorAll("tr[data-i]").forEach(tr => {
+      const go = () => { const x = rv.list[+tr.dataset.i]; rvMark = x; view = x.k; sel = -1; render(); renderRv(); say(`${x.k + 1}수 — 둔 수 ${x.playedNote}(빨강 점선) · 추천 ${x.bestNote}(초록). 형세 ${x.d}% 손해(${x.grade}).`, "ok"); };
+      tr.addEventListener("click", go); tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+  }
+
+  // ── 복기 문제(12-05): 형세 10% 넘게 잃은 장면을 「최선의 수 찾기」로 모아 두고 따로 풀기. 추천 수 또는(다리가 있으면) 추천 수와 3% 안쪽 수면 정답
+  const probs = () => store.get(PROB_KEY, []);
+  function addProblems(states) {
+    const list = probs(), d = new Date().toISOString().slice(0, 10);
+    let added = 0;
+    rv.list.filter(x => x.d >= 10 && x.best !== -1).forEach(x => {
+      const s0 = states[x.k], B = []; s0.B.forEach((p, i) => { if (p) B.push([i, p.t, p.side]); });
+      const id = "rp" + AI.key(s0).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+      if (list.some(p => p.id === id)) return;
+      list.unshift({ id, d, title: `${gameTitle()} · ${x.k + 1}수`, B, side: s0.side, bik: s0.bik, gbik: G.bik, best: x.best, bestNote: x.bestNote, played: x.playedNote, drop: x.d, bestPct: null });
+      added++;
+    });
+    store.set(PROB_KEY, list.slice(0, 60));
+    renderProbBtn();
+    return added;
+  }
+  function renderProbBtn() { const n = probs().filter(p => !p.ok).length; ui.quiz.textContent = `복기 문제${n ? " (" + n + ")" : ""}`; }
+  function openQuiz() {
+    let pop = root.querySelector(".jp-quiz");
+    if (!pop) { pop = h("div", "jp-quiz"); pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "복기 문제"); root.appendChild(pop); }
+    pop.hidden = false;
+    const list = probs();
+    pop.innerHTML = `<div class="jp-quiz-in"><p><b>복기 문제</b> <small>— 엔진 해설에서 형세를 10% 넘게 잃은 장면. 그때 가장 좋았던 수를 찾아요.</small> <button class="btn jp-x" type="button" data-close>닫기</button></p>` +
+      (list.length ? `<ol class="jp-qlist">` + list.map((p, i) => `<li><button class="btn" type="button" data-i="${i}">${p.ok ? "✓ " : ""}${esc(p.title)} · ${SIDE[p.side]} 차례</button> <small>${p.d} · 그때 둔 수 ${esc(p.played)}(형세 −${p.drop}%)${p.tries ? ` · 시도 ${p.tries}번` : ""}</small> <button class="chip" type="button" data-del="${i}" aria-label="지우기">지우기</button></li>`).join("") + `</ol>`
+        : `<p class="sub">아직 문제가 없어요. 대국 뒤 「엔진 해설」을 누르면 큰 손해 장면이 여기로 모여요.</p>`) + `</div>`;
+    pop.querySelector("[data-close]").addEventListener("click", () => { pop.hidden = true; });
+    pop.querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => solve(+b.dataset.i)));
+    pop.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { const l = probs(); l.splice(+b.dataset.del, 1); store.set(PROB_KEY, l); renderProbBtn(); openQuiz(); }));
+  }
+  function solve(i) {
+    const list = probs(), p = list[i], pop = root.querySelector(".jp-quiz");
+    if (!p) return;
+    const B = new Array(90).fill(null); p.B.forEach(([q, t, s]) => { B[q] = { t, side: s }; });
+    const st = { B, side: p.side, bik: p.bik, passes: 0, ply: 0 }, legal = AI.legalMoves(st, p.gbik || "score");
+    const fl = p.side === "han", qx = q => (fl ? 8 - (q % 9) : q % 9), qy = q => (fl ? 9 - ((q / 9) | 0) : (q / 9) | 0);
+    pop.innerHTML = `<div class="jp-quiz-in"><p><b>${esc(p.title)}</b> — <b>${SIDE[p.side]}</b> 차례. 가장 좋은 수는? <button class="btn jp-x" type="button" data-back>목록</button></p><div class="jboard jp-qboard"></div><p class="msg jp-qmsg" aria-live="polite">말을 고르고 갈 곳을 누르세요.</p></div>`;
+    const qb = JBoard.create(pop.querySelector(".jp-qboard"), look3d(getStyle())), msg = pop.querySelector(".jp-qmsg");
+    let qsel = -1, done = false;
+    const draw = extra => {
+      const pieces = [], dots = [];
+      st.B.forEach((pc, q) => { if (pc) pieces.push({ x: qx(q), y: qy(q), t: pc.t, side: pc.side, id: q, sel: q === qsel }); });
+      if (!done && qsel >= 0) legal.filter(m => m > 0 && ((m / 100) | 0) === qsel).forEach(m => { const t = m % 100; dots.push({ x: qx(t), y: qy(t), cap: !!st.B[t], label: AI.sqName(t), on: () => answer(m) }); });
+      const pick = done ? [] : [...new Set(legal.filter(m => m > 0).map(m => (m / 100) | 0))].map(q => ({ id: q, label: AI.sqName(q) + " 말 고르기", on: () => { qsel = qsel === q ? -1 : q; draw(); } }));
+      qb.draw({ pieces, dots, pick });
+      if (extra) { const g = document.createElementNS(NS, "g"); g.setAttribute("pointer-events", "none"); g.innerHTML = extra; qb.svg.appendChild(g); }
+    };
+    const arr = (m, col) => { const f = (m / 100) | 0, t = m % 100, X = q => JBoard.X(qx(q)), Y = q => JBoard.Y(qy(q)); return `<line x1="${X(f)}" y1="${Y(f)}" x2="${X(t)}" y2="${Y(t)}" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cx="${X(t)}" cy="${Y(t)}" r="12" fill="${col}" opacity=".7"/>`; };
+    async function answer(m) {
+      if (done) return;
+      const note = AI.notation(st.B, m, st.side), L = probs(), it = L.find(x => x.id === p.id); if (!it) return;
+      it.tries = (it.tries || 0) + 1;
+      let ok = m === p.best, why = "";
+      if (!ok && fsf.state === "ready") { // 추천 수와 거의 같은 수도 정답으로(형세 3% 안쪽)
+        msg.textContent = "엔진이 그 수를 읽는 중…";
+        try {
+          const ev = async mv => { const r = AI.play(st, mv, p.gbik || "score"); if (r.end) return r.end.winner === st.side ? 100 : r.end.winner ? 0 : 50; const a = await getJSON(BRIDGE + "/analyse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fen: AI.toFen(r.st), movetime: 500 }) }, 8000); return 100 - (a.mate != null ? (a.mate > 0 ? 100 : 0) : AI.toPct(a.cp)); };
+          if (it.bestPct == null) it.bestPct = await ev(p.best);
+          const mine = await ev(m); ok = it.bestPct - mine <= 3; why = ok ? ` (추천 ${p.bestNote} 와 형세 차이 ${Math.max(0, Math.round(it.bestPct - mine))}% — 정답으로 쳐요)` : ` (추천 수보다 형세 ${Math.round(it.bestPct - mine)}% 낮음)`;
+        } catch (e) { /* 엔진이 안 되면 추천 수만 정답 */ }
+      }
+      if (ok) it.ok = true;
+      store.set(PROB_KEY, L); renderProbBtn();
+      done = true; qsel = -1;
+      msg.className = "msg jp-qmsg " + (ok ? "ok" : "no");
+      msg.innerHTML = ok ? `정답! ${esc(note)}${esc(why)}` : `아쉬워요 — ${esc(note)}${esc(why)}. 엔진 추천은 <b>${esc(p.bestNote)}</b>(초록). 그때 둔 수는 ${esc(p.played)}. <button class="btn" type="button" data-again>다시 풀기</button>`;
+      draw(arr(p.best, "#1f7a4a") + (ok ? "" : arr(m, "#b8322a")));
+      const ag = msg.querySelector("[data-again]"); if (ag) ag.addEventListener("click", () => solve(i));
+      speak(ok ? "정답입니다" : "아쉽습니다");
+    }
+    pop.querySelector("[data-back]").addEventListener("click", openQuiz);
+    draw();
+  }
+
   // ── 형세판단: Fairy-Stockfish 다리가 있으면 그 점수, 없으면 할아버지 AI(3단계)로 읽은 점수 — 초 % 와 유리한 쪽
   // 결과는 안내 줄이 아니라 따로 둔 형세 줄(ui.judgeLine)에 — AI 대 AI 에서 다음 수의 안내에 곧바로 지워지지 않게
   function judgeShow(t) { if (!ui.judgeLine) return; ui.judgeLine.innerHTML = t; ui.judgeLine.hidden = !t; }
@@ -327,20 +518,21 @@
     if (!G || busy || G.hist.length < 3) { say("해설은 두 수 넘게 둔 뒤에", "no"); return; }
     const item = saveMine(true), id = G.gameId, useF = fsf.state === "ready";
     busy = true; render();
-    const states = G.hist.map(x => x.st), wr = [], best = [];
+    const states = G.hist.map(x => x.st), wr = [], best = [], bestM = [];
     try {
       for (let i = 0; i < states.length; i++) {
         if (!G || G.gameId !== id) return;
         say(`${useF ? "Fairy-Stockfish" : "할아버지 AI"}가 판을 하나씩 읽는 중… ${i}/${states.length - 1}`);
         const st = states[i];
-        if (i === states.length - 1 && G.end) { wr.push(G.end.winner === "cho" ? 100 : G.end.winner === "han" ? 0 : 50); best.push(null); break; }
+        if (i === states.length - 1 && G.end) { wr.push(G.end.winner === "cho" ? 100 : G.end.winner === "han" ? 0 : 50); best.push(null); bestM.push(null); break; }
         let p, bm;
         if (useF) {
           const a = await getJSON(BRIDGE + "/analyse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fen: AI.toFen(st), movetime: 250 }) }, 8000);
           p = a.mate != null ? (a.mate > 0 ? 100 : 0) : AI.toPct(a.cp); bm = AI.fromUci(st, a.move);
         } else { const r = await askAI(st, 2); p = AI.toPct(r.score || 0); bm = r.move; }
         wr.push(st.side === "cho" ? p : Math.round((100 - p) * 10) / 10);
-        best.push(bm != null && AI.legalMoves(st, G.bik).includes(bm) ? AI.notation(st.B, bm, st.side) : null);
+        const okB = bm != null && AI.legalMoves(st, G.bik).includes(bm);
+        best.push(okB ? AI.notation(st.B, bm, st.side) : null); bestM.push(okB ? bm : null);
       }
     } catch (e) { busy = false; say("해설 실패: " + e.message, "no"); render(); return; }
     const moves = item.moves, notes = AI.turningPoints(moves, wr, best, states, useF ? "Fairy-Stockfish" : "할아버지 AI");
@@ -348,9 +540,12 @@
     notes[moves.length] = notes[moves.length] || `마지막 수 — ${item.result}.`;
     const list = store.get(MINE_KEY, []), it = list.find(x => x.id === item.id);
     if (it) { Object.assign(it, { wr, best, notes, engine: useF ? "Fairy-Stockfish" : "할아버지 AI(2단계)" }); store.set(MINE_KEY, list); }
-    busy = false; render();
+    busy = false;
+    rv = Object.assign(buildRv(moves, wr, bestM, states), { src: useF ? "Fairy-Stockfish" : "할아버지 AI" }); rvMark = null;
+    const added = addProblems(states);
+    render(); renderRv();
     announceLoss(moves, wr, best, states);
-    say(`해설을 붙였어요(승부처 ${Object.keys(notes).length - 2}곳). <a href="janggi_library.html#${item.id}">기보 서고에서 보기 →</a>`, "ok");
+    say(`해설을 붙였어요(승부처 ${Object.keys(notes).length - 2}곳 · 복기 표 ${rv.list.length}수${added ? ` · 복기 문제 ${added}개 새로` : ""}). <a href="janggi_library.html#${item.id}">기보 서고에서 보기 →</a>`, "ok");
   }
 
   // 해설이 끝나면 사범(sabeom.js)에게 내 가장 큰 손해 수 하나를 — 「오늘 배울 것」에 더한다(바둑 announceReview 와 같은 뜻)
@@ -430,6 +625,23 @@
       over.innerHTML += `<circle cx="${X(f)}" cy="${Y(f)}" r="27" fill="none" stroke="#d8a21a" stroke-width="3.5"/><circle cx="${X(t)}" cy="${Y(t)}" r="12" fill="rgba(216,162,26,.6)"/>` +
         `<line x1="${X(f)}" y1="${Y(f)}" x2="${X(t)}" y2="${Y(t)}" stroke="#d8a21a" stroke-width="3" stroke-dasharray="6 5" opacity=".8"/>`;
     }
+    const idx = live ? G.hist.length - 1 : view;
+    if (cand && (cand.n === idx) !== cand.now0) { cand.now0 = cand.n === idx; renderCand(); } // 보는 판이 바뀌면 「지금 보는 판과 달라요」 표시만 고침
+    if (ctrlOn) over.innerHTML += controlSvg(st, X, Y);
+    const arrow = (m, col, w, dash, num) => { // 수 화살표(+ 번호)
+      if (m == null || m < 0) return "";
+      const f = (m / 100) | 0, t = m % 100, x1 = X(f), y1 = Y(f), x2 = X(t), y2 = Y(t), L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      const ex = x2 - ux * 14, ey = y2 - uy * 14;
+      return `<line x1="${x1 + ux * 12}" y1="${y1 + uy * 12}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""} opacity=".85"/>` +
+        `<polygon points="${x2 - ux * 4},${y2 - uy * 4} ${ex - uy * 7},${ey + ux * 7} ${ex + uy * 7},${ey - ux * 7}" fill="${col}" opacity=".9"/>` +
+        (num != null ? `<circle cx="${(x1 + x2) / 2}" cy="${(y1 + y2) / 2}" r="9" fill="${col}" stroke="#fff" stroke-width="1.2"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 4}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${num}</text>` : "");
+    };
+    if (cand && cand.n === idx && cand.lines.length) {
+      const sel2 = candShow >= 0 ? cand.lines[candShow] : null;
+      if (sel2) sel2.pv.slice(0, 6).forEach((q, k) => { over.innerHTML += arrow(q.m, q.side === "cho" ? "#1f5f4a" : "#b3261e", 4, k ? "7 5" : "", k + 1); });
+      else cand.lines.slice(0, 4).forEach((l, k) => { over.innerHTML += arrow(l.m, k ? "rgba(31,95,74,.55)" : "#1f7a4a", k ? 3 : 5, "", k + 1); });
+    }
+    if (rvMark && rvMark.k === idx) { over.innerHTML += arrow(rvMark.played, "#b8322a", 4, "6 5", null) + arrow(rvMark.best, "#1f7a4a", 5, "", null); }
     banHere.forEach(m => { const t = m % 100; over.innerHTML += `<g stroke="#8a7a66" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="${X(t) - 8}" y1="${Y(t) - 8}" x2="${X(t) + 8}" y2="${Y(t) + 8}"/><line x1="${X(t) + 8}" y1="${Y(t) - 8}" x2="${X(t) - 8}" y2="${Y(t) + 8}"/></g>`; });
     board.svg.appendChild(over); board.after(over);
     if (window.Board25D) Board25D.fit(board.svg);
@@ -724,9 +936,14 @@
             </div>
             <div class="row">
               <button class="btn" type="button" data-a="judge">형세판단</button>
+              <button class="btn" type="button" data-a="cand">후보 수</button>
+              <button class="btn" type="button" data-a="ctrl" aria-pressed="false">장악 지도</button>
               <button class="btn" type="button" data-a="review">엔진 해설</button>
+              <button class="btn" type="button" data-a="quiz">복기 문제</button>
               <button class="btn" type="button" data-a="exit">나가기</button>
             </div>
+            <div class="jp-ana" aria-live="polite" hidden></div>
+            <div class="jp-rv" hidden></div>
             <h4 class="jp-h">기보 <small>수를 누르면 그때 판을 봐요</small></h4>
             <div class="jp-rec" aria-label="기보"></div>
             <div class="row">
@@ -743,7 +960,12 @@
     const q = s => root.querySelector(s);
     ui.engine = q(".pr-engine"); ui.setup = q(".pr-setup"); ui.game = q(".pr-game"); ui.info = q(".pr-info");
     ui.players = q(".pr-players"); ui.msg = q(".jp-msg"); ui.judgeLine = q(".jp-judge"); ui.rec = q(".jp-rec");
-    ["hint", "pass", "undo", "resign", "retry", "back", "save", "copy", "new", "judge", "review", "exit", "mine", "pause"].forEach(k => { ui[k] = q(`[data-a=${k}]`); });
+    ["hint", "pass", "undo", "resign", "retry", "back", "save", "copy", "new", "judge", "review", "exit", "mine", "pause", "cand", "ctrl", "quiz"].forEach(k => { ui[k] = q(`[data-a=${k}]`); });
+    ui.ana = q(".jp-ana"); ui.rv = q(".jp-rv");
+    ui.cand.addEventListener("click", askCand);
+    ui.ctrl.addEventListener("click", () => { toggleCtrl(); ui.ctrl.setAttribute("aria-pressed", ctrlOn); ui.ctrl.classList.toggle("on", ctrlOn); });
+    ui.quiz.addEventListener("click", openQuiz);
+    renderProbBtn();
     ui.speedBox = q(".jp-speed");
     ui.pause.addEventListener("click", togglePause);
     ui.speedBox.addEventListener("click", e => { const b = e.target.closest("[data-ms]"); if (!b || !AVA()) return; G.speed = S.speed = +b.dataset.ms; store.set("bj.janggi.settings", S); save(); render(); });

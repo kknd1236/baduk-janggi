@@ -73,7 +73,9 @@
   const mark = new Int32Array(N * N), gst = new Int16Array(N * N);
   let stamp = 0;
   function dead(b, i) {
-    const c = b[i]; stamp++; mark[i] = stamp; gst[0] = i; let n = 1;
+    // 표시 번호가 Int32 를 넘으면(한 프로세스에서 21억 번쯤) 표시가 맞지 않아 무리를 끝없이 늘리다 멈췄다 — 차기 전에 비운다 (2026-12-05)
+    if (++stamp > 0x3fffffff) { mark.fill(0); stamp = 1; }
+    const c = b[i]; mark[i] = stamp; gst[0] = i; let n = 1;
     for (let k = 0; k < n; k++) {
       const a = NB[gst[k]];
       for (let t = 0; t < a.length; t++) {

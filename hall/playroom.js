@@ -253,7 +253,10 @@
       if (jd.dead.has(i)) el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg);
       if ((!b[i] || jd.dead.has(i)) && Math.abs(o) > .2) {
         const z = 7 + 9 * Math.min(1, Math.abs(o));
-        el("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, rx: 1.5, fill: o > 0 ? "#1a1a1a" : "#f7f3ea", stroke: o > 0 ? "#f7f3ea" : "#1a1a1a", "stroke-width": .7, opacity: .45 + .5 * Math.min(1, Math.abs(o)) }, svg);
+        if (!(jd.unc && jd.unc.has(i))) el("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, rx: 1.5, fill: o > 0 ? "#1a1a1a" : "#f7f3ea", stroke: o > 0 ? "#f7f3ea" : "#1a1a1a", "stroke-width": .7, opacity: .45 + .5 * Math.min(1, Math.abs(o)) }, svg);
+      }
+      if (jd.unc && jd.unc.has(i)) { // 아직 주인이 안 정해진 점: 주황 점선 마름모(기운 쪽 색을 옅게)
+        el("rect", { x: cx - 6, y: cy - 6, width: 12, height: 12, transform: `rotate(45 ${cx} ${cy})`, fill: o > .1 ? "rgba(26,26,26,.25)" : o < -.1 ? "rgba(247,243,234,.55)" : "rgba(216,120,26,.18)", stroke: "#d8781a", "stroke-width": 1.4, "stroke-dasharray": "2.5 2" }, svg);
       }
     }
     const pvm = advice && advice.moves && advice.n === g.moves.length && view === null && !scoring && pvShow >= 0 ? advice.moves[pvShow] : null;
@@ -556,7 +559,16 @@
       if (dead.has(i)) { if (c === 2) tb += 2; else tw += 2; } // 사석: 집 1 + 따낸 돌 1
       else if (!c) { if (o > .5) tb++; else if (o < -.5) tw++; }
     }
-    return Object.assign(a, { dead, tb, tw: tw + x.komi });
+    // 불확실 지역(12-05 ③): 빈 점 가운데 한쪽으로 기울었지만 아직 확정 아닌 곳(|영역| .2~.6) + KataGo 가 읽을 때마다 흔들리는 곳(ownershipStdev > .3)
+    //   |영역| < .2 이고 흔들림도 작으면 아직 아무 쪽도 아닌 빈 곳이라 표시하지 않음
+    const unc = new Set(); let sureB = 0, sureW = 0;
+    for (let i = 0; i < N * N; i++) {
+      if (x.board[i] && !dead.has(i)) continue;
+      const o = a.own[i], sd = a.sd ? a.sd[i] : null;
+      if (o > .6 && !(sd > .3)) sureB++; else if (o < -.6 && !(sd > .3)) sureW++;
+      else if (Math.abs(o) >= .2 || sd > .3) unc.add(i);
+    }
+    return Object.assign(a, { dead, tb, tw: tw + x.komi, unc, sureB, sureW });
   }
 
   // ── 읽기 줄: 형세판단(켜져 있으면) · 조언(부탁했거나 「수마다」면)을 한 번에 하나씩, 늘 지금 판을 읽는다.
@@ -616,7 +628,8 @@
     if (!j) { box.innerHTML = `<p class="sub">형세 읽는 중…</p>`; return; }
     const now = j.n === g.moves.length;
     box.innerHTML = `<p><b>${leadText(j.leadB)}</b> · 흑 승률 ${pct(j.winB)} <small>(${j.src} 짐작${now ? "" : ` · ${j.n}수째 판 — 새 판 읽는 중`})</small></p>` +
-      `<p class="sub">판 위 임시 계가: 흑 ${j.tb} · 백 ${j.tw}(덤 ${g.komi} 포함) — 네모 = 그쪽 땅(클수록 확실), × = 죽은 돌로 본 돌. 아직 끝나지 않은 곳은 짐작이에요.</p>`;
+      `<p class="sub">판 위 임시 계가: 흑 ${j.tb} · 백 ${j.tw}(덤 ${g.komi} 포함) — 네모 = 그쪽 땅(클수록 확실), × = 죽은 돌로 본 돌. 아직 끝나지 않은 곳은 짐작이에요.</p>` +
+      (j.unc ? `<p class="sub">확정된 땅 흑 ${j.sureB} · 백 ${j.sureW}점, <span style="color:#d8781a">주황 점선 마름모</span> = 아직 주인이 안 정해진 곳 ${j.unc.size}점(한쪽으로 기울었지만 확정 아님${j.sd ? " · KataGo 가 읽을 때마다 흔들리는 곳 포함" : ""}) — 서로 다툴 곳이에요.</p>` : "");
   }
 
   // ── AI 조언 탭: 지금 판의 추천 수 몇 개 + 승률 · 집 차이. 대국은 그대로 흘러가고, 조언은 옆에서 따로 읽는다.

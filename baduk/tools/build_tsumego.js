@@ -11,7 +11,9 @@
 const path = require("path"), fs = require("fs");
 const LD = require(path.join(__dirname, "../../hall/lifedeath.js"));
 // 고전 패처럼 무거운 문제는 빠른 풀이기(ld_fast.js — 뜻은 같음). 문제에 fast:1 또는 LD_FAST=1 (2026-12-05)
-const SolverFor = p => (p.fast || process.env.LD_FAST === "1") ? require("./ld_fast.js").Solver : LD.Solver;
+// 패가 길게 이어지는 고전 문제는 증명수 풀이기(ld_pn.js — 뜻은 같음, 깊이 한도 안에 잡나). 문제에 pn:1 또는 LD_PN=1 (2026-12-05)
+const SolverFor = p => (p.pn || process.env.LD_PN === "1") ? require("./ld_pn.js").Solver
+  : (p.fast || process.env.LD_FAST === "1") ? require("./ld_fast.js").Solver : LD.Solver;
 
 const args = process.argv.slice(2);
 const report = args.includes("--report");
@@ -66,8 +68,7 @@ function build(p) {
         let goods = 0;
         for (const j of P.region) { const q = LD.play(r.board, j, USER, r.ko); if (q && userWins(q.board, q.ko)) goods++; }
         if (!goods) continue; // (이길 수 있는 수가 있었다는 뜻 — 일어나지 않음)
-        const dist = USER === P.att ? S.distance(r.board, USER, r.ko) : 0;
-        cands.push({ i, r, goods, dist });
+        cands.push({ i, r, goods, dist: 0 });
       } else {
         // 혼내는 수: 둔 뒤 흑 차례에서도 상대가 이기는 수. 손 빼도 되는(확실히 끝내는) 수를 먼저
         const oppWins = S.attWins(r.board, USER, r.ko) === (opp === P.att);
@@ -76,6 +77,11 @@ function build(p) {
       }
     }
     if (!cands.length) return { i: null };
+    // 오래 걸리는 수(dist)는 맞는 응수가 가장 적은 후보끼리만 견주므로 그들만 잰다(결과는 모두 잴 때와 같음, 2026-12-05)
+    if (losing && USER === P.att) {
+      const g = Math.min(...cands.map(c => c.goods)), tied = cands.filter(c => c.goods === g);
+      if (tied.length > 1) for (const c of tied) c.dist = S.distance(c.r.board, USER, c.r.ko);
+    }
     if (losing) cands.sort((a, z) => a.goods - z.goods || z.dist - a.dist || a.i - z.i);
     else cands.sort((a, z) => z.sure - a.sure || a.i - z.i);
     return cands[0];
@@ -102,10 +108,18 @@ function mainLine(tree) {
 if (require.main === module) {
 const problems = require(src);
 const out = [];
+const spI = args.indexOf("--splice"), SPLICE = spI >= 0 ? new Set(args[spI + 1].split(",")) : null;
+let have = null;
+if (SPLICE) {
+  const ctx = { window: {} }; require("vm").runInNewContext(fs.readFileSync(OUT, "utf8"), ctx);
+  have = new Map(ctx.window.TSUMEGO.map(q => [q.id, q]));
+  for (const id of SPLICE) if (!problems.some(p => p.id === id)) throw new Error("src 에 없는 id: " + id);
+}
 for (const p of problems) {
+  if (SPLICE && !SPLICE.has(p.id)) { if (have.has(p.id)) out.push(have.get(p.id)); continue; }
   const t0 = Date.now();
   let res;
-  try { res = build(p); } catch (e) { console.log(p.id, "오류:", e.message); continue; }
+  try { res = build(p); } catch (e) { console.log(p.id, "오류:", e.message, process.env.LD_STACK ? e.stack : ""); continue; }
   const firsts = Object.keys(res.tree.ok).map(k => name(+k));
   console.log(`${p.id.padEnd(16)} ${p.attacker === "b" ? "잡기" : "살기"} 자리${res.P.region.length} 정답[${firsts.join(" ") || "없음"}] ${mainLine(res.tree)}  (${res.nodes}마디 ${Date.now() - t0}ms)`);
   if (!firsts.length) continue;
@@ -116,6 +130,12 @@ for (const p of problems) {
     no: p.no || (p.ko ? "패도 나지 않고 끝났습니다. 서로 한 점씩 따낼 수 있는 모양(패)을 먼저 만들어 보세요." : p.attacker === "b" ? "백이 살 길을 찾았습니다(두 눈이나 빅). 백 집 모양의 급소를 다시 찾아보세요." : "흑이 살지 못했습니다. 백이 들어올 급소를 먼저 차지하거나 집을 넓혀 보세요."),
     tree: res.tree
   });
+}
+if (SPLICE) {
+  const lost = [...have.keys()].filter(id => !out.some(q => q.id === id));
+  if (lost.length) console.log("src 에 없어 빠지는 문제:", lost.join(" "));
+  if (new Set(out.map(q => q.id)).size !== out.length) throw new Error("id 겹침");
+  console.log("끼움", [...SPLICE].filter(id => out.some(q => q.id === id)).length, "/", SPLICE.size, " 전", have.size, "→", out.length);
 }
 if (!report) {
   const body = "/* 만든 파일 — 손대지 말 것. docs/baduk/tools/build_tsumego.js 가 tsumego_src.js 로 만든다. */\n" +

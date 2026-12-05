@@ -1,0 +1,46 @@
+후보 36
+xxqj 102 같음 흑6수 흑7,0 백6,0 흑6,2 백6,1 흑4,0 백5,2 흑4,1 백6,3 흑4,2 백3,1 흑3,0 (30601ms)
+CHECKED {"book":"xxqj","no":"102","swapped":0,"attacker":"b","rows":[",,XO.....#",",,XO.O.OX#",",,XO...OX#",",,XXOO.XX#",",,,,XXX,,#","##########"],"ko":1,"moves":6,"region":19}
+xxqj 205 같음 흑6수 흑1,0 백0,1 흑0,2 백2,0 흑0,0 백1,1 흑0,1 백3,0 흑0,3 백1,1 흑2,1 (35386ms)
+CHECKED {"book":"xxqj","no":"205","swapped":0,"attacker":"w","rows":["....O#",".oXXO#",".XOO,#",".XO,,#",".XO,,#",".XO,,#",".XO,,#","OXO,,#",",O,O,#",",O,,,#","######"],"ko":1,"moves":6,"region":19}
+xxqj 338 같음 흑5수 흑4,0 백4,1 흑2,2 백5,0 흑3,0 백7,1 흑8,0 백3,1 흑7,0 (42347ms)
+CHECKED {"book":"xxqj","no":"338","swapped":1,"attacker":"b","rows":[",XO...O..X#",",XO..O..OX#",",X.OOXOO.X#",",,XXXXXXX,#","###########"],"ko":1,"moves":5,"region":20}
+xxqj 46 같음 흑3수 흑5,1 백5,2 흑4,0 백5,0 흑7,0 백3,0 (패) (171984ms)
+CHECKED {"book":"xxqj","no":"46","swapped":1,"attacker":"b","rows":[",,XO.....OX#",",X,XO....OX#",",,,XO.OOO.X#",",,,XO.XXXX,#",",,,XXX,,,,,#","############"],"ko":1,"moves":3,"region":21}
+xxqj 329 같음 흑6수 흑1,0 백1,1 흑0,4 백0,0 흑0,1 백2,0 흑0,0 백0,2 흑0,0 백4,0 흑3,1 (119754ms)
+CHECKED {"book":"xxqj","no":"329","swapped":0,"attacker":"b","rows":[".....X#","..O.OX#",".OXO.X#",".OXXX,#",".OX,,,#","XOX,,,#",",X,,,,#",",,X,,,#","#######"],"ko":1,"moves":6,"region":19}
+xxqj 79 같음 흑6수 흑4,1 백5,1 흑4,0 백3,0 흑3,2 백5,0 흑4,1 백8,2 흑5,2 백5,3 흑5,2 (765371ms)
+CHECKED {"book":"xxqj","no":"79","swapped":1,"attacker":"b","rows":[",X....O.X,X,#",",XOO..OOOX,X#",",,X.O.Ox..X,#",",X,XO.XOO.X,#",",,,,XXXXXX,,#","#############"],"ko":1,"moves":6,"region":25}
+xxqj 129 같음 흑5수 흑2,0 백1,0 흑3,1 백3,0 흑0,1 백1,1 흑3,2 백0,2 흑0,3 백0,4 (패) (149651ms)
+CHECKED {"book":"xxqj","no":"129","swapped":1,"attacker":"b","rows":["....OX#","..O.OX#",".OX.OX#",".OX.OX#",".XX.XX#","#######"],"ko":1,"moves":5,"region":20}
+gokyoshumyo 1-12 같음 흑5수 흑2,0 백4,0 흑3,1 백0,1 흑0,2 백1,2 흑0,0 백0,3 흑0,1 (38580ms)
+CHECKED {"book":"gokyoshumyo","no":"1-12","swapped":1,"attacker":"w","rows":["...X.O,#",".X..XO,#","..XXO,O#",".o.OO,,#","..O,,,,#","########"],"moves":5,"region":19}
+gokyoshumyo 1-27 같음 흑6수 흑7,0 백6,1 흑7,1 백8,0 흑9,0 백10,0 흑8,1 백4,0 흑6,0 백5,1 흑4,1 (104656ms)
+CHECKED {"book":"gokyoshumyo","no":"1-27","swapped":1,"attacker":"w","rows":[",,OO.X.....#",",,OXX....XO#",",O,OOXXXXOO#",",,,,,O..O,,#",",,,,,O.O,,,#","############"],"ko":1,"moves":6,"region":21}
+gokyoshumyo 3-45 같음 흑6수 흑0,1 백0,0 흑1,4 백2,1 흑1,2 백1,3 흑2,2 백0,2 흑3,2 백0,4 흑2,4 (30709ms)
+CHECKED {"book":"gokyoshumyo","no":"3-45","swapped":1,"attacker":"b","rows":["..OXX#",".O.OX#","....X#","O.OX,#","...X,#","X.X,,#",",X,X,#","######"],"ko":1,"moves":6,"region":18}
+xxqj 122 같음 흑6수 흑1,1 백1,2 흑0,2 백1,3 흑2,2 백2,3 흑2,1 백0,1 흑0,0 백2,0 흑0,4 (197958ms)
+CHECKED {"book":"xxqj","no":"122","swapped":0,"attacker":"b","rows":["...OX#","...OX#","...OX#","...OX#",".OOX,#",".XX,X#","######"],"ko":1,"moves":6,"region":20}
+시간 넘음 xxqj 307 빈 점11
+xxqj 130 같음 흑6수 흑0,3 백0,2 흑1,4 백1,3 흑1,2 백0,4 흑0,1 백1,3 흑0,2 백2,2 흑2,3 (215959ms)
+CHECKED {"book":"xxqj","no":"130","swapped":1,"attacker":"b","rows":[".O..#",".OXX#","..OX#","..OX#","..OX#",".OXX#",".X,,#","..X,#","#####"],"moves":6,"region":20}
+gokyoshumyo 2-23 같음 흑5수 흑0,1 백1,0 흑3,0 백0,4 흑0,2 백2,2 흑0,0 백2,0 흑4,0 (87028ms)
+CHECKED {"book":"gokyoshumyo","no":"2-23","swapped":0,"attacker":"b","rows":[".....#","..OOX#",".O.XX#",".OX,,#",".OX,,#",".X,,,#","..X,,#","######"],"ko":1,"moves":5,"region":19}
+gokyoshumyo 3-2 같음 흑6수 흑1,0 백0,1 흑2,1 백0,2 흑0,3 백0,4 흑1,3 백3,0 흑0,5 백2,0 흑1,1 (96285ms)
+CHECKED {"book":"gokyoshumyo","no":"3-2","swapped":0,"attacker":"w","rows":["....#","...O#",".XXO#","..XO#",".XOO#",".O,,#","..O,#","#####"],"ko":1,"moves":6,"region":18}
+문제 아님 gokyoshumyo 3-7 w
+gokyoshumyo 2-1 다름 흑5수 흑1,0 백2,0 흑1,1 백0,1 흑0,3 백2,1 흑5,0 백0,4 흑3,0 (패) (1396037ms)
+gokyoshumyo 2-7 같음 흑5수 흑0,3 백1,4 흑0,4 백1,0 흑3,0 백0,5 흑1,5 백0,2 흑0,6 (360689ms)
+CHECKED {"book":"gokyoshumyo","no":"2-7","swapped":0,"attacker":"b","rows":["....#",".OOX#",".OXX#","..OX#","..OX#","...X#","..X,#","#####"],"moves":5,"region":20}
+시간 넘음 xxqj 35 빈 점15
+gokyoshumyo 3-69 같음 흑6수 흑3,0 백1,1 흑1,3 백2,3 흑0,3 백0,2 흑0,1 백1,0 흑1,2 백0,4 흑0,2 (356047ms)
+CHECKED {"book":"gokyoshumyo","no":"3-69","swapped":0,"attacker":"b","rows":["....X,#","..OOX,#","..OX,X#","...X,,#",".OX,,,#",".O.X,,#",".XX,,,#","#######"],"ko":1,"moves":6,"region":20}
+xxqj 75 같음 흑6수 흑0,1 백3,0 흑2,1 백2,2 흑3,2 백1,1 흑0,2 백2,3 흑0,4 백0,5 흑1,5 (818818ms)
+CHECKED {"book":"xxqj","no":"75","swapped":1,"attacker":"b","rows":[".O..X#","...OX#",".O..X#","...X,#",".O.X,#","..X,,#","XX,X,#","######"],"ko":1,"moves":6,"region":20}
+gokyoshumyo 3-37 같음 흑6수 흑2,0 백1,0 흑0,3 백0,4 흑0,2 백1,4 흑0,1 백3,0 흑4,0 백4,1 흑2,0 (596807ms)
+CHECKED {"book":"gokyoshumyo","no":"3-37","swapped":1,"attacker":"b","rows":[".....#",".OOX.#","..OX.#",".OX,X#","..X,,#","..X,,#",".X,,,#","######"],"ko":1,"moves":6,"region":20}
+시간 넘음 xxqj 45 빈 점16
+시간 넘음 xxqj 134 빈 점17
+시간 넘음 xxqj 342 빈 점17
+시간 넘음 gokyoshumyo 2-14 빈 점17
+시간 넘음 gokyoshumyo 2-56 빈 점17
