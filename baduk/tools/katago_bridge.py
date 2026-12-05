@@ -8,7 +8,7 @@
 이 있어야 한다. 대국은 GTP(사람 흉내 1단 · 2단), 복기는 분석 엔진(보통 모델, 최강 설정).
 
 요청마다 판 전체(크기 · 덤 · 깔린 돌 · 수순)를 받아 새로 맞추므로, 화면을 새로 고쳐도 어긋나지 않는다.
-  GET  /status                         → { state: off|starting|ready|error, message, ranks }
+  GET  /status                         → { state: off|starting|ready|error, message, ranks, busy(지금 GTP 명령이 돈 초), prep(그래픽 준비 줄을 봤는지) }
   POST /genmove {size,komi,setupB,setupW,moves:[["B","D4"],..],color,rank:"9k"…"1k"|"1d"…"5d"|"pro"|"max"} → { move }
                 (9급~5단 = 사람 흉내 rank_*, pro = 2023 프로 흉내 + 탐색, max = KataGo 그대로 — 2026-11-29)
   POST /dead    {size,komi,setupB,setupW,moves}                 → { dead: ["D4",..] }
@@ -115,6 +115,13 @@ def strong_model():
     return find_files()[1]
 
 
+def is_prep_line(line):
+    l = line.lower()
+    if "loaded tuning" in l:  # 이미 있는 튜닝 파일을 읽음 — 준비 작업 아님
+        return False
+    return any(k in l for k in ("timing cache", "tuning", "tuner", "building engine", "creating new"))
+
+
 class Gtp:
     """GTP 엔진 하나. 명령은 한 번에 하나씩(잠금)."""
 
@@ -124,6 +131,8 @@ class Gtp:
         self.state = "off"
         self.message = "엔진을 아직 켜지 않았어요."
         self.version = ""
+        self.t0 = 0.0      # 지금 도는 GTP 명령(genmove · dead)이 시작한 때(0 = 없음) — /status busy
+        self.prep = False  # 준비된 뒤 그래픽 준비(타이밍 캐시 · 조율) 줄을 봄 — 판 크기를 처음 쓸 때(12-05 QA P1-4, bridge.rs 와 같음)
 
     def start(self):
         exe, normal, human = find_files()
@@ -166,8 +175,10 @@ class Gtp:
                     self.version = self.cmd("version")
                 except Exception:
                     pass
-            elif self.state == "starting" and ("tun" in line.lower() or "Tuning" in line):
-                self.message = "그래픽 조율 중(처음 한 번만): " + line[-80:]
+            elif self.state == "starting" and (("tun" in line.lower() and "loaded tuning" not in line.lower()) or is_prep_line(line)):
+                self.message = "엔진 준비 중(처음 한 번, 몇 분): " + line[-80:]
+            elif self.state == "ready" and is_prep_line(line):
+                self.prep = True
         if proc is not self.proc:
             return
         if self.state == "starting":
@@ -227,16 +238,24 @@ class Gtp:
         rank = RANKS.get(r, "rank_1d")
         color = "B" if str(q.get("color", "W")).upper().startswith("B") else "W"
         with self.lock:
-            self.sync(q)
-            self._cmd("kata-set-param humanSLProfile " + rank)
-            for k, v in MODES.get(r, MODE_BASE).items():
-                self._cmd("kata-set-param %s %s" % (k, v))
-            return self._cmd("genmove " + color)
+            self.t0 = time.time()
+            try:
+                self.sync(q)
+                self._cmd("kata-set-param humanSLProfile " + rank)
+                for k, v in MODES.get(r, MODE_BASE).items():
+                    self._cmd("kata-set-param %s %s" % (k, v))
+                return self._cmd("genmove " + color)
+            finally:
+                self.t0, self.prep = 0.0, False
 
     def dead(self, q):
         with self.lock:
-            self.sync(q)
-            out = self._cmd("final_status_list dead")
+            self.t0 = time.time()
+            try:
+                self.sync(q)
+                out = self._cmd("final_status_list dead")
+            finally:
+                self.t0, self.prep = 0.0, False
         return [v for v in out.split() if v]
 
 
@@ -450,6 +469,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path in ("/", "/status"):
             exe, normal, human = find_files()
             return self._send(200, {"state": GTP.state, "message": GTP.message, "version": GTP.version,
+                                    "busy": round(time.time() - GTP.t0, 1) if GTP.t0 else 0, "prep": GTP.prep,
                                     "ranks": list(RANKS), "engineDir": ENGINE, "strong": os.path.basename(strong_model() or ""), "gpus": gpu_names(), "discrete": discrete_gpu(),
                                     "files": {"exe": bool(exe), "normal": bool(normal), "human": bool(human)}})
         if u.path == "/analyze":

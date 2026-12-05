@@ -749,6 +749,12 @@ html .sb-lesson { background: linear-gradient(var(--tint, var(--fill)), var(--ti
 .pr-tabs .chip.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 15, 8, .16); }
 :root[data-theme="dark"] .pr-tabs .chip.on { background: #3a342b; color: var(--ink); }
 .pr-scorebox, .pr-judge { border-radius: var(--r-md); border: 1px solid var(--line-soft); background: var(--fill); padding: 10px 12px; }
+/* KataGo 꺼짐 칸(12-05 QA P1-3): 우리말 까닭 + 다시 켜기 · 브라우저 AI 로 바꿔 계속, 원문은 접어서 */
+.pr-fail { border-radius: var(--r-md); border: 1px solid #c9853f; background: rgba(216,120,26,.08); padding: 10px 12px; margin: 6px 0; font-size: 14px; }
+.pr-fail p { margin: 2px 0 6px; }
+.pr-fail .row { flex-wrap: wrap; gap: 6px; }
+.pr-fail details { margin-top: 6px; }
+.pr-fail code { white-space: pre-wrap; word-break: break-all; font-size: 12px; }
 .pr-judge { box-shadow: inset 3px 0 0 var(--cho); }
 .pr-games li { border-bottom: 1px solid var(--line-soft); padding: 8px 0; }
 .pr-graph { border-radius: var(--r-sm); background: var(--fill); }
