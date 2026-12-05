@@ -26,7 +26,10 @@
   const SPD = v => [800, 2500, 6000].includes(+v) ? +v : !v ? 2500 : +v <= 300 ? 800 : +v <= 1000 ? 2500 : 6000; // AI 대 AI 수 사이(12-02 사용자 「2~3배 느리게」 — 옛 0.3/1/2~2.5초 → 0.8/2.5/6초)
   S.speed = SPD(S.speed);
   let g = null, me = 1, view = null, ghost = -1, cursor = -1, busy = false, scoring = null, marks = [], fresh = -1, gameId = 0;
-  let reviewData = null, judge = null, advice = null, recId = 0, tab = "play";
+  let reviewData = null, judge = null, advice = null, recId = 0, tab = "play", pvShow = -1; // pvShow: 수순을 판 위에 보일 후보 차례
+  // 복기 학습 흐름(12-05 개선): vari = 변화도 보는 중 { t, pv:[자리…], k(몇 수까지) }, quiz = 그 장면 다시 풀기 { t, c, best, tries, st, text }, doneRec = 끝난 기보를 연 판
+  let vari = null, quiz = null, doneRec = false;
+  const RVKEY = "bj.reviewProblems.v1";   // 복기 문제(큰 손해 장면) — 나중에 다시 풀기
   // 형세판단 · AI 조언은 본 대국과 따로 돈다(12-05): 두는 쪽의 busy 를 건드리지 않고, 그 수의 판을 떠서(gameAt) 읽는다.
   //   judgeOn = 형세판단 켜짐(수가 바뀌면 저절로 다시 읽음), S.advAuto = 조언을 수마다 저절로, advAsk = 이번 판 조언 한 번 부탁, anaRun = 읽는 중인 일
   let judgeOn = false, advAsk = false, anaRun = null;
@@ -212,8 +215,12 @@
     }
     GB.hoshi(N).forEach(i => el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: 3.4, fill: C.line }, svg));
 
-    const shown = view === null ? g : gameAt(view);
-    const b = shown.board, lastMv = shown.moves[shown.moves.length - 1], last = lastMv ? lastMv.i : -1;
+    let shown = view === null ? g : gameAt(view), vnum = null;
+    if (vari && view === vari.t) { // 복기 변화도: 그 장면에서 AI 수순을 k 수까지 실제로 두어 본 판 + 돌 위 차례 숫자
+      shown.toPlay = g.moves[vari.t] ? g.moves[vari.t].c : shown.toPlay; vnum = new Map();
+      vari.pv.slice(0, vari.k).forEach((i, j) => { if (i < 0) { shown.pass(); return; } if (shown.play(i).err) shown.play(i, true); vnum.set(i, j + 1); });
+    }
+    const b = shown.board, lastMv = vnum ? null : shown.moves[shown.moves.length - 1], last = lastMv ? lastMv.i : -1;
     const sc = scoring ? g.score(scoring) : null, jd = judge && !judge.busy && judge.n === g.moves.length && view === null && !scoring ? judge : null;
     const R = CELL * .47, BM = window.BJMotion;
     if (fresh >= 0 && BM) { BM.fast = ava() && +S.speed <= 400; mot = { r: BM.start(BM.STONE.land, BM.STONE.total), i: fresh, n: g.moves.length }; }
@@ -249,15 +256,27 @@
         el("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, rx: 1.5, fill: o > 0 ? "#1a1a1a" : "#f7f3ea", stroke: o > 0 ? "#f7f3ea" : "#1a1a1a", "stroke-width": .7, opacity: .45 + .5 * Math.min(1, Math.abs(o)) }, svg);
       }
     }
-    if (advice && advice.moves && advice.n === g.moves.length && view === null && !scoring) advice.moves.forEach((m, k) => {
+    const pvm = advice && advice.moves && advice.n === g.moves.length && view === null && !scoring && pvShow >= 0 ? advice.moves[pvShow] : null;
+    if (pvm) (pvm.pv || []).slice(0, 10).forEach((i, k) => { // 수순 미리보기: 반투명 돌 + 차례 숫자
+      if (i < 0 || b[i]) return;
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, blk = (advice.c === 1) === (k % 2 === 0);
+      el("circle", { cx, cy, r: R, fill: blk ? "url(#prB)" : "url(#prW)", opacity: .72 }, svg);
+      el("text", { x: cx, y: cy + 4.5, fill: blk ? "#fff" : "#111", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k + 1;
+    });
+    else if (advice && advice.moves && advice.n === g.moves.length && view === null && !scoring) advice.moves.slice(0, 5).forEach((m, k) => {
       if (m.i < 0) return;
       const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL;
       el("circle", { cx, cy, r: 11, fill: k ? "rgba(31,95,74,.6)" : "rgba(31,95,74,.92)", stroke: "#fff", "stroke-width": 1.2 }, svg);
       el("text", { x: cx, y: cy + 4.5, fill: "#fff", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k + 1;
     });
+    if (vnum) vnum.forEach((k, i) => { if (!b[i]) return; // 변화도 차례 숫자(따내져 없어진 돌은 건너뜀)
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
+      el("text", { x: cx, y: cy + 4.5, fill: b[i] === 1 ? "#fff" : "#111", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k;
+    });
     marks.forEach(m => {
-      const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL;
-      el("circle", { cx, cy, r: 11, fill: "none", stroke: m.kind === "best" ? "#1f7a4a" : "#b8322a", "stroke-width": 3, "stroke-dasharray": m.kind === "best" ? "" : "4 3" }, svg);
+      if (vnum && m.kind === "best") return; // 변화도 중에는 1 번 돌이 곧 추천 수
+      const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL, col = m.kind === "best" ? "#1f7a4a" : m.kind === "try" ? "#2456a6" : "#b8322a";
+      el("circle", { cx, cy, r: 11, fill: "none", stroke: col, "stroke-width": 3, "stroke-dasharray": m.kind === "played" ? "4 3" : "" }, svg);
     });
     if (ghost >= 0 && view === null) {
       const cx = PAD + (ghost % N) * CELL, cy = PAD + ((ghost / N) | 0) * CELL;
@@ -326,8 +345,10 @@
       const on = !scoring.has(grp[0]); grp.forEach(k => on ? scoring.add(k) : scoring.delete(k));
       clack(true); drawBoard(); renderScore(); return;
     }
+    if (quiz && view === quiz.t) { quizPick(i); return; }
+    if (vari && view === vari.t) { say("변화도 보는 중 — 복기 칸의 ◀ ▶ 로 수순을 넘기거나 [닫기]"); return; }
     if (view !== null) { say("지난 수 보는 중 — ⏭ 로 끝 수에 가면 이어 둠"); return; }
-    if (g.over) { say("대국 끝 — 새 판 또는 복기"); return; }
+    if (g.over) { say("대국 끝 — 옆 칸의 [복기 시작]으로 큰 손해 수를 짚어 보세요"); return; }
     if (ava()) { say("AI 끼리 두는 판 — ⏸ 멈춤 · ◀ ▶ 지난 수"); return; }
     if (busy || isAiTurn()) { say("상대 생각 중…"); return; }
     const r = g.tryPlay(i, g.toPlay);
@@ -471,13 +492,38 @@
   }
   // x = 읽을 판(gameAt 으로 뜬 사본 — 읽는 동안 본 대국이 몇 수 나아가도 섞이지 않음)
   // → { n, c(둘 차례), src, winB(흑 승률), leadB(흑이 앞선 집), own(+1 흑 땅 … -1 백 땅), moves: [{ i, winB, leadB, pv, prior }] }
-  async function analyzeAt(x, withMoves) {
+  // KataGo 결과 → 화면 모양. visits = 읽은 횟수(전체), 후보마다 visits · prior(첫 느낌), sd = 영역 흔들림(불확실)
+  function kataOf(r, n, c, N) {
+    return { n, c, src: "KataGo", winB: r.winrate, leadB: r.scoreLead, visits: r.visits, partial: !!r.partial,
+      own: Float32Array.from(r.ownership || new Array(N * N).fill(0)), sd: r.ownershipStdev ? Float32Array.from(r.ownershipStdev) : null,
+      moves: (r.moves || []).slice(0, 8).map(m => ({ i: GB.fromGTP(m.move, N), winB: m.winrate, leadB: m.scoreLead, visits: m.visits, prior: m.prior,
+        pv: (m.pv || []).map(v => GB.fromGTP(v, N)) })) };
+  }
+  // 실시간 분석(2026-12-05 — analysis 엔진 중간 보고): 0.4초마다 지금까지 읽은 결과를 onPart 로. 판이 바뀌면(stale) 멈추고 그때까지 것을 돌려줌.
+  let liveOK = true;
+  async function kataLive(x, opts, onPart, stale) {
+    const n = x.moves.length, N = x.N, c = x.toPlay;
+    const { id: lid } = await post("/analyze/start", payload(Object.assign({ who: "room", every: .4 }, opts), x), 15000);
+    let last = null;
+    for (;;) {
+      await new Promise(res => setTimeout(res, 400));
+      if (stale()) { post("/analyze/stop", { id: lid }, 5000).catch(() => {}); return last; }
+      const r = await getJSON(bridge + "/analyze?id=" + lid, {}, 8000);
+      if (r.moves && r.moves.length) { last = kataOf(r, n, c, N); if (!r.done && onPart) onPart(last); }
+      if (r.done) { if (r.error) throw new Error(r.error); return last; }
+    }
+  }
+  async function analyzeAt(x, withMoves, onPart, stale) {
     const n = x.moves.length, N = x.N, c = x.toPlay;
     if (aiReady() && !oldBridge) {
+      const opts = { visits: withMoves ? 400 : 150, maxTime: withMoves ? 10 : 5 };
+      if (liveOK) {
+        try { return await kataLive(x, opts, onPart, stale || (() => false)); }
+        catch (e) { if (!/없는 길|404/.test(e.message || "")) throw e; liveOK = false; } // 중간 보고 길이 없는 옛 다리 — 한 번에 받기로
+      }
       try {
-        const r = await post("/analyze", payload({ visits: withMoves ? 400 : 150, maxTime: withMoves ? 10 : 5 }, x), 70000);
-        return { n, c, src: "KataGo", winB: r.winrate, leadB: r.scoreLead, own: Float32Array.from(r.ownership || new Array(N * N).fill(0)),
-          moves: (r.moves || []).slice(0, 5).map(m => ({ i: GB.fromGTP(m.move, N), winB: m.winrate, leadB: m.scoreLead, pv: (m.pv || []).map(v => GB.fromGTP(v, N)) })) };
+        const r = await post("/analyze", payload(opts, x), 70000);
+        return kataOf(r, n, c, N);
       } catch (e) {
         if (!/없는 길|404/.test(e.message || "") || !webOK()) throw e;
         oldBridge = true; // 옛 다리(분석 길 없음) — 다리를 다시 켜기 전까지 브라우저 AI 로
@@ -530,13 +576,19 @@
     if (first) say(`형세판단 중… (${aiReady() ? "KataGo" : "브라우저 AI"})`);
     else renderAdvice();
     try {
-      const a = await analyzeAt(x, kind === "advice");
+      const stale = () => id !== gameId || !g || g.moves.length !== n || (kind === "judge" && !judgeOn);
+      const a = await analyzeAt(x, kind === "advice", p => { // 읽는 중에도 판 · 후보를 새로
+        if (stale()) return;
+        if (kind === "judge") { judge = judgeOf(p, x); drawBoard(); renderJudge(); }
+        else { if (!advice || advice.n !== n) pvShow = -1; advice = Object.assign(p, { n }); drawBoard(); if (tab === "advice") renderAdvice(); }
+      }, stale);
       if (id !== gameId) return;
+      if (!a) { if (anaRun === me2) anaRun = null; anaKick(); return; } // 판이 바뀌어 읽기를 멈춤 — 새 판으로
       if (kind === "judge") {
         if (!judgeOn) return;
         judge = judgeOf(a, x);
         if (first && !ava()) say(`형세판단(${a.src}) — ${leadText(a.leadB)} · 흑 승률 ${pct(a.winB)}`, "ok");
-      } else { advice = Object.assign(a, { n }); if (g.moves.length === n) advAsk = false; }
+      } else { if (!advice || advice.n !== n) pvShow = -1; advice = Object.assign(a, { n, partial: false }); if (g.moves.length === n) advAsk = false; }
     } catch (e) {
       if (id !== gameId) return;
       if (kind === "judge") { judgeOn = false; judge = null; say("형세판단 실패: " + (e.message || e), "no"); }
@@ -580,17 +632,29 @@
     let html = `<p class="sub">지금 판에서 AI 가 보는 좋은 수와 승률 · 집 차이. KataGo 가 켜져 있으면 KataGo(깊이 읽음), 없으면 브라우저 AI(첫 느낌 상위 수를 두어 본 판 평가)로 봅니다. 대국은 멈추지 않고 그대로 이어져요.</p>` +
       `<div class="row"><button class="btn pr-place" type="button" data-adv-run>지금 판 조언 받기</button>` +
       `<label class="chip"><input type="checkbox" data-adv-auto${S.advAuto ? " checked" : ""}> 수마다 저절로</label> <small>${aiReady() ? "KataGo" : webOK() ? "브라우저 AI" : "쓸 수 있는 AI 없음"}</small></div>`;
-    if (reading || waiting) html += `<p>읽는 중…${reading && anaRun.n !== n ? ` <small>(${anaRun.n}수째 판)</small>` : ""}</p>`;
+    if ((reading || waiting) && !(advice && advice.partial && advice.n === n)) html += `<p>읽는 중…${reading && anaRun.n !== n ? ` <small>(${anaRun.n}수째 판)</small>` : ""}</p>`;
     if (advice && g) {
       const c = advice.c || g.toPlay, my = w => c === 1 ? w : 1 - w, now = advice.n === n;
       if (advice.error) html += `<p class="no">조언 실패: ${esc(advice.error)}</p>`;
-      else if (advice.moves) html += `<p><b>${now ? "" : advice.n + "수째 판 · "}${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}</p><ol class="pr-adv">` +
-        advice.moves.map(m => `<li><b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
-          (m.prior != null ? ` <small>첫 느낌 ${pct(m.prior)}</small>` : "") +
-          (m.pv && m.pv.length > 1 ? ` <small>수순 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
-        `</ol><p class="sub">${now ? "판 위 초록 숫자 = 추천 차례(1 이 가장 좋음). 수를 두면 사라져요." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
+      else if (advice.moves) {
+        const vmax = Math.max(1, ...advice.moves.map(m => m.visits || 0)), hasV = advice.moves.some(m => m.visits);
+        html += `<p><b>${now ? "" : advice.n + "수째 판 · "}${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}` +
+          (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand">` +
+          advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0"${k === pvShow ? ' class="on"' : ""}><b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
+            (m.visits != null ? ` <small>탐색 ${m.visits}회</small>` : "") +
+            (m.prior != null ? ` <small>첫 느낌 ${pct(m.prior)}</small>` : "") +
+            (hasV ? `<span class="pr-vbar"><i style="width:${Math.round(100 * (m.visits || 0) / vmax)}%"></i></span>` : "") +
+            (m.pv && m.pv.length > 1 ? ` <small>예상 변화 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
+          `</ol><p class="sub">${now ? "판 위 초록 숫자 = 추천 차례(1 이 가장 좋음). 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
+      }
     }
     box.innerHTML = html;
+    box.querySelectorAll(".pr-cand li").forEach(li => { // 후보 → 판 위 예상 변화
+      const k = +li.dataset.k, show = on => { const v = on ? k : -1; if (pvShow !== v) { pvShow = v; drawBoard(); box.querySelectorAll(".pr-cand li").forEach(o => o.classList.toggle("on", +o.dataset.k === pvShow)); } };
+      li.addEventListener("mouseenter", () => show(true)); li.addEventListener("mouseleave", () => show(false));
+      li.addEventListener("focus", () => show(true)); li.addEventListener("blur", () => show(false));
+      li.addEventListener("click", () => show(pvShow !== k));
+    });
     box.querySelector("[data-adv-run]").addEventListener("click", runAdvice);
     box.querySelector("[data-adv-auto]").addEventListener("change", e => {
       S.advAuto = e.target.checked; store.set("bj.play.settings", S);
@@ -626,7 +690,7 @@
   function openRec(rec) {
     try {
       const ng = GB.fromSGF(rec.sgf);
-      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; judge = null; advice = null; view = null; judgeOn = advAsk = false; anaRun = null;
+      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; judge = null; advice = null; view = null; judgeOn = advAsk = false; anaRun = null; vari = quiz = null; doneRec = !!rec.done; rvOnly = rec.done && (rec.opp === "ai" || rec.opp === "web") ? rec.me || 1 : 0;
       g = ng; recId = rec.id; me = rec.me || 1;
       if (!rec.done && (rec.opp === "ai" || rec.opp === "web")) { S.opp = rec.opp; S.rank = rec.rank || S.rank; } else S.opp = "human";
       reviewData = rec.review ? { busy: false, turns: rec.review.turns, total: g.moves.length + 1, src: rec.review.src } : null;
@@ -717,7 +781,7 @@
     if (g.over) g.over = null;
     g.undo();
     if (vsAI()) while (g.moves.length && g.toPlay !== me) g.undo();
-    gameId++; anaRun = null; ghost = -1; marks = []; judge = null; advice = null; say("한 수 무름"); persist(); renderAll();
+    gameId++; anaRun = null; ghost = -1; marks = []; judge = null; advice = null; vari = quiz = null; if (reviewData && reviewData.total > g.moves.length + 1) reviewData = null; say("한 수 무름"); persist(); renderAll();
     if (isAiTurn()) aiMove(); else startClock();
   }
   function resign() {
@@ -731,7 +795,7 @@
   function newGame() {
     if (g && !g.over && g.moves.length) saveRec(); // 두던 판은 내 기보에
     if (!LOOK) { LOOK = look(); setLook(LOOK); }
-    gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null; recId = Date.now(); pendingCur = null;
+    gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null; vari = quiz = null; doneRec = false; rvOnly = 0; recId = Date.now(); pendingCur = null;
     const hc = S.handicap >= 2 && S.size >= 9 ? S.handicap : 0;
     g = new GB.Game({ size: S.size, handicap: hc });
     paused = false;
@@ -771,7 +835,7 @@
     try {
       const ng = GB.fromSGF(text);
       if (g && !g.over && g.moves.length) saveRec();
-      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null;
+      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null; vari = quiz = null; doneRec = true; rvOnly = 0;
       g = ng; S.opp = "human"; me = 1; resetClock(); view = null; recId = 0; tab = "play";
       saveRec({ done: true, name: name ? "가져온 기보 " + name.replace(/\.sgf$/i, "") : "가져온 기보" });
       showSetup(false); persist(); renderAll();
@@ -780,24 +844,27 @@
     } catch (e) { say("기보 못 읽음: " + e.message, "no"); }
   }
 
-  // ── 지난 수 보기
-  function go(k) {
+  // ── 지난 수 보기(keep = 복기 변화도 · 다시 풀기가 스스로 옮길 때 — 그 상태를 지우지 않음)
+  function go(k, keep) {
     if (!g || scoring) return;
     const n = g.moves.length;
     k = Math.max(0, Math.min(n, k));
+    if (!keep) { vari = null; quiz = null; }
     view = k === n ? null : k; ghost = -1; marks = []; judge = null;
     if (view === null) { say(`${n}수 — 끝 수`); startClock(); } else { stopClock(); say(`${k}수째 판(모두 ${n}수)`); }
     renderAll();
     if (view === null && ava() && isAiTurn() && !busy) aiMove();
   }
 
-  // ── 복기(최강 설정): 승률 그래프 · 큰 손해 수 3개
+  // ── 복기(12-05 개선 — 대국 뒤 학습 흐름): 승률 그래프 · 손해 등급(아쉬움 · 실수 · 큰 실수) · AI 추천 수 · 변화도 · 그 장면 다시 풀기 · 복기 문제(bj.reviewProblems.v1)
+  let rvOnly = 0;   // 끝난 기보를 다시 열었을 때 「내 수만」 볼 쪽(AI 와 둔 판이면 내 돌 색)
   async function startReview() {
-    if (!g || g.moves.length < 2) return;
+    if (!g || g.moves.length < 2 || (reviewData && reviewData.busy)) return;
+    vari = quiz = null;
     if (!aiReady()) return reviewWeb();
     const id = gameId;
     reviewData = { busy: true, turns: {}, total: g.moves.length + 1, src: "KataGo" };
-    renderReview(); say("복기 중 — KataGo 가 한 수씩 다시 읽습니다(보통 모델, 수마다 100번 읽기).");
+    renderAll(); showReview(); say("복기 중 — KataGo 가 한 수씩 다시 읽습니다(보통 모델, 수마다 100번 읽기).");
     try {
       const { id: jid } = await post("/review", payload({ visits: 100 }), 20000);
       for (;;) {
@@ -806,18 +873,18 @@
         const j = await getJSON(bridge + "/review?id=" + jid, {}, 5000);
         reviewData.turns = j.turns; reviewData.total = j.total;
         if (j.error) throw new Error(j.error);
-        renderReview();
+        renderReview(); renderEnd();
         if (j.done) break;
       }
-      reviewData.busy = false; saveReview(); renderReview(); announceReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
-    } catch (e) { reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); }
+      reviewDone();
+    } catch (e) { reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); renderEnd(); }
   }
   // 브라우저 AI 해설: 수마다 가치 머리로 승률 · 집 차이, 정책 1위를 「나았던 수」로
   async function reviewWeb() {
     if (!webOK()) return;
     const id = gameId, n = g.moves.length;
     reviewData = { busy: true, turns: {}, total: n + 1, src: "브라우저 AI" };
-    renderReview(); say("해설 중 — 브라우저 AI 가 수마다 판을 봅니다(19줄 한 판은 몇 분 걸려요).");
+    renderAll(); showReview(); say("복기 중 — 브라우저 AI 가 수마다 판을 봅니다(19줄 한 판은 몇 분 걸려요).");
     try {
       await getWorker();
       const x = gameAt(0), poss = [posOf(x)];
@@ -831,24 +898,38 @@
           for (let i = 0; i < NN; i++) if (!q.board[i] && i !== q.ko && r.policy[i] > bv) { bv = r.policy[i]; bi = i; }
           reviewData.turns[t + k] = { winrate: c === 1 ? r.win : r.loss, scoreLead: c === 1 ? r.lead : -r.lead, best: bi >= 0 ? GB.toGTP(bi, q.N) : null, pv: [] };
         });
-        renderReview();
+        renderReview(); renderEnd();
       }
-      reviewData.busy = false; saveReview(); renderReview(); announceReview(); say("해설 끝 — 그래프나 손해 수를 누르면 그 판으로 갑니다. 해설은 내 기보에 함께 남아요.", "ok");
-    } catch (e) { if (id !== gameId) return; reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); }
+      reviewDone();
+    } catch (e) { if (id !== gameId) return; reviewData.busy = false; reviewData.error = e.message || String(e); renderReview(); renderEnd(); }
   }
-  // 큰 손해: 둔 쪽의 승률이 가장 많이 떨어진 수(사람 대 AI 면 내 수만), 큰 것부터
-  function bigLosses() {
-    const T = reviewData.turns, n = g.moves.length, loss = [];
+  function reviewDone() {
+    reviewData.busy = false; saveReview(); rvRegister(); renderReview(); renderEnd(); announceReview(); showReview();
+    const top = bigLosses();
+    say(top.length ? `복기 끝 — 손해가 컸던 수 ${top.length}개. 「다시 풀기」로 그 장면에서 더 나은 수를 찾아보세요.` : "복기 끝 — 크게 손해 본 수가 없어요. 잘 두셨어요!", "ok");
+  }
+  // 손해 크기 가르기(분석 검토 표): 집 손해 0.5~2 아쉬움 · 2~5 실수 · 5 넘음 큰 실수, 승률로는 5 · 10 · 20% — 둘 중 큰 쪽
+  const GNAME = ["좋음", "아쉬움", "실수", "큰 실수"];
+  const gradeOf = l => Math.max(l.ds == null ? 0 : l.ds >= 5 ? 3 : l.ds >= 2 ? 2 : l.ds >= .5 ? 1 : 0, l.d >= .2 ? 3 : l.d >= .1 ? 2 : l.d >= .05 ? 1 : 0);
+  const lossText = l => [l.ds != null && l.ds >= .5 ? `약 ${l.ds.toFixed(1)}집` : "", l.d >= .02 ? `승률 ${Math.round(l.d * 100)}%` : ""].filter(Boolean).join(" · ") + " 손해";
+  // 수마다 손해(사람 대 AI 면 내 수만) — AI 1순위와 같은 수 · 쉼은 뺌
+  function lossList() {
+    const T = reviewData.turns, n = g.moves.length, out = [], only = vsAI() ? me : rvOnly;
     for (let t = 0; t < n; t++) {
-      if (!T[t] || !T[t + 1] || g.moves[t].i < 0 && !T[t].best) continue;
-      const c = g.moves[t].c, d = c === 1 ? T[t].winrate - T[t + 1].winrate : T[t + 1].winrate - T[t].winrate;
+      if (!T[t] || !T[t + 1] || g.moves[t].i < 0) continue;
+      const c = g.moves[t].c; if (only && c !== only) continue;
+      const d = c === 1 ? T[t].winrate - T[t + 1].winrate : T[t + 1].winrate - T[t].winrate;
       const ds = T[t].scoreLead != null && T[t + 1].scoreLead != null ? (c === 1 ? T[t].scoreLead - T[t + 1].scoreLead : T[t + 1].scoreLead - T[t].scoreLead) : null;
-      if (vsAI() && c !== me) continue;
-      if (T[t].best && T[t].best === GB.toGTP(g.moves[t].i, g.N)) continue; // AI 와 같은 수는 실수 아님
-      loss.push({ t, c, d, ds, best: T[t].best, pv: T[t].pv || [] });
+      const same = T[t].best && T[t].best === GB.toGTP(g.moves[t].i, g.N); // AI 와 같은 수는 실수 아님
+      const l = { t, c, d, ds, best: T[t].best, pv: T[t].pv || [] }; l.grade = same ? 0 : gradeOf(l);
+      out.push(l);
     }
-    loss.sort((a, b) => b.d - a.d);
-    return loss.filter(l => l.d > .02);
+    return out;
+  }
+  // 큰 손해: 등급 높은 것부터, 같으면 집 손해(없으면 승률) 큰 것부터
+  function bigLosses() {
+    const key = l => l.ds != null ? l.ds : l.d * 30;
+    return lossList().filter(l => l.grade >= 1).sort((a, b) => b.grade - a.grade || key(b) - key(a));
   }
   // 해설이 끝나면 사범(sabeom.js)에게 가장 큰 손해 수 하나를 — 「오늘 배울 것」에 더한다
   function announceReview() {
@@ -856,56 +937,257 @@
     window.dispatchEvent(new CustomEvent("bj:review", { detail: { game: "baduk", n: l.t + 1, size: g.N, at: GB.label(g.moves[l.t].i, g.N),
       best: l.best ? GB.label(GB.fromGTP(l.best, g.N), g.N) : "", pct: Math.round(l.d * 100) } }));
   }
+  const LB = i => i == null || i < 0 ? "쉼" : GB.label(i, g.N);
+  const bestI = l => l.best ? GB.fromGTP(l.best, g.N) : -1;
+
+  // ── 복기 문제: 실수 · 큰 실수 장면(판마다 셋까지)을 남겨 두고, 다시 풀면 맞힘 표시 — 대국 시작 화면 · 첫 화면 「복기하기」에서 이어 풂
+  const rvAll = () => store.get(RVKEY, []);
+  function rvPut(p, keepOld) {
+    const L = rvAll(), k = L.findIndex(q => q.id === p.id), o = k >= 0 ? L[k] : null;
+    if (k >= 0) L.splice(k, 1);
+    L.unshift(o && keepOld ? Object.assign({}, p, { solved: o.solved, tries: o.tries }) : Object.assign({}, o || {}, p));
+    store.set(RVKEY, L.slice(0, 40));
+  }
+  function rvRegister() {
+    if (ava() || !recId) return;
+    bigLosses().filter(l => l.grade >= 2).slice(0, 3).forEach(l => rvPut({ id: recId + ":" + l.t, rid: recId, t: l.t, c: l.c, size: g.N, d: ymd(new Date()),
+      at: LB(g.moves[l.t].i), bestAt: LB(bestI(l)), best: l.best, pv: l.pv, ds: l.ds, wr: l.d, grade: l.grade, sgf: g.toSGF(), solved: false, tries: 0 }, true));
+  }
+  const rvOpen = () => rvAll().filter(p => !p.solved);
+
+  // ── 변화도: 그 장면에서 AI 수순을 한 수씩 판 위에(번호 돌). KataGo 해설은 수순이 함께 오고, 브라우저 AI 는 첫 느낌 1위를 이어 두어 짧은 수순
+  async function pvFor(l) {
+    const N = g.N, bi = bestI(l);
+    let pv = (l.pv || []).map(v => GB.fromGTP(v, N)).filter(i => i != null && i >= 0);
+    if (bi >= 0 && pv[0] !== bi) pv = [bi];
+    if (pv.length >= 3) return pv;
+    const x = gameAt(l.t); x.toPlay = l.c;
+    if (aiReady()) try {
+      const a = await analyzeAt(x, true), m = (a.moves || []).find(z => z.i === bi) || (a.moves || [])[0];
+      if (a.src === "KataGo" && m && m.pv && m.pv.length > pv.length) return m.pv.slice(0, 8);
+    } catch (e) { /* 아래로 */ }
+    if (webOK()) try {
+      await getWorker("ana");
+      const out = [];
+      if (bi >= 0 && !x.play(bi).err) out.push(bi);
+      while (out.length < 6) {
+        const [r] = await webEval([posOf(x)]); let b2 = -1, bv = -Infinity;
+        for (let i = 0; i < N * N; i++) if (x.legal(i) && r.policy[i] > bv) { bv = r.policy[i]; b2 = i; }
+        if (b2 < 0) break; x.play(b2); out.push(b2);
+      }
+      if (out.length > pv.length) return out;
+    } catch (e) { /* 그대로 */ }
+    return pv;
+  }
+  async function showVari(l) {
+    quiz = null; go(l.t, true);
+    vari = { t: l.t, l, pv: [], k: 0, loading: true }; const v = vari;
+    renderReview(); say(`${l.t + 1}수 장면 — AI 수순 읽는 중…`);
+    v.pv = await pvFor(l); v.loading = false;
+    if (vari !== v) return;
+    v.k = Math.min(1, v.pv.length);
+    say(`${l.t + 1}수 장면의 변화도 — 숫자 돌이 AI 수순(1 = 추천 수 ${LB(v.pv[0])}). ◀ ▶ 로 한 수씩.`);
+    drawBoard(); renderReview();
+  }
+  function variStep(dk) { if (!vari || vari.loading) return; vari.k = Math.max(0, Math.min(vari.pv.length, vari.k + dk)); if (dk) clack(true); drawBoard(); renderReview(); }
+
+  // ── 그 장면 다시 풀기: 판을 눌러 답 — AI 추천 수면 정답, 아니면 둔 뒤의 판을 추천 수를 둔 판과 견줘 1집 안쪽이면 「좋은 수」
+  function startQuiz(l) {
+    vari = null; go(l.t, true);
+    quiz = { t: l.t, c: l.c, l, best: bestI(l), tries: 0, st: "ask", text: "", ref: null };
+    say(`다시 풀기 — ${l.t + 1}수 장면, ${CNAME(l.c)} 차례. 실제로는 ${LB(g.moves[l.t].i)}(${GNAME[l.grade || 0]}). 더 나은 수를 판에서 눌러 보세요.`);
+    drawBoard(); renderReview(); showReview();
+  }
+  async function quizPick(i) {
+    const q = quiz; if (!q || q.st === "check" || q.st === "ok") return;
+    const x = gameAt(q.t); x.toPlay = q.c;
+    const r = x.tryPlay(i, q.c); if (r.err) { say(ERR[r.err] || "둘 수 없는 자리예요.", "no"); return; }
+    clack(true); marks = [{ i, kind: "try" }]; drawBoard();
+    if (i === q.best) return quizDone(q, true, 0);
+    if (i === g.moves[q.t].i) { q.tries++; q.st = "no"; q.text = "실제로 둔 그 수예요 — 다른 자리를 찾아보세요."; say(q.text, "no"); renderReview(); return; }
+    q.st = "check"; q.text = `${LB(i)} — AI 가 보는 중…`; renderReview();
+    try {
+      const loss = await quizLoss(q, i);
+      if (quiz !== q) return;
+      quizDone(q, loss <= 1, loss, i);
+    } catch (e) { if (quiz !== q) return; q.st = "ask"; q.text = "판정 실패: " + (e.message || e) + " — 다시 눌러 보세요."; renderReview(); }
+  }
+  // 둔 쪽 기준 집 차이: (추천 수를 둔 뒤 판) − (고른 수를 둔 뒤 판), 둘 다 같은 AI 로 읽음
+  async function quizLoss(q, i) {
+    const my = a => q.c === 1 ? a.leadB : -a.leadB;
+    if (q.ref == null) {
+      const y = gameAt(q.t); y.toPlay = q.c;
+      if (q.best >= 0) { if (y.play(q.best).err) y.play(q.best, true); }
+      q.ref = my(await analyzeAt(y, false));
+    }
+    const z = gameAt(q.t); z.toPlay = q.c; if (z.play(i).err) z.play(i, true);
+    return q.ref - my(await analyzeAt(z, false));
+  }
+  function quizDone(q, ok, loss, i) {
+    q.tries++;
+    if (ok) {
+      q.st = "ok"; q.text = loss < .05 ? `정답 — AI 추천 수 ${LB(q.best)} 예요.` : `좋은 수 — AI 추천(${LB(q.best)})과 거의 같아요(차이 ${Math.max(0, loss).toFixed(1)}집).`;
+      if (q.best >= 0 && q.best !== i) marks.push({ i: q.best, kind: "best" });
+      window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "正" } }));
+    } else {
+      q.st = "no"; q.text = `아쉬워요 — 추천 수보다 약 ${loss.toFixed(1)}집 손해. 다시 찾아보세요${q.tries >= 2 ? " (막히면 [정답 보기])" : ""}.`;
+    }
+    say(q.text, ok ? "ok" : "no");
+    if (recId) { const id = recId + ":" + q.t, p = rvAll().find(z => z.id === id); if (p) rvPut({ id, solved: p.solved || ok, tries: (p.tries || 0) + 1 }); }
+    drawBoard(); renderReview();
+  }
+  function quizAnswer() {
+    const q = quiz; if (!q) return;
+    q.st = "shown"; marks = []; if (g.moves[q.t].i >= 0) marks.push({ i: g.moves[q.t].i, kind: "played" }); if (q.best >= 0) marks.push({ i: q.best, kind: "best" });
+    q.text = `정답은 ${LB(q.best)} — 초록 원. 빨간 점선은 실제로 둔 자리. [변화도]로 이어지는 수순을 보세요.`;
+    say(q.text); drawBoard(); renderReview();
+  }
+  // 다음 장면(목록 차례) — 끝이면 처음으로
+  function nextScene(t) { const top = bigLosses().slice(0, 5); if (!top.length) return; const k = top.findIndex(l => l.t === t); startQuiz(top[(k + 1) % top.length]); }
+  function closeScene() { vari = quiz = null; go(g.moves.length); }
+  function showReview() { if (tab !== "play") { tab = "play"; renderTabs(); } setTimeout(() => { const b = ui.review; if (b && !b.hidden) b.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30); }
+
+  // ── 대국 끝 카드: 복기로 바로(대국 → 복기 → 다시 풀기)
+  function renderEnd() {
+    const box = ui.endCard; if (!box) return;
+    const can = (aiReady() || webOK()) && g && g.moves.length >= 2, fin = g && (g.over || doneRec);
+    if (!fin || !can || scoring || (reviewData && !reviewData.busy && !reviewData.error)) { box.hidden = true; return; }
+    box.hidden = false;
+    const res = g.over ? g.over.text : (g.meta && g.meta.result) || "끝난 판";
+    if (reviewData && reviewData.busy) {
+      const got = Object.keys(reviewData.turns).length;
+      box.innerHTML = `<p><b>복기 중</b> — ${esc(reviewData.src)} 가 수마다 다시 읽어요 ${got}/${reviewData.total}</p><progress max="${reviewData.total}" value="${got}"></progress>`;
+      return;
+    }
+    const who = aiReady() ? "KataGo" : "브라우저 AI";
+    box.innerHTML = `<p><b>대국 끝 · ${esc(res)}</b></p><p class="sub">복기하면 손해가 컸던 수 · AI 추천 수 · 변화도를 짚고, 그 장면을 다시 풀어 봅니다.${reviewData && reviewData.error ? ` <span class="no">(지난 복기 실패: ${esc(reviewData.error)})</span>` : ""}</p>` +
+      `<div class="row"><button class="btn pr-start" type="button" data-end="review">복기 시작 <small>${who}</small></button><button class="btn" type="button" data-end="new">새 판</button></div>`;
+    box.querySelector("[data-end=review]").addEventListener("click", startReview);
+    box.querySelector("[data-end=new]").addEventListener("click", () => showSetup(true));
+  }
+
   function renderReview() {
     const box = ui.review;
-    if (!reviewData) { box.hidden = true; return; }
+    if (!reviewData || !g) { box.hidden = true; return; }
     box.hidden = false;
+    const top0 = g.over || doneRec; // 끝난 판이면 복기 칸을 옆 칸 맨 위(끝 카드 아래)로
+    if (top0 && box.previousElementSibling !== ui.endCard) ui.endCard.after(box);
+    else if (!top0 && box.nextElementSibling) box.parentNode.appendChild(box);
     const T = reviewData.turns, n = g.moves.length, got = Object.keys(T).length;
     if (reviewData.busy || reviewData.error) {
-      box.innerHTML = `<h4>AI 해설 — ${reviewData.src || "KataGo"}</h4><p class="sub">${reviewData.error ? "해설 실패: " + esc(reviewData.error) : `읽는 중 ${got}/${reviewData.total}…`}</p>`;
+      box.innerHTML = `<h4>복기 — ${reviewData.src || "KataGo"}</h4><p class="sub">${reviewData.error ? "복기 실패: " + esc(reviewData.error) : `읽는 중 ${got}/${reviewData.total}…`}</p>`;
       return;
     }
     const W = 320, H = 110, x = t => 6 + (W - 12) * t / Math.max(1, n), y = w => 6 + (H - 12) * (1 - w);
     let pts = "";
     for (let t = 0; t <= n; t++) if (T[t]) pts += `${x(t).toFixed(1)},${y(T[t].winrate).toFixed(1)} `;
-    const top = bigLosses().slice(0, 5);
-    const cur = view === null ? n : view;
-    box.innerHTML = `<h4>AI 해설 — ${reviewData.src || "KataGo"} <small>흑 승률 그래프</small></h4>` +
+    const all = lossList(), top = bigLosses().slice(0, 5), cnt = [0, 0, 0, 0]; all.forEach(l => cnt[l.grade]++);
+    const cur = view === null ? n : view, only = vsAI() ? me : rvOnly, solved = new Set(rvAll().filter(p => p.solved && p.rid === recId).map(p => p.t));
+    let mode = "";
+    if (quiz) {
+      const q = quiz;
+      mode = `<div class="pr-rv-mode quiz ${q.st}"><p><b>다시 풀기 · ${q.t + 1}수 장면</b> — ${CNAME(q.c)} 차례, 판을 눌러 답하세요.</p>` +
+        (q.text ? `<p class="pr-rv-say">${esc(q.text)}</p>` : "") +
+        `<div class="row"><button class="btn" type="button" data-q="answer">정답 보기</button><button class="btn" type="button" data-q="var">변화도</button>` +
+        `<button class="btn" type="button" data-q="next">다음 장면</button><button class="btn" type="button" data-q="quit">그만</button></div></div>`;
+    } else if (vari) {
+      const v = vari;
+      mode = `<div class="pr-rv-mode vari"><p><b>변화도 · ${v.t + 1}수 장면</b> — ${v.loading ? "AI 수순 읽는 중…" : `AI 수순 ${v.k}/${v.pv.length}` + (v.pv.length ? ` <small>(${v.pv.map(LB).join(" ")})</small>` : "")}</p>` +
+        `<div class="row"><button class="btn" type="button" data-v="-1" aria-label="수순 한 수 앞">◀</button><button class="btn" type="button" data-v="1" aria-label="수순 한 수 뒤">▶</button>` +
+        `<button class="btn" type="button" data-v="all">끝까지</button><button class="btn pr-place" type="button" data-v="quiz">이 장면 다시 풀기</button><button class="btn" type="button" data-v="close">닫기</button></div></div>`;
+    }
+    box.innerHTML = `<h4>복기 — ${reviewData.src || "KataGo"} <small>흑 승률 · 빨간 점 = 손해 큰 수</small></h4>` +
       `<svg class="pr-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="수마다 흑 승률 그래프">` +
       `<rect width="${W}" height="${H}" rx="4" fill="rgba(185,165,127,.15)"/><line x1="6" x2="${W - 6}" y1="${y(.5)}" y2="${y(.5)}" stroke="#b9a57f" stroke-dasharray="3 3"/>` +
       `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8"/>` +
       top.map(l => `<circle cx="${x(l.t + 1)}" cy="${y(T[l.t + 1].winrate)}" r="4" fill="#b8322a"/>`).join("") +
       `<line x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#b8322a" stroke-width="1.2"/></svg>` +
-      `<p class="sub">큰 손해 수 ${top.length ? top.length + "개" : "— 크게 손해 본 수가 없어요"}${vsAI() ? "(내 수만)" : ""}:</p><ol class="pr-mist">` +
-      top.map(l => `<li><button class="btn" data-t="${l.t}">${l.t + 1}수 ${CNAME(l.c)} ${GB.label(g.moves[l.t].i, g.N)} — 승률 ${Math.round(l.d * 100)}%${l.ds != null && l.ds > .5 ? ` · 약 ${l.ds.toFixed(1)}집` : ""} 손해. ` +
-        `여기서는 <b>${l.best ? GB.label(GB.fromGTP(l.best, g.N), g.N) : "?"}</b> 이(가) 나았어요${l.pv.length > 1 ? ` <small>(수순 ${l.pv.slice(0, 5).map(v => GB.label(GB.fromGTP(v, g.N), g.N)).join(" ")})</small>` : ""}</button></li>`).join("") + "</ol>";
+      `<p class="pr-rv-sum">${only ? "내 수" : "두 쪽 수"} ${all.length}개 — <span class="pr-grade g3">큰 실수 ${cnt[3]}</span> <span class="pr-grade g2">실수 ${cnt[2]}</span> <span class="pr-grade g1">아쉬움 ${cnt[1]}</span></p>` +
+      mode +
+      (top.length ? `<ol class="pr-rvl">` + top.map(l => `<li class="${(quiz || vari) && (quiz || vari).t === l.t ? "on" : ""}">` +
+        `<div class="pr-rv-h"><b>${l.t + 1}수 ${CNAME(l.c)} ${LB(g.moves[l.t].i)}</b> <span class="pr-grade g${l.grade}">${GNAME[l.grade]}</span>${solved.has(l.t) ? ' <span class="pr-solved">✓ 풀었음</span>' : ""} <small>${lossText(l)}</small></div>` +
+        `<p class="pr-rv-b">AI 추천 <b>${LB(bestI(l))}</b>${l.pv.length > 1 ? ` <small>수순 ${l.pv.slice(0, 5).map(v => LB(GB.fromGTP(v, g.N))).join(" ")}</small>` : ""}</p>` +
+        `<div class="row"><button class="btn" type="button" data-rv="see" data-t="${l.t}">장면</button><button class="btn" type="button" data-rv="var" data-t="${l.t}">변화도</button>` +
+        `<button class="btn pr-place" type="button" data-rv="quiz" data-t="${l.t}">다시 풀기</button></div></li>`).join("") + "</ol>"
+        : `<p class="sub">크게 손해 본 수가 없어요${only ? "(내 수)" : ""} — 잘 두셨어요.</p>`);
     box.querySelector(".pr-graph").addEventListener("click", e => {
       const r = e.currentTarget.getBoundingClientRect(); go(Math.round((e.clientX - r.left) / r.width * W / (W - 12) * n));
     });
-    box.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => {
-      const t = +b.dataset.t, l = top.find(z => z.t === t);
-      go(t);
-      marks = [];
-      if (g.moves[t].i >= 0) marks.push({ i: g.moves[t].i, kind: "played" });
-      const bi = l.best ? GB.fromGTP(l.best, g.N) : null; if (bi != null && bi >= 0) marks.push({ i: bi, kind: "best" });
-      say(`${t + 1}수 앞의 판 — 빨간 점선은 실제로 둔 자리, 초록 원은 AI 추천(${l.best}).`);
+    const byT = t => top.find(z => z.t === t) || (quiz && quiz.t === t && quiz.l) || (vari && vari.t === t && vari.l);
+    box.querySelectorAll("[data-rv]").forEach(b => b.addEventListener("click", () => {
+      const l = byT(+b.dataset.t); if (!l) return;
+      if (b.dataset.rv === "var") return showVari(l);
+      if (b.dataset.rv === "quiz") return startQuiz(l);
+      go(l.t); marks = [];
+      if (g.moves[l.t].i >= 0) marks.push({ i: g.moves[l.t].i, kind: "played" });
+      if (bestI(l) >= 0) marks.push({ i: bestI(l), kind: "best" });
+      say(`${l.t + 1}수 앞의 판 — 빨간 점선은 실제로 둔 자리, 초록 원은 AI 추천(${LB(bestI(l))}).`);
       drawBoard();
+    }));
+    box.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.q, q = quiz; if (!q) return;
+      if (k === "answer") quizAnswer(); else if (k === "var") showVari(q.l); else if (k === "next") nextScene(q.t); else closeScene();
+    }));
+    box.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.v, v = vari; if (!v) return;
+      if (k === "all") variStep(v.pv.length); else if (k === "quiz") startQuiz(v.l); else if (k === "close") closeScene(); else variStep(+k);
     }));
   }
 
+  // ── 끝난 판을 열어 복기(첫 화면 「복기하기」 · 대국 시작 화면): ?review=1 → 가장 최근에 끝난 판, ?review=quiz → 남은 복기 문제
+  function openForReview(rec, then) {
+    openRec(rec);
+    if (then) then();
+  }
+  function lastDone() { return store.get(GKEY, []).find(r => r.done && r.n >= 2); }
+  function reviewLast() {
+    const r = lastDone(); if (!r) { say("아직 끝난 대국이 없어요 — 한 판 두고 나면 여기서 복기해요."); return false; }
+    openForReview(r, () => { if (!reviewData) startReview(); else { showReview(); say("복기 — 손해가 컸던 수의 [다시 풀기]로 그 장면을 풀어 보세요.", "ok"); } });
+    return true;
+  }
+  function openProblem(p) {
+    const rec = store.get(GKEY, []).find(r => r.id === p.rid) || { id: p.rid, sgf: p.sgf, done: true, opp: "human", me: p.c, n: 0 };
+    openForReview(rec, () => {
+      const l = reviewData && bigLosses().find(z => z.t === p.t) || { t: p.t, c: p.c, d: p.wr || 0, ds: p.ds, best: p.best, pv: p.pv || [], grade: p.grade || 2 };
+      startQuiz(l);
+    });
+  }
+
   // ── 화면 조각
+  // 엔진 「준비 상태」(KataGo 다리 · 브라우저 AI)와 「이번 대국에서 실제로 쓰는 엔진 · 급수」를 따로 보인다(12-05 개선)
+  const engDesc = a => a.eng === "web" ? `브라우저 AI ${rankName(a.rank)} <small>작은 신경망${webBackend === "webgpu" ? " · GPU" : ""}</small>`
+    : a.rank === "max" ? "KataGo 최강 <small>보통 모델 그대로</small>" : a.rank === "pro" ? "KataGo 프로 흉내 <small>+ 수읽기</small>" : `KataGo ${rankName(a.rank)} <small>사람 흉내</small>`;
+  const anaName = () => aiReady() ? "KataGo" : webOK() ? "브라우저 AI" : "없음";
   function renderEngine() {
     const st = engine.state;
     ui.engine.className = "pr-engine " + st;
-    ui.engine.innerHTML = st === "ready" ? "AI: KataGo 준비됨 — 사람 흉내 아마 1단 · 2단, 대국 뒤 복기."
-      : st === "starting" ? "AI 준비 중 — " + engine.message
-      : st === "error" ? "KataGo 준비 중 — " + engine.message + " 사람끼리 · 브라우저 AI 는 지금도 됩니다."
-      : "KataGo 준비 중 — 다리가 꺼져 있어요. 지금은 사람끼리, 또는 <b>브라우저 AI</b>(작은 신경망)와 둘 수 있어요. " +
-        '<button class="btn" type="button" data-kg-help>KataGo 받는 곳 · 켜는 법</button>';
-    if (st === "ready") ui.engine.innerHTML = "AI: KataGo 준비됨 — 사람 흉내 " + rankName(kgRanks()[0]) + "~" + rankName(kgRanks().filter(x => !KG_ONLY.includes(x)).pop()) + (kgRanks().includes("pro") ? " · 프로 · 최강" : "") + ", 형세판단 · 조언 · 해설 · AI 대 AI.";
+    const kg = st === "ready" ? "<b>KataGo</b> <i class=\"pr-dot ok\"></i>준비됨 <small>사람 흉내 " + rankName(kgRanks()[0]) + "~" + rankName(kgRanks().filter(x => !KG_ONLY.includes(x)).pop()) + (kgRanks().includes("pro") ? " · 프로 · 최강" : "") + "</small>"
+      : st === "starting" ? "<b>KataGo</b> <i class=\"pr-dot wait\"></i>켜는 중 <small>" + esc(engine.message) + "</small>"
+      : st === "error" ? "<b>KataGo</b> <i class=\"pr-dot no\"></i>오류 <small>" + esc(engine.message) + "</small>"
+      : "<b>KataGo</b> <i class=\"pr-dot no\"></i>꺼짐 <small>다리 없음</small>";
+    const web = "<b>브라우저 AI</b> " + (webOK() ? "<i class=\"pr-dot ok\"></i>쓸 수 있음" : "<i class=\"pr-dot no\"></i>웹 서버로 열어야 함");
+    ui.engine.innerHTML = `<span class="pr-eng-lab">엔진 상태</span><span>${kg}</span><span>${web}</span>` +
+      (st === "ready" ? "" : ' <button class="btn" type="button" data-kg-help>KataGo 받는 곳 · 켜는 법</button>') +
+      `<span class="pr-eng-note">준비 상태일 뿐 — 실제 상대는 아래 「상대」에서 고른 엔진이에요.</span>`;
     const hb = ui.engine.querySelector("[data-kg-help]"); if (hb) hb.addEventListener("click", () => openSettings("katago"));
-    renderSetup();
+    renderSetup(); renderMatch();
     if (!ui.settings.hidden) renderSettings();
+  }
+  // 대국 중 옆 칸: 이 판에서 실제로 두는 엔진 · 급수와 분석에 쓰는 엔진
+  function renderMatch() {
+    const box = ui.match; if (!box || !g) return;
+    let t;
+    if (doneRec && !vsAI() && !ava()) t = `기보 — 흑 ${esc(g.meta && g.meta.black || "흑")} · 백 ${esc(g.meta && g.meta.white || "백")}`;
+    else if (ava()) t = `흑 ${engDesc(sideAI(1))} · 백 ${engDesc(sideAI(2))}` + ([S.aiB, S.aiW].some(v => String(v || "").startsWith("ai:")) && !aiReady() ? ' <span class="no">KataGo 꺼져 브라우저 AI 로 대신</span>' : "");
+    else if (vsAI()) t = `상대 ${engDesc(sideAI(3 - me))}` + (S.opp === "ai" && !aiReady() ? ' <span class="no">KataGo 연결 끊김 — 다리를 켜면 이어 둠</span>' : "");
+    else t = "사람끼리";
+    box.innerHTML = `<span class="pr-m-who">${t}</span><span class="pr-m-ana">형세 · 조언 · 복기: ${anaName()}</span>`;
+  }
+  // 대국 시작 화면: 지금 고른 대로면 이번 판이 어떤 엔진 · 급수인지 한 줄로
+  function pickText() {
+    const sd = v => { const [e, r] = String(v || "web:1d").split(":"), eng = e === "ai" && aiReady() ? "ai" : "web"; return engDesc({ eng, rank: fitRank(eng, r) }); };
+    const who = ava() ? `흑 ${sd(S.aiB)} · 백 ${sd(S.aiW)}` : vsAI() ? `상대 ${engDesc({ eng: S.opp, rank: fitRank(S.opp, S.rank) })}` : "사람끼리";
+    return `<b>이번 대국</b> — ${who} · ${S.size}줄 · ${S.handicap >= 2 ? S.handicap + "점" : "호선"} <span class="pr-m-ana">형세 · 조언 · 복기: ${anaName()}</span>`;
   }
 
   // ── 설정 창: 바둑판 모양 · 색, 초읽기 목소리, 소리 · 착점 확인, KataGo 안내
@@ -1047,6 +1329,17 @@
       });
       r.appendChild(yes); r.appendChild(no); ask.appendChild(r); box.appendChild(ask);
     }
+    { // 복기로 바로(12-05 개선): 가장 최근에 끝난 판 복기 · 남은 복기 문제 이어 풀기
+      const last = lastDone(), left = rvOpen();
+      if (last || left.length) {
+        const rv = h("div", "pr-rvgo");
+        rv.innerHTML = `<p><b>복기</b> — ${last ? `지난 대국(${esc(last.d.slice(5, 10).replace("-", "."))} · ${esc(oppText(last))} · ${esc(last.result || "끝")})${last.review ? " · 해설 있음" : ""}` : ""}${left.length ? `${last ? " · " : ""}다시 풀 장면 <b>${left.length}</b>개` : ""}</p>`;
+        const row = h("div", "row");
+        if (last) { const b = h("button", "btn", last.review ? "지난 대국 복기 보기" : "지난 대국 복기하기"); b.type = "button"; b.addEventListener("click", reviewLast); row.appendChild(b); }
+        if (left.length) { const b = h("button", "btn pr-place", `복기 문제 이어 풀기 <small>${left[0].n || left[0].t + 1}수 장면</small>`); b.type = "button"; b.addEventListener("click", () => openProblem(left[0])); row.appendChild(b); }
+        rv.appendChild(row); box.appendChild(rv);
+      }
+    }
     if (!LOOK) { // 처음 한 번: 판 고르기
       const first = h("div", "pr-first");
       first.appendChild(h("p", "", "<b>처음 오셨네요 — 바둑판을 골라 주세요.</b> 다음부터는 그대로 쓰고, 언제든 ⚙ 설정에서 바꿀 수 있어요."));
@@ -1080,7 +1373,7 @@
         const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", k === "aiB" ? "흑 AI" : "백 AI"));
         const sel = document.createElement("select"); sel.className = "pr-sel"; sel.setAttribute("aria-label", k === "aiB" ? "흑 AI" : "백 AI");
         opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = S[k] === v; sel.appendChild(o); });
-        sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); vsBox(); });
+        sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); vsBox(); const pk = box.querySelector(".pr-pick"); if (pk) pk.innerHTML = pickText(); });
         row.appendChild(sel); box.appendChild(row);
       });
       const vsEl = h("div"), sideCh = k => { const [e, r] = String(S[k]).split(":"); return SF.baduk(r, e); };
@@ -1107,6 +1400,7 @@
     const ab = plan.querySelector("[data-adv]"); if (ab) ab.addEventListener("click", () => { S.handicap = adv.h; store.set("bj.play.settings", S); renderSetup(); });
     const log = store.get("bj.play.log", []).slice(0, 5);
     if (log.length) box.appendChild(h("p", "sub pr-log", "최근 AI 대국: " + log.map(l => `${l.d.slice(5)} ${l.rank.startsWith("web") ? "브라우저AI" + rankName(l.rank.slice(3)) : rankName(l.rank)} ${l.h ? l.h + "점" : "호선"} ${l.won ? "승" : "패"}`).join(" · ")));
+    box.appendChild(h("p", "pr-pick", pickText()));
     const go = h("div", "row");
     const start = h("button", "btn pr-start", "대국 시작"); start.type = "button"; start.addEventListener("click", newGame);
     go.appendChild(start);
@@ -1154,7 +1448,8 @@
     A.review.hidden = !((aiReady() || webOK()) && n >= 2 && (g.over || S.opp === "human"));
     A.judge.disabled = !judgeOn && (!live || !!scoring || !(aiReady() || webOK()));
     ui.scoreActs.hidden = !scoring;
-    renderReview();
+    renderEnd(); renderReview(); renderMatch();
+    if (!ui.endCard.hidden) A.review.hidden = true; // 끝 카드에 [복기 시작]이 있음
     anaKick(); // 형세판단 · 조언이 켜져 있으면 지금 판을 따로 읽기 시작(대국과 별개)
   }
 
@@ -1179,6 +1474,7 @@
           <div class="board-wrap pr-board"></div>
           <div class="pr-side">
             <div class="pr-players"></div>
+            <p class="pr-match"></p>
             <p class="msg" aria-live="polite"></p>
             <div class="pr-judge" hidden></div>
             <div class="pr-tabs" role="tablist" aria-label="대국실 탭">
@@ -1189,6 +1485,7 @@
             <div class="pr-advice" data-pane="advice" role="tabpanel" hidden></div>
             <div class="pr-gamesbox" data-pane="games" role="tabpanel" hidden></div>
             <div data-pane="play" role="tabpanel">
+            <div class="pr-end" hidden></div>
             <div class="row pr-confirm" hidden><button class="btn pr-place" type="button" data-act="place">여기 착점</button><button class="btn" type="button" data-act="unghost">취소</button>
               <span class="pr-nudge" role="group" aria-label="고른 자리를 한 칸씩 옮기기"><button class="btn" type="button" data-nudge="-1,0" aria-label="왼쪽으로 한 칸">◀</button><button class="btn" type="button" data-nudge="0,-1" aria-label="위로 한 칸">▲</button><button class="btn" type="button" data-nudge="0,1" aria-label="아래로 한 칸">▼</button><button class="btn" type="button" data-nudge="1,0" aria-label="오른쪽으로 한 칸">▶</button></span></div>
             <div class="pr-scorebox" hidden></div>
@@ -1211,7 +1508,7 @@
             <div class="row pr-files">
               <button class="btn" type="button" data-act="save">SGF 저장</button>
               <label class="btn">SGF 불러오기<input type="file" accept=".sgf,application/x-go-sgf,text/plain" hidden></label>
-              <button class="btn" type="button" data-act="review" hidden>AI 해설</button>
+              <button class="btn" type="button" data-act="review" hidden>복기</button>
               <button class="btn" type="button" data-act="new">새 판</button>
             </div>
             <div class="pr-review" hidden></div>
@@ -1221,7 +1518,7 @@
       </div>`;
     const q = s => root.querySelector(s);
     ui.engine = q(".pr-engine"); ui.setup = q(".pr-setup"); ui.game = q(".pr-game"); ui.info = q(".pr-info");
-    ui.players = q(".pr-players"); ui.confirm = q(".pr-confirm"); ui.scoreBox = q(".pr-scorebox"); ui.scoreActs = q(".pr-scoreacts"); ui.review = q(".pr-review");
+    ui.players = q(".pr-players"); ui.confirm = q(".pr-confirm"); ui.scoreBox = q(".pr-scorebox"); ui.scoreActs = q(".pr-scoreacts"); ui.review = q(".pr-review"); ui.endCard = q(".pr-end"); ui.match = q(".pr-match");
     ui.settings = q(".pr-settings"); ui.judgeBox = q(".pr-judge"); ui.advice = q(".pr-advice"); ui.gamesBox = q(".pr-gamesbox");
     msgEl = q(".msg");
     const act = k => q(`[data-act=${k}]`);
@@ -1286,7 +1583,12 @@
       showSetup(true);
       window.addEventListener("pagehide", () => { if (g && !g.over && g.moves.length) { saveRec(); persist(); } });
       if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", () => { if (!ui.settings.hidden) renderSettings(); });
-      probe(); setInterval(() => { if (engine.state !== "ready") probe(); }, 15000);
+      const want = qs.get("review"); // 첫 화면 「복기하기」: ?review=1 지난 대국 복기 · ?review=quiz 남은 복기 문제
+      probe().then(() => {
+        if (want === "quiz" && rvOpen().length) openProblem(rvOpen()[0]);
+        else if (want && !reviewLast()) renderSetup();
+      });
+      setInterval(() => { if (engine.state !== "ready") probe(); }, 15000);
     },
     // 시험용
     _state: () => ({ g, S, me, view, scoring, busy, engine, bridge, judge: judgeOn ? judge || { n: -1 } : null, advice, advAuto: !!S.advAuto, anaRun, reviewData, recId, tab }),

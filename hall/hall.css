@@ -575,6 +575,10 @@ body { padding-bottom: 56px; }
 .pr-advice, .pr-gamesbox { font-size: 14px; }
 .pr-adv { padding-left: 1.4em; margin: 4px 0; }
 .pr-adv li { margin: 4px 0; }
+.pr-cand li { cursor: pointer; border-radius: 6px; padding: 2px 4px; }
+.pr-cand li.on, .pr-cand li:hover { background: rgba(31,95,74,.12); }
+.pr-vbar { display: block; height: 5px; margin: 2px 0 1px; background: rgba(0,0,0,.08); border-radius: 3px; overflow: hidden; }
+.pr-vbar i { display: block; height: 100%; background: #1f5f4a; }
 .pr-adv small, .pr-mist small { color: var(--ink-soft); }
 .pr-games { list-style: none; padding: 0; margin: 6px 0; }
 .pr-games li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
@@ -951,3 +955,54 @@ html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > .gs-h
 @media (orientation: landscape) {   /* 가로: 옆 칸은 내용 높이만큼만 — 그 아래로 방 그림이 보인다 */
   html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) :is(.bj-side, .bc-side, .pk-panel, .sd-side) { align-self: start; max-height: 100%; }
 }
+
+/* ══ 대국실 개선(12-05, 개선 4가지 세션): 엔진 상태 · 이번 대국 엔진 · 대국 끝 복기 카드 · 복기 등급 · 변화도 · 다시 풀기 · 복기로 바로 ══ */
+.pr-engine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.pr-engine > span { min-width: 0; }
+.pr-eng-lab { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; }
+.pr-engine small { color: var(--ink-soft); }
+.pr-eng-note { flex-basis: 100%; font-size: 12px; color: var(--ink-soft); }
+.pr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 1px 2px; vertical-align: middle; background: #9a9081; }
+.pr-dot.ok { background: #2f8a5b; } .pr-dot.wait { background: #c9952a; } .pr-dot.no { background: #b8322a; }
+.pr-pick { margin: 12px 0 4px; padding: 8px 12px; border-radius: var(--r-md, 10px); background: var(--fill, rgba(185,165,127,.12)); font-size: 14px; overflow-wrap: anywhere; }
+.pr-pick small, .pr-match small { color: var(--ink-soft); font-size: 11px; }
+.pr-m-ana { display: inline-block; margin-left: 6px; font-size: 12px; color: var(--ink-soft); }
+.pr-match { margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; overflow-wrap: anywhere; }
+.pr-match .pr-m-ana { margin-left: 0; }
+.pr-match .no, .pr-pick .no { color: #b8322a; font-size: 12px; }
+.pr-rvgo { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-md, 10px); border: 1px solid var(--line-soft, rgba(0,0,0,.1)); background: var(--card); }
+.pr-rvgo p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.pr-rvgo .row { margin: 0; flex-wrap: wrap; }
+/* 대국 끝 카드 */
+.pr-end { padding: 10px 12px; border-radius: var(--r-md, 10px); background: linear-gradient(135deg, rgba(31,95,74,.12), rgba(185,165,127,.14)); border: 1px solid rgba(31,95,74,.28); }
+.pr-end p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.pr-end .row { margin: 0; flex-wrap: wrap; }
+.pr-end .pr-start small { font-weight: 400; opacity: .85; margin-left: 4px; }
+.pr-end progress { width: 100%; height: 8px; accent-color: #1f5f4a; }
+/* 복기 칸 */
+.pr-rv-sum { margin: 6px 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.pr-grade { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.pr-grade.g0 { background: rgba(47,138,91,.14); color: #1f6a44; }
+.pr-grade.g1 { background: rgba(201,149,42,.18); color: #7a5a12; }
+.pr-grade.g2 { background: rgba(214,104,38,.18); color: #8f3f10; }
+.pr-grade.g3 { background: rgba(184,50,42,.16); color: #9a2219; }
+.pr-solved { font-size: 11px; font-weight: 700; color: #1f6a44; }
+.pr-rvl { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.pr-rvl li { padding: 8px 10px; border-radius: var(--r-sm, 8px); border: 1px solid var(--line-soft, rgba(0,0,0,.1)); background: var(--card); min-width: 0; }
+.pr-rvl li.on { border-color: #1f5f4a; box-shadow: 0 0 0 1px #1f5f4a inset; }
+.pr-rv-h { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+.pr-rv-h small, .pr-rv-b small { color: var(--ink-soft); }
+.pr-rv-b { margin: 3px 0 6px; font-size: 13px; overflow-wrap: anywhere; }
+.pr-rvl .row, .pr-rv-mode .row { margin: 0; gap: 6px; flex-wrap: wrap; }
+.pr-rv-mode { margin: 6px 0; padding: 8px 10px; border-radius: var(--r-sm, 8px); background: rgba(36,86,166,.08); border: 1px solid rgba(36,86,166,.28); }
+.pr-rv-mode p { margin: 0 0 6px; font-size: 13px; overflow-wrap: anywhere; }
+.pr-rv-mode.vari { background: rgba(31,95,74,.08); border-color: rgba(31,95,74,.3); }
+.pr-rv-mode.ok { background: rgba(47,138,91,.12); border-color: rgba(47,138,91,.45); }
+.pr-rv-mode.no { background: rgba(184,50,42,.07); border-color: rgba(184,50,42,.35); }
+.pr-rv-say { font-weight: 600; }
+:root[data-theme="dark"] .pr-grade.g1 { color: #f0c76a; } :root[data-theme="dark"] .pr-grade.g2 { color: #f39a63; } :root[data-theme="dark"] .pr-grade.g3 { color: #f28a80; } :root[data-theme="dark"] .pr-grade.g0, :root[data-theme="dark"] .pr-solved { color: #7fd1a3; }
+/* 좁은 창: 고르는 화면 줄이 오른쪽으로 밀려 잘리지 않게(이름 칸을 위로, 칩 · 고르기 칸은 줄바꿈) */
+.pr-setup, .pr-setup .pr-opt, .pr-setup .levels { min-width: 0; max-width: 100%; }
+.pr-setup .chip { max-width: 100%; white-space: normal; }
+.pr-setup .row { flex-wrap: wrap; }
+@media (max-width: 600px) { .pr-setup .pr-opt { grid-template-columns: 1fr; gap: 4px; } }

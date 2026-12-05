@@ -8,7 +8,7 @@
 <meta name="description" content="옛 기원 대청 — 바둑왕과 장기왕으로 들어가는 입구, 급별 사활과 연습 달력, 그 시절 이야기">
 <link rel="stylesheet" href="hall.css?v=room8">
 <link rel="stylesheet" href="stage.css">
-<link rel="stylesheet" href="skin.css?v=3">
+<link rel="stylesheet" href="skin.css?v=4">
 <script src="ambient.js"></script>
 </head>
 <body>
@@ -138,6 +138,20 @@
   else {
     // 첫 화면 스킨(산속 정자 · 낚시터 · 대국장, skin.js) — 「옛 기원」을 고르면 예전 한옥 앞마당
     if (!(window.Skin && Skin.mount(entry, { enter: enterHall }))) Scene.mount(document.getElementById("outside"), "outside", { enter: enterHall });
+    // 바로가기(12-05 개선): 첫 화면에서 주요 행동을 곧바로 — 대국하기 · 복기하기 · 사활 풀기
+    const quick = document.createElement("nav");
+    quick.className = "entry-quick"; quick.setAttribute("aria-label", "바로가기");
+    const lastDone = (store.get("bj.play.games", []) || []).find(r => r.done && r.n >= 2), left = (store.get("bj.reviewProblems.v1", []) || []).filter(p => !p.solved).length;
+    quick.innerHTML =
+      `<a class="eq-btn eq-main" href="play.html"><b>대국하기</b><small>AI · 사람과 한 판</small></a>` +
+      `<a class="eq-btn" href="play.html?review=${left && !lastDone ? "quiz" : "1"}"><b>복기하기</b><small>${left ? `다시 풀 장면 ${left}개` : lastDone ? "지난 대국 짚어 보기" : "대국 뒤 손해 수 짚기"}</small></a>` +
+      `<a class="eq-btn" href="index.html#tsumego" data-hash="tsumego"><b>사활 풀기</b><small>오늘의 사활</small></a>`;
+    quick.addEventListener("click", e => {
+      const a = e.target.closest("a"); if (!a) return;
+      try { sessionStorage.setItem("bj.entered", "1"); } catch (er) {}
+      if (a.dataset.hash) { e.preventDefault(); enterHall(); setTimeout(() => { location.hash = a.dataset.hash; }, 300); }
+    });
+    entry.appendChild(quick);
     const d = entry.querySelector('.hot[data-go="enter"]'); if (d) d.focus({ preventScroll: true });
   }
 
