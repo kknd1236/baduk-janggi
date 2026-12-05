@@ -877,3 +877,31 @@ button, a, label, select, summary, .btn, .chip, .room, .mi,
 /* · 급 고르기 줄(판 바로 위)은 한 줄 가로 스크롤 — 푼 수 · 서랍 칩이 생기고 없어지며 줄 수가 바뀌어 판이 오르내리던 것(폰 38px)을 막음 */
 :is(#tsumego, #yose, #taste, #bakbo, #puzzle) .levels { contain: inline-size; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
 :is(#tsumego, #yose, #taste, #bakbo, #puzzle) .levels .chip { flex: none; white-space: nowrap; }
+
+/* ── 방 그림 배경(2026-12-05): 대청 · 방 장면과 같은 화풍의 그림(rooms/*.webp)을 뒤에 깔고, 내용은 그 위의 한지 판에 ──
+   쪽마다 <html data-room="library"> 처럼 적는다. 판은 쪽의 맨 바깥 틀(.wrap · .vd-wrap · .sl-wrap · .vs-wrap · #mv · .nori-wrap · .hk-wrap). */
+html[data-room="library"] { --room-img: url("rooms/library.webp"); }
+html[data-room="history"] { --room-img: url("rooms/history.webp"); }
+html[data-room="videos"] { --room-img: url("rooms/videos.webp"); }
+html[data-room="sulyeon"] { --room-img: url("rooms/sulyeon.webp"); }
+html[data-room="hakwon"] { --room-img: url("rooms/hakwon.webp"); }
+html[data-room="hall"] { --room-img: url("rooms/hall.webp"); }
+html[data-room="baduk"] { --room-img: url("rooms/baduk.webp"); }
+html[data-room="janggi"] { --room-img: url("rooms/janggi.webp"); }
+html[data-room="omok"] { --room-img: url("rooms/omok.webp"); }
+html[data-room="nori"] { --room-img: url("rooms/nori.webp"); }
+html[data-room] body {
+  background: linear-gradient(to bottom, rgba(18, 11, 6, .30), rgba(18, 11, 6, .55)), var(--room-img) center 35% / cover fixed var(--paper);
+}
+html[data-room] body > :is(.wrap, .vd-wrap, .sl-wrap, .vs-wrap, #mv, .nori-wrap, .hk-wrap) {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 240, 210, .12);
+  margin-top: clamp(10px, 3vh, 32px); margin-bottom: clamp(16px, 5vh, 56px);
+}
+@media (max-width: 720px) {
+  html[data-room] body > :is(.wrap, .vd-wrap, .sl-wrap, .vs-wrap, #mv, .nori-wrap, .hk-wrap) { border-radius: 0; margin-top: 0; margin-bottom: 0; min-height: 100vh; }
+}
+/* 영상실은 한 화면에 다 들어가는 틀 — 위아래 여백만큼 줄이고 폭도 좁혀 둘레로 방이 보이게 */
+html[data-room="videos"] body > .vd-wrap { max-width: 1140px; height: calc(100dvh - 28px); min-height: 0; margin: 14px auto; }
+@media (max-width: 720px) { html[data-room="videos"] body > .vd-wrap { height: auto; margin: 0; } }

@@ -487,6 +487,22 @@
         { go: "puzzle", r: [0, 502, 280, 218], aria: "서안 위 문제집 — 묘수풀이" }
       ],
       lamps: [[1215, 528]]
+    },
+    // 컴퓨터 학원(hakwon_scene.js 가 Scene.paintInto 로 부름) — 브라운관 화면 글은 그림 위에 살아 있게
+    hakwon: {
+      img: "rooms/hakwon.webp",
+      doors: [{ hot: [54, 106, 270, 428], sign: [110, 113, 155, 36], leaves: [62, 166, 256, 362], label: "대청", href: "index.html", aria: "대청으로 나가기" }],
+      signs: [{ r: [781, 170, 88, 52], label: "컴퓨터 학원", size: 12 }],
+      spots: [
+        { go: "hex", r: [390, 148, 374, 236], aria: "칠판 — 16진수 표" },
+        { go: "card", r: [781, 236, 88, 116], aria: "수강증 — 받은 도장 보기" },
+        { go: "study", r: [938, 148, 270, 390], aria: "책꽂이 — 기계어 교재" },
+        { go: "lab", r: [424, 388, 188, 132], aria: "학원 컴퓨터 — 실습실에 앉기", screen: [476, 403, 92, 64, "#5dff8f", ["*** HB-8 ***", "READY.", "*2000G", "HELLO!"]] },
+        { go: "disks", r: [638, 434, 104, 84], aria: "디스켓 상자 — 예제와 내 프로그램" },
+        { go: "bot", r: [764, 410, 142, 108], aria: "옆 자리 컴퓨터 — 내 봇 겨루기", screen: [797, 424, 62, 46, "#ffb84a", ["BOT 1:0", "> RUN"]] },
+        { go: "story", r: [1004, 552, 192, 98], aria: "묵은 컴퓨터 잡지 — 그 시절 지면" }
+      ],
+      lamps: []
     }
   };
   function painted(svg, kind) {
@@ -517,6 +533,7 @@
       el("rect", Object.assign(R(d.hot, "hl"), { rx: 8 }), a);
       doors.push([PX(lx), PY(ly), PS(lw), PS(lh)]);
     });
+    (P.signs || []).forEach(g => { const [sx, sy, sw, sh] = g.r; txt(svg, g.label, { x: PX(sx + sw / 2), y: PY(sy + sh / 2) + (g.size || 19) * .36, "font-size": g.size || 19, fill: "#f3dc9a", "letter-spacing": 1, class: "paint-sign", "pointer-events": "none" }); });
     // 물건
     P.spots.forEach(s => {
       const a = el("a", s.href ? { class: "hot", tabindex: 0, role: "link", "data-href": s.href, "aria-label": s.aria }
@@ -529,6 +546,15 @@
         txt(a, (d.getMonth() + 1) + "월", { x: X + W / 2, y: Y + H * .155, "font-size": 10, fill: "#fff", "font-family": "Gowun Batang, serif" });
         txt(a, String(d.getDate()), { x: X + W / 2, y: Y + H * .74, "font-size": 32, fill: d.getDay() === 0 ? "#a8322a" : "#2a241c" });
         txt(a, "일월화수목금토"[d.getDay()] + "요일", { x: X + W / 2, y: Y + H * .93, "font-size": 8, fill: "#6b5a44", "font-family": "Gowun Batang, serif" });
+      }
+      if (s.screen) { // 브라운관 화면 — 그림의 화면 위에 글과 깜빡이는 커서
+        const [sx, sy, sw, sh, col, lines] = s.screen, X = PX(sx), Y = PY(sy), W = PS(sw), H = PS(sh);
+        el("rect", { x: X, y: Y, width: W, height: H, rx: 5, fill: "#04160b", opacity: .92 }, a);
+        const fs = Math.min(9, H / (lines.length + 1.6));
+        lines.forEach((t, i) => txt(a, t, { x: X + 5, y: Y + fs * 1.35 * (i + 1), "font-size": fs, fill: col, "text-anchor": "start", "font-family": "Consolas, monospace" }));
+        const cur = el("rect", { x: X + 5, y: Y + fs * 1.35 * lines.length + 3, width: fs * .6, height: fs, fill: col }, a);
+        el("animate", { attributeName: "opacity", values: "1;1;0;0", dur: "1.1s", repeatCount: "indefinite" }, cur);
+        el("rect", { x: X, y: Y, width: W, height: H, rx: 5, fill: "none", stroke: col, "stroke-opacity": .25, class: "paint-crt" }, a);
       }
       if (s.tag) { // 작은 나무 팻말
         const [t, tx, ty] = s.tag, w = 18 + t.length * 15;
@@ -555,6 +581,12 @@
   const LABEL = { hall: "기원 대청", baduk: "바둑왕 바둑방", janggi: "장기왕 사랑방", omok: "오목방", outside: "기원 앞마당" };
 
   window.Scene = {
+    // 다른 장면 모듈(hakwon_scene.js)이 그림 장면만 빌려 쓴다 — 있으면 true
+    paintInto(svg, kind) {
+      if (!PAINT[kind]) return false;
+      svg.setAttribute("viewBox", "-33.33 0 1066.67 600");
+      painted(svg, kind); return true;
+    },
     mount(box, kind, actions) {
       if (typeof kind === "object") { actions = kind; kind = "hall"; }
       const svg = el("svg", { viewBox: "0 0 1000 600", role: "group", "aria-label": LABEL[kind] + " — 문과 방 안 물건을 눌러 보세요" });

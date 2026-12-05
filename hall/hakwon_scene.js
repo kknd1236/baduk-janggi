@@ -135,7 +135,9 @@
     if (scroller !== box) svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
     const centre = () => { if (scroller.scrollWidth > scroller.clientWidth + 4) scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) * .4; };
     requestAnimationFrame(centre); window.addEventListener("resize", centre);
-    box.appendChild(svg); build(svg);
+    box.appendChild(svg);
+    // 그림 장면(2026-12-05, scene.js PAINT.hakwon) — scene.js 가 없으면 예전 그리기
+    if (!(window.Scene && Scene.paintInto && Scene.paintInto(svg, "hakwon"))) build(svg);
     const tip = document.createElement("div"); tip.className = "tip"; box.appendChild(tip);
     svg.querySelectorAll(".hot").forEach(a => {
       const go = () => { if (a.dataset.href) location.href = a.dataset.href; else if (actions[a.dataset.go]) actions[a.dataset.go](); };
