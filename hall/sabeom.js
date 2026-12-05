@@ -164,9 +164,16 @@
     }
     card.hidden = false; fresh = null;
   }
+  // AI 대 AI 관전(12-05): 「내 돌 · 상대 돌」 대신 흑 · 백 비교 요약(관전에서 「나」는 없음)
+  function avaSummary(d) {
+    const o = d.over || {}, s = o.score || null, nm = c => (d.names && d.names[c]) || (c === 1 ? "흑" : "백");
+    const side = c => { const lost = (d.caps ? d.caps[3 - c] : 0) + (s ? (c === 1 ? s.deadB : s.deadW) : 0), got = (d.caps ? d.caps[c] : 0) + (s ? (c === 1 ? s.deadW : s.deadB) : 0);
+      return { tag: (c === 1 ? "흑 · " : "백 · ") + nm(c), text: `${o.winner === c ? "이김" : o.winner ? "짐" : "비김"} · 따낸 돌 ${got} · 잡힌 돌 ${lost}${s ? ` · 집 ${c === 1 ? s.terrB : s.terrW}` : ""}` }; };
+    return [side(1), side(2), { tag: "결과", text: `${o.text || ""} · ${d.moves || 0}수${o.how === "resign" ? " (불계)" : ""} — [복기 시작]으로 흑 · 백 실수 비교` }];
+  }
   function showLessons(d) {
-    const p = matches(cur, d) ? cur : null;
-    const L = d.game === "baduk" ? badukLessons(d) : janggiLessons(d);
+    const p = matches(cur, d) ? cur : null, ava = d.game === "baduk" && d.opp === "aivai";
+    const L = ava ? avaSummary(d) : d.game === "baduk" ? badukLessons(d) : janggiLessons(d);
     const won = d.game === "baduk" ? d.over && d.over.winner === d.me : d.end && d.end.winner === d.me;
     const draw = d.game === "janggi" && d.end && !d.end.winner;
     if (d.vsAI) addCoach({ d: ymd(new Date()), game: d.game, sabeom: p ? p.id : "", role: p ? p.role : "", won: !!won, draw: !!draw, tags: L.map(x => x.tag), lessons: L.map(x => x.text) });
@@ -176,9 +183,9 @@
     const slot = document.querySelector("[data-sb-slot]"), inSlot = !!(slot && (slot.contains(card) || slot.appendChild(card)));
     const say = p ? `<p class="sb-say">${markHtml(p, true)} ${esc(p.name)}: 「${esc(won ? p.win : p.lose)}」` +
       (p.role === "challenge" ? ` <b class="${won ? "ok" : "no"}">도전 ${won ? "성공" : "실패"}</b>` : "") + "</p>" : "";
-    card.innerHTML = `<div class="sb-head"><b>오늘 배울 것</b><button class="win-x" type="button" aria-label="닫기" data-sb-x>✕</button></div>${say}
+    card.innerHTML = `<div class="sb-head"><b>${ava ? "관전 요약" : "오늘 배울 것"}</b><button class="win-x" type="button" aria-label="닫기" data-sb-x>✕</button></div>${say}
       <ol>${L.map(x => `<li><span class="sb-tag">${esc(x.tag.replace("강점:", "잘한 점 · "))}</span> ${esc(x.text)}${x.link ? ` <a href="${esc(x.link)}">${esc(x.go)} →</a>` : ""}</li>`).join("")}</ol>
-      <p class="sub">이 기록은 <a href="sulyeon.html#g=${d.game}">수련장</a>의 「약점 · 다음 단계」에 모임</p>`;
+      ${ava ? "" : `<p class="sub">이 기록은 <a href="sulyeon.html#g=${d.game}">수련장</a>의 「약점 · 다음 단계」에 모임</p>`}`;
     card.hidden = false;
     card.querySelector("[data-sb-x]").addEventListener("click", () => { card.hidden = true; });
     if (!inSlot) try { card.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} // 옆 칸 안이면 페이지(넘침 숨김)를 끌어올리지 않음

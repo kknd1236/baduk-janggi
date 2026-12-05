@@ -48,6 +48,10 @@
   const look = () => Object.assign({ style: "flat", color: "kaya" }, LOOK || lookTmp || {});
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const pct = w => Math.round(w * 100) + "%";
+  // 판 위 표시 켜고 끄기(12-05 관전 3단계): 땅 · 죽은 돌 · 추천 수 — 형세판단 · AI 조언 칸 아래 칩, 설정에 남음
+  const layers = () => Object.assign({ land: true, dead: true, cand: true }, S.layers || {});
+  const layerRow = () => { const L = layers(); return `<div class="row pr-layers" role="group" aria-label="판 위 표시">판 위: ` +
+    [["land", "땅"], ["dead", "죽은 돌 ×"], ["cand", "추천 수"]].map(([k, t]) => `<button class="chip${L[k] ? " on" : ""}" type="button" data-layer="${k}" aria-pressed="${L[k]}">${t}</button>`).join("") + `</div>`; };
   const leadText = l => Math.abs(l) < .25 ? "비슷함" : (l > 0 ? "흑 " : "백 ") + Math.abs(l).toFixed(1) + "집 앞섬";
   let root, svg, msgEl, ui = {};
 
@@ -218,8 +222,9 @@
     let shown = view === null ? g : gameAt(view), vnum = null;
     if (vari && view === vari.t) { // 복기 변화도: 그 장면에서 AI 수순을 k 수까지 실제로 두어 본 판 + 돌 위 차례 숫자
       shown.toPlay = g.moves[vari.t] ? g.moves[vari.t].c : shown.toPlay; vnum = new Map();
-      vari.pv.slice(0, vari.k).forEach((i, j) => { if (i < 0) { shown.pass(); return; } if (shown.play(i).err) shown.play(i, true); vnum.set(i, j + 1); });
+      (vari.real ? [g.moves[vari.t].i] : vari.pv.slice(0, vari.k)).forEach((i, j) => { if (i < 0) { shown.pass(); return; } if (shown.play(i).err) shown.play(i, true); vnum.set(i, j + 1); });
     }
+    const vReal = vnum && !vari.real && g.moves[vari.t] ? g.moves[vari.t].i : -1; // 변화도(추천 수순)에도 실제로 둔 자리를 빨간 × 고리로(12-05 관전 4단계)
     const b = shown.board, lastMv = vnum ? null : shown.moves[shown.moves.length - 1], last = lastMv ? lastMv.i : -1;
     const sc = scoring ? g.score(scoring) : null, jd = judge && !judge.busy && judge.n <= g.moves.length && view === null && !scoring ? judge : null;
     const jdNow = jd && jd.n === g.moves.length ? jd : null; // 옛 판 형세(대국이 몇 수 나아감)는 새 결과가 올 때까지 흐리게 남김 — 매 수 깜빡이지 않게(12-05 관전 1단계)
@@ -228,7 +233,7 @@
     const A = mot && BM.live(mot.r) && view === null && !scoring && shown.moves.length === mot.n && last === mot.i ? mot.r : null; // 무르기 · 지난 수 보기에는 붙지 않음
     for (let i = 0; i < N * N; i++) {
       const c = b[i]; if (!c) continue;
-      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = (scoring && scoring.has(i)) || (jdNow && jdNow.dead.has(i));
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = (scoring && scoring.has(i)) || (jdNow && layers().dead && jdNow.dead.has(i));
       const grp = el("g", { opacity: dead ? .45 : 1 }, svg);
       el("circle", V3 ? { cx: cx + 2.4, cy: cy + 4.6, r: R, fill: "rgba(0,0,0,.36)" } : D3 ? { cx: cx + 2.2, cy: cy + 3.6, r: R, fill: "rgba(0,0,0,.38)" } : { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
       if (D3) el("circle", { cx, cy: cy + (V3 ? 2.8 : 1.4), r: R, fill: c === 1 ? "#000" : "#a59d8e" }, grp); // 돌 두께
@@ -239,6 +244,10 @@
       if (i === last && !scoring) { const mk = el("circle", { cx, cy, r: 5, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 1.8 }, svg); if (A) BM.after(mk, A); }
       if (dead) { el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg); }
     }
+    if (wr.gid === gameId && wr.swings.length && !vnum && !scoring) wr.swings.forEach(sw => { // 승부처 돌: 빨간 점선 고리
+      if (sw.i < 0 || shown.moves.length < sw.n || b[sw.i] !== sw.c) return;
+      el("circle", { cx: PAD + (sw.i % N) * CELL, cy: PAD + ((sw.i / N) | 0) * CELL, r: R + 2.2, fill: "none", stroke: "#b8322a", "stroke-width": 2.2, "stroke-dasharray": "4 2" }, svg);
+    });
     if (A) lastMv.captured.forEach((i, k) => { // 따낸 돌: 살짝 들려 사라짐
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, grp = el("g", { "pointer-events": "none" }, svg);
       if (D3) el("circle", { cx, cy: cy + 2, r: R, fill: lastMv.c === 2 ? "#000" : "#a59d8e" }, grp);
@@ -249,18 +258,17 @@
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, fill: sc.owner[i] === 1 ? "#1a1a1a" : "#f7f3ea", stroke: "#3b2a14", "stroke-width": .8 }, svg);
     }
-    const jov = jd && (jdNow ? svg : el("g", { opacity: .4, "pointer-events": "none" }, svg)); // 옛 판이면 한 묶음으로 흐리게
+    const jov = jd && (jdNow ? svg : el("g", { opacity: .4, "pointer-events": "none" }, svg)), LY = layers(); // 옛 판이면 한 묶음으로 흐리게
     if (jd) for (let i = 0; i < N * N; i++) { // 형세판단: 영역(네모 크기 = 확신) · 죽은 돌 ×
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, o = jd.own[i], svg = jov;
       if (!jdNow && (jd.dead.has(i) ? !b[i] : b[i])) continue; // 그 뒤 돌이 놓이거나 따내진 점은 건너뜀
-      if (jd.dead.has(i)) el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg);
-      if ((!b[i] || jd.dead.has(i)) && Math.abs(o) > .2) {
-        const z = 7 + 9 * Math.min(1, Math.abs(o));
-        if (!(jd.unc && jd.unc.has(i))) el("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, rx: 1.5, fill: o > 0 ? "#1a1a1a" : "#f7f3ea", stroke: o > 0 ? "#f7f3ea" : "#1a1a1a", "stroke-width": .7, opacity: .45 + .5 * Math.min(1, Math.abs(o)) }, svg);
+      if (LY.land && !(b[i] && !jd.dead.has(i))) {
+      // 땅(12-05 관전 3단계): 기호 대신 칸을 반투명으로 칠함 — 진할수록 확실(소유 확률 = 투명도), 미정은 주황 점선 테두리
+      const u = jd.unc && jd.unc.has(i), a = Math.min(1, Math.abs(o)), dash = u ? { stroke: "#d8781a", "stroke-width": 1.3, "stroke-dasharray": "3 2" } : {};
+      if (a > .2) el("rect", Object.assign({ x: cx - CELL / 2 + .6, y: cy - CELL / 2 + .6, width: CELL - 1.2, height: CELL - 1.2, rx: 2, fill: o > 0 ? "#1a1a1a" : "#fbf8f0", "fill-opacity": (u ? .1 : .18) + .34 * a }, dash), svg);
+      else if (u) el("rect", Object.assign({ x: cx - CELL / 2 + .6, y: cy - CELL / 2 + .6, width: CELL - 1.2, height: CELL - 1.2, rx: 2, fill: "rgba(216,120,26,.12)" }, dash), svg); // 흔들림만 큰 빈 점
       }
-      if (jd.unc && jd.unc.has(i)) { // 아직 주인이 안 정해진 점: 주황 점선 마름모(기운 쪽 색을 옅게)
-        el("rect", { x: cx - 6, y: cy - 6, width: 12, height: 12, transform: `rotate(45 ${cx} ${cy})`, fill: o > .1 ? "rgba(26,26,26,.25)" : o < -.1 ? "rgba(247,243,234,.55)" : "rgba(216,120,26,.18)", stroke: "#d8781a", "stroke-width": 1.4, "stroke-dasharray": "2.5 2" }, svg);
-      }
+      if (LY.dead && jd.dead.has(i)) el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg);
     }
     const pvm = advice && advice.moves && advice.n === g.moves.length && view === null && !scoring && pvShow >= 0 ? advice.moves[pvShow] : null;
     if (pvm) (pvm.pv || []).slice(0, 10).forEach((i, k) => { // 수순 미리보기: 반투명 돌 + 차례 숫자
@@ -269,16 +277,24 @@
       el("circle", { cx, cy, r: R, fill: blk ? "url(#prB)" : "url(#prW)", opacity: .72 }, svg);
       el("text", { x: cx, y: cy + 4.5, fill: blk ? "#fff" : "#111", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k + 1;
     });
-    else if (advice && advice.moves && advice.n === g.moves.length && view === null && !scoring) advice.moves.slice(0, 5).forEach((m, k) => {
+    else if (LY.cand && advice && advice.moves && advice.n === g.moves.length && view === null && !scoring) advice.moves.slice(0, 3).forEach((m, k) => { // 추천 수 위 3개 — 테두리 = 둘 차례 색(누구의 후보인지)
       if (m.i < 0) return;
-      const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL;
-      el("circle", { cx, cy, r: 11, fill: k ? "rgba(31,95,74,.6)" : "rgba(31,95,74,.92)", stroke: "#fff", "stroke-width": 1.2 }, svg);
-      el("text", { x: cx, y: cy + 4.5, fill: "#fff", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k + 1;
+      const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL, tc = (advice.c || g.toPlay) === 1 ? "#111" : "#fff";
+      // 1 · 2순위는 다르게(12-05 사용자 요청): 1 = 큰 금색 원 + 별 꼭지, 2 = 중간 청색 원, 3 = 작은 초록 원. 초기 참고(탐색 적음)는 옅은 점선
+      const RK = [{ r: 13.5, f: "#c8961e", fs: 15 }, { r: 12, f: "#3f6fb5", fs: 13.5 }, { r: 10, f: "rgba(31,95,74,.7)", fs: 12 }][Math.min(k, 2)];
+      el("circle", { cx, cy, r: RK.r, fill: RK.f, "fill-opacity": m.low ? .35 : .95, stroke: tc, "stroke-width": k ? 2 : 2.6, ...(m.low ? { "stroke-dasharray": "3 2" } : {}) }, svg);
+      if (!k && !m.low) el("path", { d: `M${cx} ${cy - RK.r - 6}l2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4.2 2.4 1-4.5-3.4-3.1 4.6-.5z`, fill: "#f6d873", stroke: "#7a5a10", "stroke-width": .8 }, svg); // 1순위 별
+      el("text", { x: cx, y: cy + RK.fs * .36, fill: "#fff", "font-size": RK.fs, "font-weight": 800, "text-anchor": "middle" }, svg).textContent = k + 1;
     });
     if (vnum) vnum.forEach((k, i) => { if (!b[i]) return; // 변화도 차례 숫자(따내져 없어진 돌은 건너뜀)
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("text", { x: cx, y: cy + 4.5, fill: b[i] === 1 ? "#fff" : "#111", "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = k;
     });
+    if (vReal >= 0) {
+      const cx = PAD + (vReal % N) * CELL, cy = PAD + ((vReal / N) | 0) * CELL;
+      el("circle", { cx, cy, r: 12, fill: "none", stroke: "#b8322a", "stroke-width": 2.6, "stroke-dasharray": "4 3" }, svg);
+      if (!b[vReal]) el("path", { d: `M${cx - 5} ${cy - 5}L${cx + 5} ${cy + 5}M${cx + 5} ${cy - 5}L${cx - 5} ${cy + 5}`, stroke: "#b8322a", "stroke-width": 2.2 }, svg);
+    }
     marks.forEach(m => {
       if (vnum && m.kind === "best") return; // 변화도 중에는 1 번 돌이 곧 추천 수
       const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL, col = m.kind === "best" ? "#1f7a4a" : m.kind === "try" ? "#2456a6" : "#b8322a";
@@ -317,8 +333,77 @@
   const fitRank = (eng, r) => eng === "web" ? (RANKS.includes(r) ? r : "5d") : (kgRanks().includes(r) ? r : kgRanks().includes("1d") ? "1d" : kgRanks()[0]);
   function sideAI(c) {
     if (!ava()) return { eng: S.opp, rank: fitRank(S.opp, S.rank) };
-    const [e, r] = String((c === 1 ? S.aiB : S.aiW) || "web:1d").split(":"), eng = e === "ai" && aiReady() ? "ai" : "web";
+    const [e, r] = String((avaSides ? avaSides[c - 1] : c === 1 ? S.aiB : S.aiW) || "web:1d").split(":"), eng = e === "ai" && aiReady() ? "ai" : "web";
     return { eng, rank: fitRank(eng, r) };
+  }
+  // ── 연속 대국(12-05 관전 4단계): 같은 두 AI 를 N판, 판마다 흑백을 바꿔 둠 → 엔진별 승 · 흑/백 승 · 평균 집 차이 · 평균 수 · 엔진 판(버전)을 남김.
+  //   지금 리그 bj.league.cur, 끝난 리그 bj.league.log(최근 20). A = 처음 흑, B = 처음 백. 판마다 [흑, 백] 은 avaSides 로 고정(끝난 뒤 이름이 바뀌지 않게)
+  const LKEY = "bj.league.cur", LLOG = "bj.league.log";
+  let avaSides = null, lgId = null, lgTimer = 0;
+  const lgCur = () => store.get(LKEY, null);
+  const lgPair = (L, k) => k % 2 === 0 ? [L.a, L.b] : [L.b, L.a];
+  const aiText = v => { const [e, r] = String(v).split(":"); return (e === "ai" ? "KataGo " : "브라우저 AI ") + rankName(r); };
+  function lgStart() {
+    const L = { id: Date.now(), d: ymd(new Date()), a: S.aiB, b: S.aiW, size: S.size, handicap: S.handicap >= 2 ? S.handicap : 0, total: +S.leagueN, games: [],
+      ver: { kata: aiReady() ? String(engine.version || "KataGo") : "", web: "b10c128 작은 신경망" + (webBackend ? " · " + webBackend : "") } };
+    store.set(LKEY, L); return L;
+  }
+  function lgEnd(L, stopped) { if (stopped) L.stopped = true; L.done = true; const log = store.get(LLOG, []); log.unshift(L); store.set(LLOG, log.slice(0, 20)); store.del(LKEY); }
+  function lgRecord() { // 끝난 판 하나를 지금 리그에 더함
+    const L = lgCur(); if (!L || L.id !== lgId || !g || !g.over) return null;
+    const bA = L.games.length % 2 === 0, o = g.over, wAB = o.winner ? ((o.winner === 1) === bA ? "A" : "B") : null;
+    L.games.push({ bA, w: wAB, how: o.how, diff: o.score ? Math.abs(o.score.diff) : null, moves: g.moves.length, text: o.text });
+    if (L.games.length >= L.total) lgEnd(L); else store.set(LKEY, L);
+    return L;
+  }
+  function lgStat(L) {
+    const z = () => ({ win: 0, winB: 0, winW: 0, nB: 0, nW: 0, mg: 0, mgN: 0, res: 0 }), st = { A: z(), B: z() };
+    let mv = 0;
+    L.games.forEach(x => {
+      st.A[x.bA ? "nB" : "nW"]++; st.B[x.bA ? "nW" : "nB"]++; mv += x.moves;
+      if (!x.w) return;
+      const w = st[x.w], asB = (x.w === "A") === x.bA; w.win++; w[asB ? "winB" : "winW"]++;
+      if (x.diff != null) { w.mg += x.diff; w.mgN++; } else w.res++;
+    });
+    return { st, mv: L.games.length ? Math.round(mv / L.games.length) : 0 };
+  }
+  function lgHtml(L) {
+    const { st, mv } = lgStat(L), n = L.games.length, row = (k, v) => { const x = st[k]; return `<tr><th>${esc(aiText(v))}</th><td><b>${x.win}</b>/${n}</td><td>${x.winB}/${x.nB}</td><td>${x.winW}/${x.nW}</td><td>${x.mgN ? (x.mg / x.mgN).toFixed(1) + "집" : "—"}${x.res ? ` · 불계 ${x.res}` : ""}</td></tr>`; };
+    return `<p><b>연속 대국 ${n}/${L.total}판</b> <small>${L.size}줄 ${L.handicap ? L.handicap + "점" : "호선"} · 판마다 흑백 바꿈 · 평균 ${mv}수${L.stopped ? " · 중간에 그만둠" : ""}</small></p>` +
+      `<table class="pr-lg"><thead><tr><th>AI</th><th>승</th><th>흑일 때</th><th>백일 때</th><th>이긴 판 평균 차</th></tr></thead><tbody>${row("A", L.a)}${row("B", L.b)}</tbody></table>` +
+      (n ? `<p class="sub">${L.games.map((x, k) => `${k + 1}. 흑 ${esc(aiText(x.bA ? L.a : L.b))} — ${esc(x.text)} (${x.moves}수)`).join("<br>")}</p>` : "") +
+      `<p class="sub">엔진: ${esc([L.ver.kata, L.ver.web].filter(Boolean).join(" · "))} · ${L.d}</p>`;
+  }
+  function renderLeague() {
+    const box = ui.league; if (!box) return;
+    const C = lgCur(), L = lgId ? (C && C.id === lgId ? C : store.get(LLOG, []).find(x => x.id === lgId) || null) : null;
+    if (!L || !g) { box.hidden = true; return; }
+    box.hidden = false;
+    const next = !L.done && g.over;
+    box.innerHTML = lgHtml(L) + `<div class="row">${next ? `<button class="btn pr-place" type="button" data-lg="next">다음 판 바로</button>` : ""}${!L.done ? `<button class="btn" type="button" data-lg="stop">연속 대국 그만</button>` : ""}</div>` +
+      (next ? `<p class="sub">5초 뒤 다음 판(색 바꿈)을 저절로 시작해요.</p>` : "");
+    box.querySelectorAll("[data-lg]").forEach(b => b.addEventListener("click", () => {
+      clearTimeout(lgTimer); const X = lgCur();
+      if (b.dataset.lg === "next") { if (X && X.id === lgId) newGame({ league: X }); }
+      else { if (X && X.id === lgId) lgEnd(X, true); say("연속 대국 그만 — 지금까지 결과는 로비 「엔진 대결 기록」에"); renderLeague(); }
+    }));
+  }
+  function renderLeagueLog(box) { // 로비(관전): 엔진 대결 기록 — 지난 연속 대국들
+    const log = store.get(LLOG, []), C = lgCur();
+    const d = h("details", "pr-lglog"); d.open = !!(C || log.length);
+    d.innerHTML = `<summary>엔진 대결 기록 (${log.length + (C ? 1 : 0)}번)</summary>` +
+      `<p class="sub">「1단 · 5급」 같은 세기는 같은 급수의 KataGo 사람 흉내와 두어 맞춘 <b>난이도 이름</b>이에요(공인 기력 아님). 「연속 대국」으로 흑백을 바꿔 여러 판 두면 두 AI 를 직접 비교할 수 있어요.</p>` +
+      (C ? `<div class="pr-lgitem">${lgHtml(C)}<p class="sub">끝나지 않은 연속 대국 — <button class="btn" type="button" data-lgl="go">이어서 다음 판</button> <button class="btn" type="button" data-lgl="stop">그만</button></p></div>` : "") +
+      log.slice(0, 5).map(L => `<div class="pr-lgitem">${lgHtml(L)}</div>`).join("") +
+      (log.length ? `<button class="btn" type="button" data-lgl="clear">기록 지우기</button>` : "");
+    d.addEventListener("click", e => {
+      const b = e.target.closest("[data-lgl]"); if (!b) return;
+      const k = b.dataset.lgl, X = lgCur();
+      if (k === "go" && X) { S.opp = "aivai"; newGame({ league: X }); }
+      else if (k === "stop" && X) { lgEnd(X, true); renderSetup(); }
+      else if (k === "clear" && window.confirm("엔진 대결 기록을 지울까요?")) { store.del(LLOG); renderSetup(); }
+    });
+    box.appendChild(d);
   }
   const aiName = c => { const a = sideAI(c == null ? 3 - me : c); return (a.eng === "web" ? "브라우저 AI " : "KataGo ") + rankName(a.rank); };
   let paused = false, aiFail = false; // aiFail: AI 가 수를 못 냄 → 그때만 「AI 다시 두기」(AI 대 AI 에서 수마다 단추가 들락거려 줄이 흔들리던 것 막음)
@@ -378,15 +463,99 @@
   }
   function afterMove() {
     persist(); renderAll();
+    if (ava()) avaEval();
     if (isAiTurn()) {
       if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, SPD(S.speed)); }
       else aiMove();
     } else startClock();
   }
 
+  // ── 관전 돌 던지기(12-05 관전 2단계): 수마다 형세(형세판단이 켜져 있으면 그 값, 아니면 브라우저 AI 가치 머리 — 한 번 몇 ms)를 보고
+  //   한쪽 승률이 3% 아래로 10수 넘게 이어지면 그쪽 차례에 돌을 던짐(로비 「돌 던지기」 끄면 끝까지). 95% 넘게 기울면 판 아래 [끝내기].
+  //   판 크기 × 2 수 전에는 보지 않음(포석 짐작은 흔들림)
+  const RES_W = .03, RES_N = 10;
+  // 승률 흐름(12-05 관전 3단계): 수마다 흑 승률을 모아 옆 칸에 그래프(누르면 그 수로). 형세판단 · 조언 · 관전 짐작 어느 것이든 들어옴(KataGo 값이 있으면 그것).
+  //   바로 앞 값과 20%p 넘게 바뀌면 「승부처」 — 그래프 빨간 점 · 그 돌에 빨간 고리 · 안내 줄, 로비 「승부처에서 멈춤」 이면 관전을 멈추고 조언을 읽음
+  const SWING = .2;
+  let wr = { gid: -1 };
+  function wrAdd(n, winB, src) {
+    if (!g || winB == null || !isFinite(winB)) return;
+    if (wr.gid !== gameId) wr = { gid: gameId, pts: new Map(), swings: [] };
+    const had = wr.pts.get(n);
+    if (had && (had.src === "KataGo" || src !== "KataGo")) return; // 같은 수는 KataGo 값을 앞세움
+    wr.pts.set(n, { w: winB, src });
+    if (had || n < 2) return renderWr();
+    let p = -1; wr.pts.forEach((v, k) => { if (k < n && k > p) p = k; });
+    if (p >= 0 && n - p <= 2 && Math.abs(winB - wr.pts.get(p).w) >= SWING && !wr.swings.some(x => x.n === n)) {
+      const mv = g.moves[n - 1], d = winB - wr.pts.get(p).w;
+      wr.swings.push({ n, i: mv ? mv.i : -1, c: mv ? mv.c : 0, d });
+      if (mv && view === null) {
+        say(`승부처 — ${n}수 ${sideTag(mv.c)} ${mv.i < 0 ? "쉼" : GB.label(mv.i, g.N)}: 흑 승률 ${pct(wr.pts.get(p).w)} → ${pct(winB)} (${d > 0 ? "+" : ""}${Math.round(d * 100)}%p)`, "no");
+        if (ava() && S.swingStop === "on" && !paused && !g.over) { paused = true; advAsk = true; say(`승부처에서 멈춤 — ${n}수 ${sideTag(mv.c)} ${GB.label(mv.i, g.N)}(흑 승률 ${d > 0 ? "+" : ""}${Math.round(d * 100)}%p). ◀ 로 앞 판 · AI 조언 탭에 다음 추천 수 · Space 로 이어 보기`, "no"); renderAll(); }
+      }
+      drawBoard();
+    }
+    renderWr();
+  }
+  function renderWr() {
+    const box = ui.wr; if (!box) return;
+    const ok = g && wr.gid === gameId && wr.pts.size >= 2;
+    box.hidden = !ok; if (!ok) return;
+    const n = Math.max(g.moves.length, 10), W = 320, H = 58, x = t => 6 + (W - 12) * t / n, y = w => 5 + (H - 10) * (1 - w);
+    const ks = [...wr.pts.keys()].sort((a, b) => a - b), pts = ks.map(k => `${x(k).toFixed(1)},${y(wr.pts.get(k).w).toFixed(1)}`);
+    const area = `${x(ks[0]).toFixed(1)},${y(.5)} ${pts.join(" ")} ${x(ks[ks.length - 1]).toFixed(1)},${y(.5)}`, cur = view === null ? g.moves.length : view, last = wr.pts.get(ks[ks.length - 1]);
+    box.innerHTML = `<p class="pr-wr-h"><b>흑 승률 흐름</b> <small>지금 ${pct(last.w)} · ${esc(last.src)}${wr.swings.length ? ` · 승부처 ${wr.swings.length}` : ""} · 누르면 그 수로</small></p>` +
+      `<svg viewBox="0 0 ${W} ${H}" data-w="${W}" data-n="${n}" role="img" aria-label="수마다 흑 승률 그래프 — 누르면 그 수로">` +
+      `<rect width="${W}" height="${H}" rx="4" fill="rgba(185,165,127,.15)"/><clipPath id="wrUp"><rect width="${W}" height="${y(.5)}"/></clipPath><clipPath id="wrDn"><rect y="${y(.5)}" width="${W}" height="${H}"/></clipPath>` +
+      `<polygon points="${area}" fill="rgba(26,26,26,.32)" clip-path="url(#wrUp)"/><polygon points="${area}" fill="rgba(247,243,234,.85)" stroke="rgba(0,0,0,.12)" clip-path="url(#wrDn)"/>` +
+      `<line x1="6" x2="${W - 6}" y1="${y(.5)}" y2="${y(.5)}" stroke="#b9a57f" stroke-dasharray="3 3"/><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6"/>` +
+      wr.swings.map(sw => wr.pts.has(sw.n) ? `<circle cx="${x(sw.n)}" cy="${y(wr.pts.get(sw.n).w)}" r="3.8" fill="#b8322a"><title>${sw.n}수 승부처 ${sw.d > 0 ? "+" : ""}${Math.round(sw.d * 100)}%p</title></circle>` : "").join("") +
+      `<line x1="${x(cur)}" x2="${x(cur)}" y1="3" y2="${H - 3}" stroke="#b8322a" stroke-width="1.1"/></svg>`;
+  }
+  let avaEv = { gid: -1 };
+  async function avaEval() {
+    if (!ava() || !g || g.over || scoring) return;
+    const n = g.moves.length, id = gameId;
+    if (avaEv.gid !== id) avaEv = { gid: id, n: -1, winB: null, src: "", low: 0, run: 0, lose: 0, due: 0 };
+    let winB = null, src = "";
+    if (judge && judge.n === n && judge.winB != null) { winB = judge.winB; src = judge.src; }
+    else if (webOK()) {
+      try {
+        await getWorker("ana"); if (id !== gameId || !g || g.moves.length !== n) return;
+        const x = gameAt(n), [r] = await webEval([posOf(x)]);
+        winB = x.toPlay === 1 ? r.win : r.loss; src = "브라우저 AI";
+      } catch (e) { return; }
+    } else return;
+    if (id !== gameId || !g || g.over || n <= avaEv.n) return;
+    wrAdd(n, winB, src);
+    const low = winB < RES_W ? 1 : winB > 1 - RES_W ? 2 : 0, late = n >= g.N * 2;
+    avaEv.run = low && low === avaEv.low ? avaEv.run + 1 : low ? 1 : 0;
+    Object.assign(avaEv, { n, winB, src, low, lose: late && Math.abs(winB - .5) >= .45 ? (winB < .5 ? 1 : 2) : 0, due: late && S.avaEnd !== "off" && avaEv.run >= RES_N ? low : 0 });
+    renderDock();
+  }
+  function renderDock() {
+    if (!g || !ui.speed) return;
+    const on = ava() && !g.over && !scoring, A = ui.acts, ev = avaEv.gid === gameId && avaEv.n >= 0 ? avaEv : null;
+    ui.speed.hidden = !on;
+    ui.speed.querySelectorAll("[data-speed]").forEach(b => { const v = +b.dataset.speed === SPD(S.speed); b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); });
+    A.finish.hidden = !(on && ev && ev.lose);
+    if (!A.finish.hidden) A.finish.textContent = `끝내기 — ${CNAME(ev.lose)} 돌 던짐`;
+    ui.eval.hidden = !(on && ev);
+    if (!ui.eval.hidden) ui.eval.textContent = `${ev.n}수 흑 승률 ${pct(ev.winB)} · ${ev.src}${ev.run && S.avaEnd !== "off" ? ` · ${CNAME(ev.low)} 3% 아래 ${ev.run}/${RES_N}수` : ""}`;
+  }
+  // 생각 시간(두 엔진 같은 꼴로 선수 칸에): think[c] = 마지막 수에 걸린 ms
+  const think = {}; let tlog = []; // tlog[수 번호 - 1] = 그 수에 걸린 ms(복기의 흑/백 평균 생각 시간)
+  const secText = ms => ms < 1000 ? Math.round(ms) + "ms" : (ms / 1000).toFixed(1) + "초";
+  const engShort = c => sideAI(c).eng === "web" ? "브라우저" : "KataGo";
+  const sideTag = c => ava() ? `${CNAME(c)}(${engShort(c)})` : CNAME(c);
+
   // ── AI 차례
   async function aiMove() {
     if (!g || busy) return;
+    if (ava() && avaEv.gid === gameId && avaEv.due && avaEv.due === g.toPlay && !paused && view === null) { // 관전 돌 던지기
+      const c = g.toPlay; g.resign(c);
+      const why = `${sideTag(c)} 돌을 던짐 — ${CNAME(c)} 승률 ${Math.round(RES_W * 100)}% 아래가 ${avaEv.run}수 이어짐`; endGame(); say(`${g.over.text} · ${why}`, "ok"); return;
+    }
     aiFail = false;
     const A = sideAI(g.toPlay);
     if (A.eng === "web") return webMove();
@@ -394,9 +563,10 @@
     const id = gameId, c = g.toPlay;
     busy = true;
     try { // 그리기에서 오류가 나도 busy 가 걸린 채 대국이 멈추지 않게 try 안에서(12-05)
-      stopClock(); renderAll(); say(`${callName(c)}(${CNAME(c)}) 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
-      const r = await post("/genmove", payload({ color: c === 1 ? "B" : "W", rank: A.rank }), 120000);
+      stopClock(); renderAll(); say(`${ava() ? sideTag(c) : callName(c) + "(" + CNAME(c) + ")"} 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
+      const t0 = performance.now(), r = await post("/genmove", payload({ color: c === 1 ? "B" : "W", rank: A.rank }), 120000);
       if (id !== gameId || !g || g.over) return;
+      think[c] = performance.now() - t0;
       busy = false;
       if (ava() && paused) { renderAll(); return; } // 멈춘 사이에 온 수는 버림
       const i = GB.fromGTP(r.move, g.N);
@@ -410,17 +580,18 @@
   }
   // AI 가 고른 수 놓기: i = 자리, -1 쉼, -2 기권
   function applyAi(c, i, note) {
-    if (i === -2) { g.resign(c); say(`${callName(c)}(${CNAME(c)}) 돌을 던짐(불계)`); return endGame(); }
+    if (i === -2) { g.resign(c); say(`${ava() ? sideTag(c) : callName(c) + "(" + CNAME(c) + ")"} 돌을 던짐(불계)`); return endGame(); }
     if (i === -1) {
       const pr = g.pass();
       if (pr.bothPassed) { say("AI 도 쉼 — 계가로"); return enterScoring(); }
       say("AI 쉼 — 둘 곳 없으면 [쉼] 눌러 계가");
     } else {
       if (g.play(i).err) g.play(i, true);
+      if (think[c] != null) tlog[g.moves.length - 1] = think[c];
       fresh = i; knock();
       const cap = g.moves[g.moves.length - 1].captured.length;
       capSound(cap);
-      say(`${g.moves.length}수 ${CNAME(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}.${ava() ? " " + callName(3 - c) + " 차례." : " 당신 차례."}${note || ""}`);
+      if (view === null) say(`${g.moves.length}수 ${sideTag(c)} ${GB.label(i, g.N)}${cap ? " — " + cap + "점 따냄" : ""}.${ava() ? " " + sideTag(3 - c) + " 차례." : " 당신 차례."}${note || ""}`); // 지난 수 보는 중엔 그 판 안내 그대로(판 위 칩이 새 수를 셈)
     }
     afterMove();
   }
@@ -470,9 +641,10 @@
       if (!WK.play.w) say("신경망 읽는 중…(처음 한 번, 약 6MB)");
       await getWorker("play");
       if (id !== gameId) return;
-      say(`${callName(c)}(${CNAME(c)}) 생각 중…`);
+      say(`${ava() ? sideTag(c) : callName(c) + "(" + CNAME(c) + ")"} 생각 중…`);
       const r = await webPolicy();
       if (id !== gameId || !g || g.over) return;
+      think[c] = r.ms;
       busy = false;
       if (ava() && paused) { renderAll(); return; } // 멈춘 사이에 온 수는 버림(이어 보기에서 다시 생각)
       const m = pickMove(r.policy, r.pass);
@@ -502,8 +674,16 @@
   function kataOf(r, n, c, N) {
     return { n, c, src: "KataGo", winB: r.winrate, leadB: r.scoreLead, visits: r.visits, partial: !!r.partial,
       own: Float32Array.from(r.ownership || new Array(N * N).fill(0)), sd: r.ownershipStdev ? Float32Array.from(r.ownershipStdev) : null,
-      moves: (r.moves || []).slice(0, 8).map(m => ({ i: GB.fromGTP(m.move, N), winB: m.winrate, leadB: m.scoreLead, visits: m.visits, prior: m.prior,
-        pv: (m.pv || []).map(v => GB.fromGTP(v, N)) })) };
+      moves: cands(r.moves, N) };
+  }
+  // 후보 순위(12-05 관전 2단계): 탐색 횟수 순(KataGo 관례 — 오래 읽은 수가 1위). 탐색이 1위의 10% 또는 20회보다 적으면 low(「초기 참고」) —
+  //   한두 번 읽은 수의 승률은 아직 믿기 어려워 흐리게 · 판 위 번호도 옅게. 예전엔 KataGo 순서 그대로라 탐색 77회가 100회보다 위에 오기도 함
+  function cands(ms, N) {
+    const out = (ms || []).map(m => ({ i: GB.fromGTP(m.move, N), winB: m.winrate, leadB: m.scoreLead, visits: m.visits, prior: m.prior, pv: (m.pv || []).map(v => GB.fromGTP(v, N)) }));
+    if (out.some(m => m.visits != null)) out.sort((a, b) => (b.visits || 0) - (a.visits || 0));
+    const top = out.length ? out[0].visits || 0 : 0;
+    out.forEach(m => { m.low = m.visits != null && m.visits < Math.max(20, top * .1); });
+    return out.slice(0, 8);
   }
   // 실시간 분석(2026-12-05 — analysis 엔진 중간 보고): 0.4초마다 지금까지 읽은 결과를 onPart 로. 판이 바뀌면(stale) 멈추고 그때까지 것을 돌려줌.
   let liveOK = true;
@@ -596,6 +776,7 @@
       }, stale);
       if (id !== gameId) return;
       if (!a) { if (anaRun === me2) anaRun = null; anaKick(); return; } // 판이 바뀌어 읽기를 멈춤 — 새 판으로
+      wrAdd(a.n, a.winB, a.src);
       if (kind === "judge") {
         if (!judgeOn) return;
         judge = judgeOf(a, x);
@@ -632,7 +813,7 @@
       `<p><b>${j.src} 예상</b> ${leadText(j.leadB)} · 흑 승률 ${pct(j.winB)} <small>— 끝까지 두었을 때 짐작(미정인 곳의 주인까지)</small></p>` +
       `<p class="sub"><b>확정된 것만</b> 흑 ${j.tb} · 백 ${j.tw} <small>(집 ${j.sureB}/${j.sureW} + 따낸 돌 ${j.capB}/${j.capW} + 죽은 돌 ${j.deadW}/${j.deadB}×2, 백은 덤 ${g.komi} 포함 · 한국 규칙)</small></p>` +
       `<p class="sub"><b>미정</b> ${unc}점${unc ? ` <small>— <span style="color:#d8781a">주황 점선</span>. 미정이 많을수록 「확정된 것만」 과 「예상」 이 크게 다를 수 있어요${j.sd ? " · KataGo 가 읽을 때마다 흔들리는 곳 포함" : ""}</small>` : ""}</p>` +
-      `<p class="sub">판 위: 네모 = 확정 땅(클수록 확실) · × = 죽은 돌로 본 돌</p>`;
+      `<p class="sub">칸 색 = 그쪽 땅(진할수록 확실) · 주황 점선 칸 = 미정 · × = 죽은 돌로 본 돌</p>` + layerRow();
   }
   // 분석 기준 수(12-05 관전 1단계): 대국은 분석과 따로 흘러가므로 결과마다 「현재 n수 · 분석 m수」 를 늘 보이고, 옛 판이면 흐리게
   function basisHtml(an, n, reading) {
@@ -661,14 +842,16 @@
         const vmax = Math.max(1, ...advice.moves.map(m => m.visits || 0)), hasV = advice.moves.some(m => m.visits);
         html += basisHtml(advice.n, n, reading) + `<p><b>${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}` +
           (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand${now ? "" : " old"}">` +
-          advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0"${k === pvShow ? ' class="on"' : ""}><b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
+          advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0" class="${[k === pvShow ? "on" : "", m.low ? "low" : ""].join(" ").trim()}"><span class="pr-rk r${Math.min(k + 1, 3)}" aria-label="${k + 1}순위">${k + 1}</span> <b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
+            (m.low ? ` <small class="pr-lowtag" title="탐색이 적어 아직 믿기 어려운 값">초기 참고</small>` : "") +
             (m.visits != null ? ` <small>탐색 ${m.visits}회</small>` : "") +
-            (m.prior != null ? ` <small>첫 느낌 ${pct(m.prior)}</small>` : "") +
+            (m.prior != null ? ` <small title="깊이 읽기 전에 신경망이 처음 매긴 확률 — 깊이 읽은 뒤 순위와 다를 수 있어요">첫 느낌 ${pct(m.prior)}</small>` : "") +
             (hasV ? `<span class="pr-vbar"><i style="width:${Math.round(100 * (m.visits || 0) / vmax)}%"></i></span>` : "") +
             (m.pv && m.pv.length > 1 ? ` <small>예상 변화 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
-          `</ol><p class="sub">${now ? "판 위 초록 숫자 = 추천 차례(1 이 가장 좋음). 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
+          `</ol><p class="sub pr-rank-note">${hasV ? "순위 = 탐색 횟수 순(AI 가 가장 오래 읽은 수가 1위) · 「초기 참고」 = 탐색이 적어 승률을 아직 믿기 어려운 수 · " : "순위 = 첫 느낌 상위 4수를 한 수씩 두어 본 판의 승률 순(깊이 읽기 없음) · "}첫 느낌 = 읽기 전 신경망이 처음 매긴 확률이라 깊이 읽은 뒤 순위와 다를 수 있어요.</p><p class="sub">${now ? "판 위 번호 = 추천 차례 — 금색 ★1 = 1순위, 청색 2 = 2순위, 초록 3(옅은 점선은 초기 참고). 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
       }
     }
+    if (advice && advice.moves) html += layerRow();
     box.innerHTML = html;
     box.querySelectorAll(".pr-cand li").forEach(li => { // 후보 → 판 위 예상 변화
       const k = +li.dataset.k, show = on => { const v = on ? k : -1; if (pvShow !== v) { pvShow = v; drawBoard(); box.querySelectorAll(".pr-cand li").forEach(o => o.classList.toggle("on", +o.dataset.k === pvShow)); } };
@@ -791,9 +974,14 @@
     } else window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "終" } }));
     store.del("bj.play.cur");
     saveRec();
+    if (ava() && lgId) { // 연속 대국: 결과를 더하고 다음 판(색 바꿈)을 5초 뒤에
+      const L = lgRecord();
+      if (L && !L.done) { const id = gameId; lgTimer = setTimeout(() => { const C = lgCur(); if (id === gameId && C && C.id === lgId && g && g.over && ui.setup.hidden) newGame({ league: C }); }, 5000); }
+      else if (L && L.done) setTimeout(() => say(`연속 대국 끝 — ${L.total}판. 옆 칸 표 · 로비 「엔진 대결 기록」`, "ok"), 50);
+    }
     renderAll();
     // 수련장 · AI 사범(sabeom.js)에게: 판이 끝났음 — 「오늘 배울 것」을 고른다
-    window.dispatchEvent(new CustomEvent("bj:gameover", { detail: { game: "baduk", vsAI: vsAI(), opp: S.opp, rank: S.rank, me, size: g.N, handicap: g.handicap, over: o, caps: Object.assign({}, g.caps), moves: g.moves.length } }));
+    window.dispatchEvent(new CustomEvent("bj:gameover", { detail: { game: "baduk", vsAI: vsAI(), opp: S.opp, rank: S.rank, me, size: g.N, handicap: g.handicap, over: o, caps: Object.assign({}, g.caps), moves: g.moves.length, names: { 1: (g.meta && g.meta.black) || "흑", 2: (g.meta && g.meta.white) || "백" } } }));
   }
 
   // ── 무르기 · 기권
@@ -813,14 +1001,17 @@
   }
 
   // ── 새 판
-  function newGame() {
+  function newGame(opts) {
     if (g && !g.over && g.moves.length) saveRec(); // 두던 판은 내 기보에
+    clearTimeout(lgTimer);
+    const lg = ava() && opts && opts.league ? opts.league : null; // 연속 대국의 다음 판이면 그 리그의 [흑, 백]
+    lgId = lg ? lg.id : null; avaSides = lg ? lgPair(lg, lg.games.length) : null; tlog = [];
     if (!LOOK) { LOOK = look(); setLook(LOOK); }
     gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null; vari = quiz = null; doneRec = false; rvOnly = 0; recId = Date.now(); pendingCur = null;
     const hc = S.handicap >= 2 && S.size >= 9 ? S.handicap : 0;
     g = new GB.Game({ size: S.size, handicap: hc });
     paused = false;
-    if (ava()) { me = 1; g.meta = { black: aiName(1), white: aiName(2), event: "바둑왕 대국실 — AI 대 AI" }; }
+    if (ava()) { me = 1; g.meta = { black: aiName(1), white: aiName(2), event: "바둑왕 대국실 — AI 대 AI" + (lg ? ` · 연속 대국 ${lg.games.length + 1}/${lg.total}판` : "") }; }
     else if (vsAI()) {
       me = hc ? 1 : S.color === "white" ? 2 : S.color === "nigiri" ? (Math.random() < .5 ? 1 : 2) : 1;
       if (!store.get("bj.play.plan", null)) store.set("bj.play.plan", ymd(new Date()));
@@ -837,12 +1028,13 @@
   }
 
   // ── 저장(이 브라우저) · SGF
-  function persist() { if (g && !g.over) store.set("bj.play.cur", { sgf: g.toSGF(), S: { opp: S.opp, rank: S.rank, byo: S.byo, aiB: S.aiB, aiW: S.aiW, speed: S.speed }, me, recId, n: g.moves.length, size: g.N }); }
+  function persist() { if (g && !g.over) store.set("bj.play.cur", { sgf: g.toSGF(), S: { opp: S.opp, rank: S.rank, byo: S.byo, aiB: S.aiB, aiW: S.aiW, speed: S.speed }, me, recId, n: g.moves.length, size: g.N, sides: avaSides, lg: lgId }); }
   let pendingCur = null; // 다시 왔을 때 「이어 둘까요?」
   function restore() {
     const cur = store.get("bj.play.cur", null); if (!cur) return false;
     try {
       g = GB.fromSGF(cur.sgf); Object.assign(S, cur.S || {}); me = cur.me || 1; recId = cur.recId || 0; resetClock();
+      gameId++; avaSides = cur.sides || null; lgId = cur.lg && lgCur() && lgCur().id === cur.lg ? cur.lg : null; tlog = []; // 연속 대국 중이던 판이면 그 리그로 이어감
       say(`지난 대국 이어 둠(${g.moves.length}수)`); return true;
     } catch (e) { store.del("bj.play.cur"); return false; }
   }
@@ -934,15 +1126,15 @@
   const gradeOf = l => Math.max(l.ds == null ? 0 : l.ds >= 5 ? 3 : l.ds >= 2 ? 2 : l.ds >= .5 ? 1 : 0, l.d >= .2 ? 3 : l.d >= .1 ? 2 : l.d >= .05 ? 1 : 0);
   const lossText = l => [l.ds != null && l.ds >= .5 ? `약 ${l.ds.toFixed(1)}집` : "", l.d >= .02 ? `승률 ${Math.round(l.d * 100)}%` : ""].filter(Boolean).join(" · ") + " 손해";
   // 수마다 손해(사람 대 AI 면 내 수만) — AI 1순위와 같은 수 · 쉼은 뺌
-  function lossList() {
-    const T = reviewData.turns, n = g.moves.length, out = [], only = vsAI() ? me : rvOnly;
+  function lossList(onlyArg) {
+    const T = reviewData.turns, n = g.moves.length, out = [], only = onlyArg !== undefined ? onlyArg : vsAI() ? me : rvOnly;
     for (let t = 0; t < n; t++) {
       if (!T[t] || !T[t + 1] || g.moves[t].i < 0) continue;
       const c = g.moves[t].c; if (only && c !== only) continue;
       const d = c === 1 ? T[t].winrate - T[t + 1].winrate : T[t + 1].winrate - T[t].winrate;
       const ds = T[t].scoreLead != null && T[t + 1].scoreLead != null ? (c === 1 ? T[t].scoreLead - T[t + 1].scoreLead : T[t + 1].scoreLead - T[t].scoreLead) : null;
       const same = T[t].best && T[t].best === GB.toGTP(g.moves[t].i, g.N); // AI 와 같은 수는 실수 아님
-      const l = { t, c, d, ds, best: T[t].best, pv: T[t].pv || [] }; l.grade = same ? 0 : gradeOf(l);
+      const l = { t, c, d, ds, best: T[t].best, pv: T[t].pv || [], same: !!same }; l.grade = same ? 0 : gradeOf(l);
       out.push(l);
     }
     return out;
@@ -1089,6 +1281,17 @@
     box.querySelector("[data-end=new]").addEventListener("click", () => showSetup(true));
   }
 
+  // 복기 흑/백 따로(12-05 관전 4단계): 착수 · 등급별 수 · 평균 손실(집/수) · AI 최선수 일치율 · 평균 생각 시간 — 「어느 AI 가 더 잘 뒀나」
+  function sideTable() {
+    const all = lossList(0), row = c => {
+      const L = all.filter(l => l.c === c), k = [0, 0, 0, 0]; L.forEach(l => k[l.grade]++);
+      const ds = L.filter(l => l.ds != null), avg = ds.length ? ds.reduce((a, l) => a + Math.max(0, l.ds), 0) / ds.length : null;
+      const tt = g.moves.map((m, t) => m.c === c ? tlog[t] : null).filter(v => v != null), nm = (g.meta && (c === 1 ? g.meta.black : g.meta.white)) || "";
+      return `<tr><th>${CNAME(c)}<small>${nm && nm !== CNAME(c) ? " " + esc(nm) : ""}</small></th><td>${L.length}</td><td><span class="pr-grade g3">${k[3]}</span> <span class="pr-grade g2">${k[2]}</span> <span class="pr-grade g1">${k[1]}</span></td>` +
+        `<td>${avg == null ? "—" : avg.toFixed(2) + "집"}</td><td>${L.length ? Math.round(100 * L.filter(l => l.same).length / L.length) + "%" : "—"}</td><td>${tt.length ? secText(tt.reduce((a, v) => a + v, 0) / tt.length) : "—"}</td></tr>`;
+    };
+    return `<table class="pr-rvside"><thead><tr><th></th><th>착수</th><th>큰 실수 · 실수 · 아쉬움</th><th>평균 손실</th><th>AI 1순위 일치</th><th>평균 생각</th></tr></thead><tbody>${row(1)}${row(2)}</tbody></table>`;
+  }
   function renderReview() {
     const box = ui.review;
     if (!reviewData || !g) { box.hidden = true; return; }
@@ -1115,9 +1318,11 @@
         `<button class="btn" type="button" data-q="next">다음 장면</button><button class="btn" type="button" data-q="quit">그만</button></div></div>`;
     } else if (vari) {
       const v = vari;
-      mode = `<div class="pr-rv-mode vari"><p><b>변화도 · ${v.t + 1}수 장면</b> — ${v.loading ? "AI 수순 읽는 중…" : `AI 수순 ${v.k}/${v.pv.length}` + (v.pv.length ? ` <small>(${v.pv.map(LB).join(" ")})</small>` : "")}</p>` +
-        `<div class="row"><button class="btn" type="button" data-v="-1" aria-label="수순 한 수 앞">◀</button><button class="btn" type="button" data-v="1" aria-label="수순 한 수 뒤">▶</button>` +
-        `<button class="btn" type="button" data-v="all">끝까지</button><button class="btn pr-place" type="button" data-v="quiz">이 장면 다시 풀기</button><button class="btn" type="button" data-v="close">닫기</button></div></div>`;
+      const rl = g.moves[v.t] ? LB(g.moves[v.t].i) : "";
+      mode = `<div class="pr-rv-mode vari"><p><b>변화도 · ${v.t + 1}수 장면</b> — ${v.real ? `실제로 둔 수 <b>${rl}</b>(${CNAME(v.l.c)})만 놓은 판` : v.loading ? "AI 수순 읽는 중…" : `AI 수순 ${v.k}/${v.pv.length}` + (v.pv.length ? ` <small>(${v.pv.map(LB).join(" ")})</small>` : "") + ` · 빨간 점선 = 실제로 둔 ${rl}`}</p>` +
+        `<div class="row"><span class="pr-seg" role="group" aria-label="수순 고르기"><button class="chip${v.real ? "" : " on"}" type="button" data-v="ai" aria-pressed="${!v.real}">AI 추천</button><button class="chip${v.real ? " on" : ""}" type="button" data-v="real" aria-pressed="${!!v.real}">실제 ${rl}</button></span>` +
+        `<button class="btn" type="button" data-v="-1" aria-label="수순 한 수 앞"${v.real ? " disabled" : ""}>◀</button><button class="btn" type="button" data-v="1" aria-label="수순 한 수 뒤"${v.real ? " disabled" : ""}>▶</button>` +
+        `<button class="btn" type="button" data-v="all"${v.real ? " disabled" : ""}>끝까지</button><button class="btn pr-place" type="button" data-v="quiz">${CNAME(v.l.c)} 입장에서 다시 풀기</button><button class="btn" type="button" data-v="close">닫기</button></div></div>`;
     }
     box.innerHTML = `<h4>복기 — ${reviewData.src || "KataGo"} <small>흑 승률 · 빨간 점 = 손해 큰 수</small></h4>` +
       `<svg class="pr-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="수마다 흑 승률 그래프">` +
@@ -1125,17 +1330,19 @@
       `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8"/>` +
       top.map(l => `<circle cx="${x(l.t + 1)}" cy="${y(T[l.t + 1].winrate)}" r="4" fill="#b8322a"/>`).join("") +
       `<line x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#b8322a" stroke-width="1.2"/></svg>` +
-      `<p class="pr-rv-sum">${only ? "내 착수" : "두 쪽 착수"} ${all.length}개 <small>(모두 ${n}수${np ? ` 가운데 쉼 ${np} 뺌` : ""}${only ? " · 상대 수 뺌" : n - np > all.length ? ` · 못 읽은 수 ${n - np - all.length}` : ""})</small> — <span class="pr-grade g3">큰 실수 ${cnt[3]}</span> <span class="pr-grade g2">실수 ${cnt[2]}</span> <span class="pr-grade g1">아쉬움 ${cnt[1]}</span></p>` +
+      `<p class="pr-rv-sum">${vsAI() ? "내 착수" : only ? CNAME(only) + " 착수" : "두 쪽 착수"} ${all.length}개 <small>(모두 ${n}수${np ? ` 가운데 쉼 ${np} 뺌` : ""}${only ? ` · ${vsAI() ? "상대" : CNAME(3 - only)} 수 뺌` : n - np > all.length ? ` · 못 읽은 수 ${n - np - all.length}` : ""})</small> — <span class="pr-grade g3">큰 실수 ${cnt[3]}</span> <span class="pr-grade g2">실수 ${cnt[2]}</span> <span class="pr-grade g1">아쉬움 ${cnt[1]}</span></p>` +
+      (vsAI() ? "" : sideTable() + `<div class="row pr-rvf" role="group" aria-label="손해 수 목록 보기">목록: ${[[0, "두 쪽"], [1, "흑만"], [2, "백만"]].map(([v, t]) => `<button class="chip${rvOnly === v ? " on" : ""}" type="button" data-rvf="${v}" aria-pressed="${rvOnly === v}">${t}</button>`).join("")}</div>`) +
       mode +
       (top.length ? `<ol class="pr-rvl">` + top.map(l => `<li class="${(quiz || vari) && (quiz || vari).t === l.t ? "on" : ""}">` +
         `<div class="pr-rv-h"><b>${l.t + 1}수 ${CNAME(l.c)} ${LB(g.moves[l.t].i)}</b> <span class="pr-grade g${l.grade}">${GNAME[l.grade]}</span>${solved.has(l.t) ? ' <span class="pr-solved">✓ 풀었음</span>' : ""} <small>${lossText(l)}</small></div>` +
         `<p class="pr-rv-b">AI 추천 <b>${LB(bestI(l))}</b>${l.pv.length > 1 ? ` <small>수순 ${l.pv.slice(0, 5).map(v => LB(GB.fromGTP(v, g.N))).join(" ")}</small>` : ""}</p>` +
         `<div class="row"><button class="btn" type="button" data-rv="see" data-t="${l.t}">장면</button><button class="btn" type="button" data-rv="var" data-t="${l.t}">변화도</button>` +
-        `<button class="btn pr-place" type="button" data-rv="quiz" data-t="${l.t}">다시 풀기</button></div></li>`).join("") + "</ol>"
+        `<button class="btn pr-place" type="button" data-rv="quiz" data-t="${l.t}">${CNAME(l.c)} 입장에서 다시 풀기</button></div></li>`).join("") + "</ol>"
         : `<p class="sub">크게 손해 본 수가 없어요${only ? "(내 수)" : ""} — 잘 두셨어요.</p>`);
     box.querySelector(".pr-graph").addEventListener("click", e => {
       const r = e.currentTarget.getBoundingClientRect(); go(Math.round((e.clientX - r.left) / r.width * W / (W - 12) * n));
     });
+    box.querySelectorAll("[data-rvf]").forEach(b => b.addEventListener("click", () => { rvOnly = +b.dataset.rvf; renderReview(); }));
     const byT = t => top.find(z => z.t === t) || (quiz && quiz.t === t && quiz.l) || (vari && vari.t === t && vari.l);
     box.querySelectorAll("[data-rv]").forEach(b => b.addEventListener("click", () => {
       const l = byT(+b.dataset.t); if (!l) return;
@@ -1153,7 +1360,8 @@
     }));
     box.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.v, v = vari; if (!v) return;
-      if (k === "all") variStep(v.pv.length); else if (k === "quiz") startQuiz(v.l); else if (k === "close") closeScene(); else variStep(+k);
+      if (k === "ai" || k === "real") { v.real = k === "real"; clack(true); drawBoard(); renderReview(); }
+      else if (k === "all") variStep(v.pv.length); else if (k === "quiz") startQuiz(v.l); else if (k === "close") closeScene(); else variStep(+k);
     }));
   }
 
@@ -1395,16 +1603,29 @@
       ["aiB", "aiW"].forEach(k => {
         const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", k === "aiB" ? "흑 AI" : "백 AI"));
         const sel = document.createElement("select"); sel.className = "pr-sel"; sel.setAttribute("aria-label", k === "aiB" ? "흑 AI" : "백 AI");
-        opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = S[k] === v; sel.appendChild(o); });
+        [["web:", "브라우저 AI (작은 신경망 · 이 기기)"], ["ai:", "KataGo (PC 다리)"]].forEach(([pre, lab]) => { // 엔진으로 묶음(12-05 관전 4단계 — 30여 개 평면 목록이던 것)
+          const og = document.createElement("optgroup"); og.label = lab;
+          opts.filter(([v]) => v.startsWith(pre)).forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = S[k] === v; og.appendChild(o); });
+          if (og.children.length) sel.appendChild(og);
+        });
         sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); vsBox(); const pk = box.querySelector(".pr-pick"); if (pk) pk.innerHTML = pickText(); });
         row.appendChild(sel); box.appendChild(row);
       });
+      const sw = h("button", "btn pr-swap", "⇄ 흑백 바꾸기"); sw.type = "button";
+      sw.addEventListener("click", () => { [S.aiB, S.aiW] = [S.aiW, S.aiB]; store.set("bj.play.settings", S); renderSetup(); });
+      box.appendChild(sw);
       const vsEl = h("div"), sideCh = k => { const [e, r] = String(S[k]).split(":"); return SF.baduk(r, e); };
       const vsBox = () => { if (SF) vsEl.innerHTML = SF.vs(sideCh("aiB"), sideCh("aiW"), "흑", "백"); };
       vsBox(); box.appendChild(vsEl);
       S.speed = SPD(S.speed);
       box.appendChild(chips("빠르기", "speed", [{ v: 800, t: "빠르게" }, { v: 2500, t: "보통" }, { v: 6000, t: "천천히" }]));
-      box.appendChild(h("p", "sub pr-plan", "AI 끼리 끝까지 둡니다. 두는 중에 ⏸ 멈춤 · ◀ ▶ 로 지난 수 보기, 계가도 저절로 · 끝나면 「AI 해설」로 승부처."));
+      if (![1, 4, 10].includes(+S.leagueN)) S.leagueN = 1;
+      box.appendChild(chips("연속 대국", "leagueN", [{ v: 1, t: "한 판" }, { v: 4, t: "4판 <small>흑백 바꿔</small>" }, { v: 10, t: "10판" }]));
+      if (S.avaEnd !== "off") S.avaEnd = "on";
+      if (S.swingStop !== "on") S.swingStop = "off";
+      box.appendChild(chips("승부처", "swingStop", [{ v: "off", t: "알리기만 <small>승률 20%p 넘게 바뀐 수</small>" }, { v: "on", t: "멈추고 조언" }]));
+      box.appendChild(chips("돌 던지기", "avaEnd", [{ v: "on", t: "기울면 던짐 <small>승률 3% 아래 10수</small>" }, { v: "off", t: "끝까지 둠" }]));
+      box.appendChild(h("p", "sub pr-plan", "AI 끼리 둡니다. 두는 중에 ⏸ 멈춤(Space) · ◀ ▶ 지난 수(← →) · 빠르기는 판 아래에서도. 결과가 기울면 열세 쪽이 돌을 던지거나 판 아래 [끝내기], 아니면 계가도 저절로 · 끝나면 [복기 시작]으로 승부처."));
     }
     box.appendChild(chips("판", "size", [19, 13, 9].map(n => ({ v: n, t: n + "줄" }))));
     const maxH = S.size === 9 ? 5 : 9;
@@ -1416,16 +1637,18 @@
     box.appendChild(h("p", "sub", '착점 확인 · 소리 · 초읽기 목소리 · 판 모양은 <button class="btn" type="button" data-open-set>⚙ 설정</button> 에서.'));
     box.lastChild.querySelector("[data-open-set]").addEventListener("click", () => openSettings());
     const w = planWeek(), adv = planAdvice(w);
+    if (ava()) renderLeagueLog(box); // 관전: 연습 계획 대신 엔진 대결 기록
     const plan = h("p", "sub pr-plan", `연습 계획 — 1~4주 4점 → 5~8주 2~3점 → 9~12주 호선. ` +
       (w ? `지금 <b>${w}주째</b>, 권하는 판: <b>${adv.text}</b>.` : `첫 AI 대국 날부터 주를 셉니다.`) +
       (S.handicap !== adv.h && vsAI() ? ` <button class="btn" type="button" data-adv>권하는 대로(${adv.h ? adv.h + "점" : "호선"})</button>` : ""));
-    box.appendChild(plan);
+    if (!ava()) box.appendChild(plan);
     const ab = plan.querySelector("[data-adv]"); if (ab) ab.addEventListener("click", () => { S.handicap = adv.h; store.set("bj.play.settings", S); renderSetup(); });
     const log = store.get("bj.play.log", []).slice(0, 5);
     if (log.length) box.appendChild(h("p", "sub pr-log", "최근 AI 대국: " + log.map(l => `${l.d.slice(5)} ${l.rank.startsWith("web") ? "브라우저AI" + rankName(l.rank.slice(3)) : rankName(l.rank)} ${l.h ? l.h + "점" : "호선"} ${l.won ? "승" : "패"}`).join(" · ")));
     box.appendChild(h("p", "pr-pick", pickText()));
     const go = h("div", "row");
-    const start = h("button", "btn pr-start", "대국 시작"); start.type = "button"; start.addEventListener("click", newGame);
+    const start = h("button", "btn pr-start", ava() && +S.leagueN > 1 ? `연속 대국 시작 <small>${S.leagueN}판</small>` : "대국 시작"); start.type = "button";
+    start.addEventListener("click", () => { if (ava() && +S.leagueN > 1) { const old = lgCur(); if (old) lgEnd(old, true); newGame({ league: lgStart() }); } else newGame(); });
     go.appendChild(start);
     if (g && !g.over) { const back = h("button", "btn", "두던 판으로"); back.type = "button"; back.addEventListener("click", () => showSetup(false)); go.appendChild(back); }
     box.appendChild(go);
@@ -1447,9 +1670,13 @@
         clock = `<span class="pr-clock${running && left <= 10 ? " hurry" : ""}">${left}<small>초 · ${"●".repeat(Math.max(0, clk.per[c]))}${"○".repeat(Math.max(0, b.n - clk.per[c]))}</small></span>`;
       }
       const ch = charOf(c), st = `<i class="pr-st ${c === 1 ? "b" : "w"}"></i>`;   // AI 사범은 얼굴 · 이름으로(sabeom_face.js, 12-02)
-      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${ch ? esc(ch.rank) + " · " : ""}따낸 돌 ${g.caps[c]}</small>${clock}</div>`;
+      // AI 대 AI: 제목 = 엔진 + 급수(누가 어느 엔진인지), 사범 이름은 아래 작은 글로(12-05 관전 2단계 — 두 칸이 모두 「서 사범」 이던 것)
+      const sub = ava() ? `${CNAME(c)}${ch ? " · " + esc(ch.name) : ""} · 따낸 돌 ${g.caps[c]}${think[c] != null ? ` · 지난 수 ${secText(think[c])}` : ""}` : `${ch ? esc(ch.rank) + " · " : ""}따낸 돌 ${g.caps[c]}`;
+      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${sub}</small>${clock}</div>`;
     }).join("");
-    ui.players.querySelectorAll(".pr-pl b").forEach((x, k) => { const ch = charOf(k + 1); x.textContent = (ch ? ch.name : nameOf(k + 1)) + (busy && g.toPlay === k + 1 ? " · 생각 중…" : ""); });
+    ui.players.classList.toggle("ava", ava());
+    if (ava()) ui.players.querySelectorAll(".pr-pl").forEach((p, k) => { p.title = `${aiName(k + 1)}${p.title ? " — " + p.title : ""}`; });
+    ui.players.querySelectorAll(".pr-pl b").forEach((x, k) => { const c = k + 1, ch = charOf(c); x.textContent = (ava() ? `${engShort(c)} ${rankName(sideAI(c).rank)}` : ch ? ch.name : nameOf(c)) + (busy && g.toPlay === c ? " · 생각 중…" : ""); });
   }
   function renderConfirm() {
     ui.confirm.hidden = !(ghost >= 0 && S.confirm && view === null);
@@ -1472,7 +1699,9 @@
     A.review.hidden = !((aiReady() || webOK()) && n >= 2 && (g.over || S.opp === "human"));
     A.judge.disabled = !judgeOn && (!live || !!scoring || !(aiReady() || webOK()));
     ui.scoreActs.hidden = !scoring;
-    renderEnd(); renderReview(); renderMatch();
+    renderEnd(); renderReview(); renderMatch(); renderDock(); renderWr(); renderLeague();
+    ui.live.hidden = !(view !== null && !g.over && !scoring); // 지난 수 보는 중: 판 위 「● 실시간으로 (+k수)」
+    if (!ui.live.hidden) ui.live.textContent = `● 실시간으로 (+${n - view}수)`;
     if (!ui.endCard.hidden) A.review.hidden = true; // 끝 카드에 [복기 시작]이 있음
     anaKick(); // 형세판단 · 조언이 켜져 있으면 지금 판을 따로 읽기 시작(대국과 별개)
   }
@@ -1495,10 +1724,26 @@
       <div class="pr-game" hidden>
         <p class="sub pr-info"></p>
         <div class="pr-grid">
-          <div class="board-wrap pr-board"></div>
+          <div class="pr-boardcol">
+            <div class="board-wrap pr-board"><button class="btn pr-livechip" type="button" hidden></button></div>
+            <div class="row pr-dock" aria-label="재생 · 지난 수 보기">
+              <button class="btn" type="button" data-act="pause" hidden aria-keyshortcuts="Space">⏸ 멈춤</button>
+              <span class="pr-nav" role="group" aria-label="지난 수 보기">
+                <button class="btn" type="button" data-nav="first" aria-label="처음" title="처음 (Home)">⏮</button>
+                <button class="btn" type="button" data-nav="prev" aria-label="한 수 앞" title="한 수 앞 (←)">◀</button>
+                <button class="btn" type="button" data-nav="next" aria-label="한 수 뒤" title="한 수 뒤 (→)">▶</button>
+                <button class="btn" type="button" data-nav="last" aria-label="끝 수" title="끝 수 (End)">⏭</button>
+              </span>
+              <span class="pr-speed" role="group" aria-label="관전 빠르기" hidden>${[[800, "빠르게"], [2500, "보통"], [6000, "천천히"]].map(([v, t]) => `<button class="chip" type="button" data-speed="${v}">${t}</button>`).join("")}</span>
+              <button class="btn pr-finish" type="button" data-act="finish" hidden></button>
+              <small class="pr-eval" hidden></small>
+            </div>
+          </div>
           <div class="pr-side">
             <div class="pr-players"></div>
             <p class="pr-match"></p>
+            <div class="pr-wr" hidden></div>
+            <div class="pr-league" hidden></div>
             <p class="msg" aria-live="polite"></p>
             <div class="pr-judge" hidden></div>
             <div class="pr-tabs" role="tablist" aria-label="대국실 탭">
@@ -1522,13 +1767,6 @@
               <button class="btn" type="button" data-act="resign">기권</button>
               <button class="btn" type="button" data-act="judge">형세판단</button>
               <button class="btn" type="button" data-act="retry" hidden>AI 다시 두기</button>
-              <button class="btn" type="button" data-act="pause" hidden>⏸ 멈춤</button>
-            </div>
-            <div class="row pr-nav" aria-label="지난 수 보기">
-              <button class="btn" type="button" data-nav="first" aria-label="처음">⏮</button>
-              <button class="btn" type="button" data-nav="prev" aria-label="한 수 앞">◀</button>
-              <button class="btn" type="button" data-nav="next" aria-label="한 수 뒤">▶</button>
-              <button class="btn" type="button" data-nav="last" aria-label="끝 수">⏭</button>
             </div>
             <div class="row pr-files">
               <button class="btn" type="button" data-act="save">SGF 저장</button>
@@ -1547,7 +1785,19 @@
     ui.settings = q(".pr-settings"); ui.judgeBox = q(".pr-judge"); ui.advice = q(".pr-advice"); ui.gamesBox = q(".pr-gamesbox");
     msgEl = q(".msg");
     const act = k => q(`[data-act=${k}]`);
-    ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review"), judge: act("judge"), pause: act("pause") };
+    ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review"), judge: act("judge"), pause: act("pause"), finish: act("finish") };
+    ui.speed = q(".pr-speed"); ui.eval = q(".pr-eval"); ui.wr = q(".pr-wr"); ui.league = q(".pr-league"); ui.live = q(".pr-livechip");
+    ui.wr.addEventListener("click", e => { // 그래프 누르면 그 수로
+      const sv = e.target.closest("svg"); if (!sv || !g) return;
+      const r = sv.getBoundingClientRect(), W = +sv.dataset.w, n = +sv.dataset.n, t = Math.round(((e.clientX - r.left) / r.width * W - 6) / (W - 12) * n);
+      go(Math.max(0, Math.min(g.moves.length, t)));
+    });
+    ui.live.addEventListener("click", () => g && go(g.moves.length));
+    root.addEventListener("click", e => { // 판 위 표시 켜고 끄기(형세 · 조언 칸의 칩)
+      const b = e.target.closest("[data-layer]"); if (!b || !g) return;
+      const L = layers(), k = b.dataset.layer; L[k] = !L[k]; S.layers = L; store.set("bj.play.settings", S);
+      drawBoard(); renderJudge(); if (tab === "advice") renderAdvice();
+    });
     svg = el("svg", { role: "application", "aria-label": "바둑판 — 눌러서 착점. 화살표로 움직이고 Enter 로 둘 수 있어요.", tabindex: 0 });
     q(".pr-board").appendChild(svg);
     svg.addEventListener("click", e => onPoint(pointFromEvent(e)));
@@ -1595,10 +1845,23 @@
     act("exit").addEventListener("click", exitRoom);
     root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; renderTabs(); }));
     q(".pr-files input").addEventListener("change", onSgfFile);
-    root.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
-      if (!g) return; const n = g.moves.length, cur = view === null ? n : view;
-      go({ first: 0, prev: cur - 1, next: cur + 1, last: n }[b.dataset.nav]);
-    }));
+    const nav = k => { if (!g) return; const n = g.moves.length, cur = view === null ? n : view; go({ first: 0, prev: cur - 1, next: cur + 1, last: n }[k]); };
+    root.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => nav(b.dataset.nav)));
+    ui.speed.addEventListener("click", e => { // 관전 빠르기 — 대국 중에도 바꿈(로비 설정과 같은 값)
+      const b = e.target.closest("[data-speed]"); if (!b) return;
+      S.speed = SPD(+b.dataset.speed); store.set("bj.play.settings", S); renderAll(); say(`빠르기: ${b.textContent}`);
+    });
+    act("finish").addEventListener("click", () => { // 결과가 기운 관전 판: 열세 쪽이 돌을 던짐
+      if (!g || g.over || scoring || !ava() || !avaEv.lose) return;
+      const c = avaEv.lose, why = `관전자가 끝냄 · ${CNAME(3 - c)} 승률 ${pct(c === 1 ? 1 - avaEv.winB : avaEv.winB)}`; g.resign(c); endGame(); say(`${g.over.text} · ${why}`, "ok");
+    });
+    // 단축키(12-05 관전 2단계): Space 멈춤 · ← → 한 수 · Home/End 처음 · 끝 — 판(화살표로 자리 고르기) · 입력 칸에 있을 때는 그대로
+    document.addEventListener("keydown", e => {
+      if (!g || ui.game.hidden || e.altKey || e.ctrlKey || e.metaKey || e.target === svg || e.target.closest("input, textarea, select, [contenteditable]")) return;
+      const k = { ArrowLeft: "prev", ArrowRight: "next", Home: "first", End: "last" }[e.key];
+      if (k) { e.preventDefault(); nav(k); }
+      else if (e.key === " " && ava() && !g.over && !e.target.closest("button")) { e.preventDefault(); ui.acts.pause.click(); }
+    });
   }
 
   window.Playroom = {
