@@ -47,6 +47,14 @@ MODES = {"pro": dict(MODE_BASE, maxVisits=400, humanSLChosenMovePiklLambda=0.08,
          "max": dict(MODE_BASE, maxVisits=800, humanSLChosenMoveProp=0.0, chosenMoveTemperatureEarly=0.5, chosenMoveTemperature=0.1,
                      chosenMoveTemperatureHalflife=19, chosenMoveTemperatureOnlyBelowProb=1.0,
                      numSearchThreads=8, maxTime=7)}   # 그래픽이 바쁘면 방문 수 대신 시간에서 끊음
+# 작은 판(9 · 13줄) 보정 자리(2026-12-06 QA v0.4.16 긴급) — 지금은 비어 있음. 9줄 「KataGo 1단 ≈ 브라우저 9급」은 브라우저 AI 가 처음 30수를
+#   판 크기와 무관하게 거의 최선으로 둔 탓이었고(play_net.js area), 그걸 고치니 9 · 13줄 같은 이름끼리 40~60% 가 됨. KataGo 쪽을 판 크기별로 바꿀 일이 생기면
+#   여기 {판 크기: {급수: {키: 값}}} 로(docs/baduk/tools/rank_params.js · bridge.rs small_params 와 같게)
+SMALL = {}
+def mode_for(r, n):
+    p = dict(MODES.get(r, MODE_BASE))
+    p.update(SMALL.get(int(n or 19), {}).get(r, {}))
+    return p
 NOWIN = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
@@ -246,8 +254,12 @@ class Gtp:
             try:
                 self.sync(q)
                 self._cmd("kata-set-param humanSLProfile " + rank)
-                for k, v in MODES.get(r, MODE_BASE).items():
+                for k, v in mode_for(r, q.get("size")).items():
                     self._cmd("kata-set-param %s %s" % (k, v))
+                # 수마다 뜸(katago_play.cfg delayMoveScale) — QA 시험(noDelay)이면 끔
+                nd = bool(q.get("noDelay"))
+                self._cmd("kata-set-param delayMoveScale %s" % (0 if nd else 1.0))
+                self._cmd("kata-set-param delayMoveMax %s" % (0 if nd else 3.0))
                 return self._cmd("genmove " + color)
             finally:
                 self.t0, self.prep = 0.0, False

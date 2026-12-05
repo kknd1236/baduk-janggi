@@ -442,7 +442,9 @@
   //   헛수 거르기(한눈팔 때만): 자기 눈 메우기 · 두 점 이상 자충(단수 자초) · 1선 수(최고의 절반 아래)는 후보에서 뺌. 다 빠지면 가장 높은 수.
   //   (12-02 저녁 바꿈 — 그 전엔 floor .012~.05 · 무게 확률^.5 로 신경망이 거의 안 보는 수까지 자주 골라 1급도 헛수를 둠. 작업내역 12-02 「헛수 거르기」.)
   const LEVELS = {
-    full: { open: 30, t0: 0.8, slip: 0, k: 1, floor: 0.1, w: 1 },
+    full: { open: 30, t0: 0.8, slip: 0, k: 1, floor: 0.1, w: 1, area: 1 },
+    // area=1(12-06 QA v0.4.16 긴급): 「처음 open 수는 한눈팔기 없음」을 판 넓이에 맞춰 줄임 — 19줄 30수 = 9줄 7수 · 13줄 14수.
+    //   그 전엔 9줄에서도 30수(한 판 60수 남짓의 절반)를 거의 최선으로 두어, 9줄 브라우저 9급이 KataGo 1단과 비김(QA 11판 4-7).
     // 값은 같은 급수 KataGo 사람 흉내와 19줄 6판(흑백 번갈아)으로 맞춤(작업내역 12-02 「헛수 거르기」). 앞 승-패 = 브라우저 AI.
     //   잰 것: 1d .55/3/.10 → 3-3 · 1k .45/3/.12 → 5-1, .7/4/.08 → 3-3 · 3k .85/5/.05 → 3-3 · 5k .65/4/.08 → 6-0, .9/6/.04 → 6-0, 1/7/.03 → 2-4
     //   · 9k .85/6/.05 → 5-1, 1/8/.02 → 2-4.
@@ -484,8 +486,16 @@
     if ((x === 0 || y === 0 || x === N - 1 || y === N - 1) && rel < 0.5) return true;
     return false;
   }
+  // 판 크기별 덧씀(12-06): 19줄로 맞춘 값이 그 크기에서 같은 급수 KataGo 와 40~60% 밖이면 여기서 고침. { 13: { "5d": { slip: … } } }
+  //   12-06 잰 것(area 고침 뒤, 같은 급수 KataGo 사람 흉내와 흑백 번갈아, 앞 = 브라우저 AI 승-패 · 작업내역 12-06 「급수 보정」):
+  //   9줄 9k 5-7 · 1d 5-7 · 5d 5-7(12판씩) → 덧씀 없음. 13줄 1d 5-7(12판) → 그대로, 5d .15 → 9-3 · .30 → 5-3 · .38 → 2-10, 3d .46 → 4-4(8판),
+  //   4d 는 그 사이(재지 않음). 19줄처럼 13줄도 KataGo 3~5단 흉내끼리 차가 작아 브라우저 단 값을 좁힘.
+  const LEVELS_N = {
+    13: { "5d": { slip: 0.3, k: 3, floor: 0.14 }, "4d": { slip: 0.37, k: 3, floor: 0.13 }, "3d": { slip: 0.46, k: 3, floor: 0.12 } }
+  };
   function pick(cand, moveNo, lv, rnd, ctx) {
-    const L = Object.assign({}, LEVELS.full, typeof lv === "string" ? LEVELS[lv] : lv);
+    const L = Object.assign({}, LEVELS.full, typeof lv === "string" ? LEVELS[lv] : lv,
+      typeof lv === "string" && ctx && LEVELS_N[ctx.N] && LEVELS_N[ctx.N][lv] || {});
     rnd = rnd || Math.random;
     const mx = Math.max(...cand.map(c => c[1]));
     const pr = cand.map(([i, v]) => [i, Math.exp(v - mx)]), sum = pr.reduce((a, b) => a + b[1], 0);
@@ -494,7 +504,8 @@
     const top = { i: pr[0][0], p: pr[0][1] };
     if (top.i === -1) return top;
     let pool;
-    if (moveNo < L.open) pool = pr.filter(p => p[0] >= 0 && p[1] >= top.p * 0.1).map(([i, p]) => [i, Math.pow(p, 1 / L.t0), p]);
+    const open = L.area && ctx && ctx.N ? Math.round(L.open * ctx.N * ctx.N / 361) : L.open;
+    if (moveNo < open) pool = pr.filter(p => p[0] >= 0 && p[1] >= top.p * 0.1).map(([i, p]) => [i, Math.pow(p, 1 / L.t0), p]);
     else if (L.slip > 0 && rnd() < L.slip) {
       pool = pr.slice(1, 1 + L.k).filter(p => p[0] >= 0 && p[1] >= top.p * L.floor);
       if (ctx) pool = pool.filter(p => !blunder(p[0], ctx, p[1] / top.p));
@@ -502,11 +513,11 @@
     }
     if (!pool || !pool.length) return top;
     let r = rnd() * pool.reduce((a, b) => a + b[1], 0);
-    for (const [i, w, p] of pool) { r -= w; if (r <= 0) return { i, p, slip: moveNo >= L.open }; }
+    for (const [i, w, p] of pool) { r -= w; if (r <= 0) return { i, p, slip: moveNo >= open }; }
     return { i: pool[0][0], p: pool[0][2] };
   }
 
-  const api = { Net, GpuNet, features, ladderCaptured, LB, LEVELS, pick, blunder };
+  const api = { Net, GpuNet, features, ladderCaptured, LB, LEVELS, LEVELS_N, pick, blunder };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.PlayNet = api;
 

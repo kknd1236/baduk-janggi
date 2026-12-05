@@ -679,7 +679,7 @@
     try { // 그리기에서 오류가 나도 busy 가 걸린 채 대국이 멈추지 않게 try 안에서(12-05)
       const who = ava() ? sideTag(c) : callName(c) + "(" + CNAME(c) + ")";
       stopClock(); renderAll(); say(`${who} 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
-      const t0 = performance.now(), r = await genmove(payload({ color: c === 1 ? "B" : "W", rank: A.rank }), id, who);
+      const t0 = performance.now(), r = await genmove(payload({ color: c === 1 ? "B" : "W", rank: A.rank, noDelay: !!+store.get("bj.qa.noDelay", 0) }), id, who);   // noDelay: QA 시험용 — KataGo 의 사람 흉내 뜸(수마다 최대 3초)을 끔(localStorage bj.qa.noDelay = 1 · __bjTest.noDelay(true), QA v0.4.16 긴급 2차 4)
       if (id !== gameId || !g || g.over) return;
       think[c] = performance.now() - t0;
       busy = false;
@@ -720,7 +720,7 @@
     const k = WK[kind || "ana"];
     if (k.ready) return k.ready;
     k.ready = new Promise((res, rej) => {
-      const w = k.w = new Worker(new URL("play_net.js?v=16", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      const w = k.w = new Worker(new URL("play_net.js?v=17", location.href)); // v: 바꾸면 옛 사본을 안 씀
       w.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
@@ -1746,7 +1746,7 @@
       if (SF) { const SB = window.Sabeom, ch = SF.baduk(S.rank, S.opp); box.appendChild(h("div", "", SF.card(SB && SB.pick ? SB.dress(ch, SB.pick({ vsAI: true, rank: S.rank, size: S.size, handicap: S.handicap })) : ch))); }   // 고른 사범의 판이면 그 사범
       box.appendChild(h("p", "sub pr-plan", S.opp === "ai"
         ? "9급~5단은 그 급수 사람이 둘 법한 수(KataGo 사람 흉내 모델). <b>프로</b>는 2023년 프로 기보 흉내에 수읽기를 더함, <b>최강</b>은 KataGo 그대로(프로보다 훨씬 셈). 프로 · 최강은 한 수에 몇 초."
-        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 19줄로 두어 맞췄어요. 6급~8급은 세기 차이가 작아요."));
+        : "브라우저 AI 세기는 같은 급수 KataGo 사람 흉내와 두어 맞췄어요(19줄, 12-06 에 9 · 13줄도 다시 재어 같은 이름끼리 반반 안팎). 판이 작을수록 한 판 운이 커서 몇 판은 한쪽으로 기울 수 있어요. 6급~8급은 세기 차이가 작아요."));
     }
     if (ava()) {   // 흑 · 백 AI 고르기(고르기 칸) · 빠르기
       const opts = [].concat(webOK() ? RANKS.map(r => ["web:" + r, "브라우저 AI " + rankName(r)]) : [], aiReady() ? kgRanks().map(r => ["ai:" + r, "KataGo " + rankName(r)]) : []);
@@ -1812,7 +1812,7 @@
     const mb = h("div"); mine.appendChild(mb); renderGames(mb); box.appendChild(mine);
   }
   // 브라우저 AI 안내(세기 맞추기 결과에 따라 고침 — 작업내역 11-28)
-  const WEB_NOTE = "브라우저 AI: KataGo 의 옛 작은 신경망(b10c128)을 이 브라우저에서만 돌려, 읽기 없이 첫 느낌(정책)으로 둡니다. 세기는 가끔 「한눈팔기」(가장 좋은 수 대신 그럴듯한 다른 수)를 섞어 같은 급수 KataGo 사람 흉내와 비슷하게 맞췄어요(19줄 6판씩 대국으로 잼). 웹GPU 가 되는 브라우저는 그래픽 칩으로 한 수 순식간, 안 되면 1~2초. 처음 한 번 약 6MB 를 읽습니다.";
+  const WEB_NOTE = "브라우저 AI: KataGo 의 옛 작은 신경망(b10c128)을 이 브라우저에서만 돌려, 읽기 없이 첫 느낌(정책)으로 둡니다. 세기는 가끔 「한눈팔기」(가장 좋은 수 대신 그럴듯한 다른 수)를 섞어 같은 급수 KataGo 사람 흉내와 비슷하게 맞췄어요(19줄 6판씩, 9 · 13줄 8~12판씩 대국으로 잼). 웹GPU 가 되는 브라우저는 그래픽 칩으로 한 수 순식간, 안 되면 1~2초. 처음 한 번 약 6MB 를 읽습니다.";
   function showSetup(on) {
     if (swapNote && swapNote.opp) S.opp = on || swapNote.gid !== gameId || !g || g.over ? swapNote.opp : "web"; // 로비에선 고른 KataGo, 두던 판으로 돌아가면 이 판의 브라우저 AI
     if (on) probe(); if (on && ava() && g && !g.over) paused = true; ui.setup.hidden = !on; ui.game.hidden = on; if (on) { stopClock(); renderSetup(); } else if (g) renderAll(); }
@@ -2075,10 +2075,12 @@
   //   startGame(o) 설정(S)에 o 를 덮어 쓰고 새 판(예: {size:9, opp:"aivai", aiB:"web:9k", aiW:"ai:1d", speed:"200"}) — 고른 값은 저장됨
   //   loadSgf(t)   SGF 글을 불러옴(붙여넣기 칸과 같음) → true/false
   //   sgf()        지금 판 SGF · snapshot() = state + sgf + 화면 안내 줄
+  //   noDelay(on)  KataGo 의 수마다 뜸(delayMoveScale)을 끔/켬 — 저장됨(localStorage bj.qa.noDelay). 세기에는 영향 없음
   // 흑 · 백 AI 값 이름(web:… · ai:…)을 바꾸게 되면 QA 에 알릴 것.
   const pick = (o, ks) => ks.reduce((a, k) => (o && o[k] !== undefined && (a[k] = o[k]), a), {});
   window.__bjTest = {
-    ver: 1,
+    ver: 2,   // 2(v0.4.17): KataGo 작은 판(9 · 13줄) 세기 보정 · noDelay
+    noDelay(on) { store.set("bj.qa.noDelay", on ? 1 : 0); return !!on; },
     state() {
       const ov = g && g.over;
       return {
