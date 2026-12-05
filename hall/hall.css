@@ -704,7 +704,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 html .sb-banner, html .sb-lesson { border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--card); max-width: 1180px; }
 html .sb-banner { box-shadow: inset 4px 0 0 var(--acc, var(--accent)), var(--shadow); }
 html .sb-banner.min { border-left-width: 1px; background: var(--card); padding: 8px 14px; }
-html .sb-lesson { background: var(--tint, var(--fill)); box-shadow: inset 4px 0 0 var(--acc, var(--accent)); }
+html .sb-lesson { background: linear-gradient(var(--tint, var(--fill)), var(--tint, var(--fill))), var(--card); box-shadow: inset 4px 0 0 var(--acc, var(--accent)); } /* 12-05: 옅은 색만 깔면 뒤 풍경이 비쳐 반투명 카드로 보였음 — 카드 바탕 위에 덧칠 */
 .sb-lesson .sb-head b { font-family: var(--sans); font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
 
 .play-room.panel { padding: 22px 24px 20px; }
@@ -1006,3 +1006,16 @@ html[data-room] main.nori-wrap:where(:not(.nori-lobby)):has(.nori-stage) > .gs-h
 .pr-setup .chip { max-width: 100%; white-space: normal; }
 .pr-setup .row { flex-wrap: wrap; }
 @media (max-width: 600px) { .pr-setup .pr-opt { grid-template-columns: 1fr; gap: 4px; } }
+
+/* AI 관전 1단계(12-05): 종국 카드는 옆 칸 안(끝 카드 아래) · 분석 기준 수 줄 · 옛 판 분석은 흐리게 */
+.pr-side .pr-lesson-slot:empty { display: none; }
+.pr-side .sb-lesson { max-width: none; margin: 0; padding: 10px 12px; }
+.pr-side .sb-lesson .sb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pr-side .sb-lesson .sb-head b { font-size: 15px; }
+.pr-side .sb-lesson ol { margin: 6px 0; padding-left: 20px; }
+.pr-basis { margin: 0 0 4px; font-size: 12.5px; color: var(--ink-soft); }
+.pr-basis b { color: var(--ink); font-weight: 700; }
+.pr-basis.old { color: #b06a12; }
+.pr-basis.old b { color: inherit; }
+.pr-cand.old { opacity: .5; }
+.pr-judge p { margin: 2px 0; }

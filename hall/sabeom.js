@@ -172,6 +172,8 @@
     if (d.vsAI) addCoach({ d: ymd(new Date()), game: d.game, sabeom: p ? p.id : "", role: p ? p.role : "", won: !!won, draw: !!draw, tags: L.map(x => x.tag), lessons: L.map(x => x.text) });
     fresh = { logged: !!d.vsAI };
     const card = document.getElementById("sbLesson"); if (!card) return;
+    // 대국실에 자리(data-sb-slot)가 있으면 옆 칸의 끝 카드 아래로 옮김 — 판 위(고정 머리띠 아래)에 끼면 본문을 밀고 잘렸음(12-05 관전 1단계)
+    const slot = document.querySelector("[data-sb-slot]"), inSlot = !!(slot && (slot.contains(card) || slot.appendChild(card)));
     const say = p ? `<p class="sb-say">${markHtml(p, true)} ${esc(p.name)}: 「${esc(won ? p.win : p.lose)}」` +
       (p.role === "challenge" ? ` <b class="${won ? "ok" : "no"}">도전 ${won ? "성공" : "실패"}</b>` : "") + "</p>" : "";
     card.innerHTML = `<div class="sb-head"><b>오늘 배울 것</b><button class="win-x" type="button" aria-label="닫기" data-sb-x>✕</button></div>${say}
@@ -179,7 +181,7 @@
       <p class="sub">이 기록은 <a href="sulyeon.html#g=${d.game}">수련장</a>의 「약점 · 다음 단계」에 모임</p>`;
     card.hidden = false;
     card.querySelector("[data-sb-x]").addEventListener("click", () => { card.hidden = true; });
-    try { card.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+    if (!inSlot) try { card.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} // 옆 칸 안이면 페이지(넘침 숨김)를 끌어올리지 않음
   }
   if (GAME) {
     window.addEventListener("bj:gameover", e => { try { if (e.detail && e.detail.game === GAME) showLessons(e.detail); } catch (x) { console.warn("sabeom", x); } });

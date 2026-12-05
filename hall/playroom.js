@@ -221,13 +221,14 @@
       vari.pv.slice(0, vari.k).forEach((i, j) => { if (i < 0) { shown.pass(); return; } if (shown.play(i).err) shown.play(i, true); vnum.set(i, j + 1); });
     }
     const b = shown.board, lastMv = vnum ? null : shown.moves[shown.moves.length - 1], last = lastMv ? lastMv.i : -1;
-    const sc = scoring ? g.score(scoring) : null, jd = judge && !judge.busy && judge.n === g.moves.length && view === null && !scoring ? judge : null;
+    const sc = scoring ? g.score(scoring) : null, jd = judge && !judge.busy && judge.n <= g.moves.length && view === null && !scoring ? judge : null;
+    const jdNow = jd && jd.n === g.moves.length ? jd : null; // 옛 판 형세(대국이 몇 수 나아감)는 새 결과가 올 때까지 흐리게 남김 — 매 수 깜빡이지 않게(12-05 관전 1단계)
     const R = CELL * .47, BM = window.BJMotion;
     if (fresh >= 0 && BM) { BM.fast = ava() && +S.speed <= 400; mot = { r: BM.start(BM.STONE.land, BM.STONE.total), i: fresh, n: g.moves.length }; }
     const A = mot && BM.live(mot.r) && view === null && !scoring && shown.moves.length === mot.n && last === mot.i ? mot.r : null; // 무르기 · 지난 수 보기에는 붙지 않음
     for (let i = 0; i < N * N; i++) {
       const c = b[i]; if (!c) continue;
-      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = (scoring && scoring.has(i)) || (jd && jd.dead.has(i));
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, dead = (scoring && scoring.has(i)) || (jdNow && jdNow.dead.has(i));
       const grp = el("g", { opacity: dead ? .45 : 1 }, svg);
       el("circle", V3 ? { cx: cx + 2.4, cy: cy + 4.6, r: R, fill: "rgba(0,0,0,.36)" } : D3 ? { cx: cx + 2.2, cy: cy + 3.6, r: R, fill: "rgba(0,0,0,.38)" } : { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
       if (D3) el("circle", { cx, cy: cy + (V3 ? 2.8 : 1.4), r: R, fill: c === 1 ? "#000" : "#a59d8e" }, grp); // 돌 두께
@@ -248,8 +249,10 @@
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, fill: sc.owner[i] === 1 ? "#1a1a1a" : "#f7f3ea", stroke: "#3b2a14", "stroke-width": .8 }, svg);
     }
+    const jov = jd && (jdNow ? svg : el("g", { opacity: .4, "pointer-events": "none" }, svg)); // 옛 판이면 한 묶음으로 흐리게
     if (jd) for (let i = 0; i < N * N; i++) { // 형세판단: 영역(네모 크기 = 확신) · 죽은 돌 ×
-      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, o = jd.own[i];
+      const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL, o = jd.own[i], svg = jov;
+      if (!jdNow && (jd.dead.has(i) ? !b[i] : b[i])) continue; // 그 뒤 돌이 놓이거나 따내진 점은 건너뜀
       if (jd.dead.has(i)) el("path", { d: `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`, stroke: "#b8322a", "stroke-width": 2.4 }, svg);
       if ((!b[i] || jd.dead.has(i)) && Math.abs(o) > .2) {
         const z = 7 + 9 * Math.min(1, Math.abs(o));
@@ -553,22 +556,19 @@
   function judgeOf(a, x) {
     const N = x.N, dead = new Set();
     for (let i = 0; i < N * N; i++) { const c = x.board[i]; if (c && a.own[i] * (c === 1 ? 1 : -1) < -.4) dead.add(i); }
-    let tb = x.caps[1], tw = x.caps[2];
-    for (let i = 0; i < N * N; i++) {
-      const c = x.board[i], o = a.own[i];
-      if (dead.has(i)) { if (c === 2) tb += 2; else tw += 2; } // 사석: 집 1 + 따낸 돌 1
-      else if (!c) { if (o > .5) tb++; else if (o < -.5) tw++; }
-    }
-    // 불확실 지역(12-05 ③): 빈 점 가운데 한쪽으로 기울었지만 아직 확정 아닌 곳(|영역| .2~.6) + KataGo 가 읽을 때마다 흔들리는 곳(ownershipStdev > .3)
-    //   |영역| < .2 이고 흔들림도 작으면 아직 아무 쪽도 아닌 빈 곳이라 표시하지 않음
+    // 확정 셈(12-05 관전 1단계 — 문턱 하나로): 빈 점은 |영역| > .6 이고 흔들림(ownershipStdev) ≤ .3 일 때만 그쪽 집.
+    //   예전엔 계가는 .5 · 확정은 .6 이라 .5~.6 점이 「계가」 와 「미정」 에 함께 들어갔음.
+    //   죽은 돌은 집 1 + 따낸 돌 1 = 2점(한국 규칙 — KataGo 다리 rules:"korean", goban.score 와 같음)
+    let deadB = 0, deadW = 0; dead.forEach(i => { if (x.board[i] === 1) deadB++; else deadW++; });
     const unc = new Set(); let sureB = 0, sureW = 0;
     for (let i = 0; i < N * N; i++) {
-      if (x.board[i] && !dead.has(i)) continue;
-      const o = a.own[i], sd = a.sd ? a.sd[i] : null;
-      if (o > .6 && !(sd > .3)) sureB++; else if (o < -.6 && !(sd > .3)) sureW++;
-      else if (Math.abs(o) >= .2 || sd > .3) unc.add(i);
+      if (x.board[i]) continue;
+      const o = a.own[i], sd = a.sd ? a.sd[i] : null, firm = !(sd > .3);
+      if (o > .6 && firm) sureB++; else if (o < -.6 && firm) sureW++;
+      else if (Math.abs(o) >= .2 || sd > .3) unc.add(i); // 한쪽으로 기울었지만 확정 아님 · 읽을 때마다 흔들림
     }
-    return Object.assign(a, { dead, tb, tw: tw + x.komi, unc, sureB, sureW });
+    const tb = sureB + x.caps[1] + 2 * deadW, tw = sureW + x.caps[2] + 2 * deadB;
+    return Object.assign(a, { dead, tb, tw: tw + x.komi, unc, sureB, sureW, capB: x.caps[1], capW: x.caps[2], deadB, deadW });
   }
 
   // ── 읽기 줄: 형세판단(켜져 있으면) · 조언(부탁했거나 「수마다」면)을 한 번에 하나씩, 늘 지금 판을 읽는다.
@@ -626,10 +626,18 @@
     const j = judge;
     box.hidden = false;
     if (!j) { box.innerHTML = `<p class="sub">형세 읽는 중…</p>`; return; }
-    const now = j.n === g.moves.length;
-    box.innerHTML = `<p><b>${leadText(j.leadB)}</b> · 흑 승률 ${pct(j.winB)} <small>(${j.src} 짐작${now ? "" : ` · ${j.n}수째 판 — 새 판 읽는 중`})</small></p>` +
-      `<p class="sub">판 위 임시 계가: 흑 ${j.tb} · 백 ${j.tw}(덤 ${g.komi} 포함) — 네모 = 그쪽 땅(클수록 확실), × = 죽은 돌로 본 돌. 아직 끝나지 않은 곳은 짐작이에요.</p>` +
-      (j.unc ? `<p class="sub">확정된 땅 흑 ${j.sureB} · 백 ${j.sureW}점, <span style="color:#d8781a">주황 점선 마름모</span> = 아직 주인이 안 정해진 곳 ${j.unc.size}점(한쪽으로 기울었지만 확정 아님${j.sd ? " · KataGo 가 읽을 때마다 흔들리는 곳 포함" : ""}) — 서로 다툴 곳이에요.</p>` : "");
+    // 세 가지를 따로(12-05 관전 1단계): ① AI 예상(끝까지 두었을 때) ② 지금 확정된 것만 센 계가 ③ 미정 — 둘이 달라 보여도 재는 것이 다름
+    const unc = j.unc ? j.unc.size : 0;
+    box.innerHTML = basisHtml(j.n, g.moves.length, anaRun && anaRun.kind === "judge") +
+      `<p><b>${j.src} 예상</b> ${leadText(j.leadB)} · 흑 승률 ${pct(j.winB)} <small>— 끝까지 두었을 때 짐작(미정인 곳의 주인까지)</small></p>` +
+      `<p class="sub"><b>확정된 것만</b> 흑 ${j.tb} · 백 ${j.tw} <small>(집 ${j.sureB}/${j.sureW} + 따낸 돌 ${j.capB}/${j.capW} + 죽은 돌 ${j.deadW}/${j.deadB}×2, 백은 덤 ${g.komi} 포함 · 한국 규칙)</small></p>` +
+      `<p class="sub"><b>미정</b> ${unc}점${unc ? ` <small>— <span style="color:#d8781a">주황 점선</span>. 미정이 많을수록 「확정된 것만」 과 「예상」 이 크게 다를 수 있어요${j.sd ? " · KataGo 가 읽을 때마다 흔들리는 곳 포함" : ""}</small>` : ""}</p>` +
+      `<p class="sub">판 위: 네모 = 확정 땅(클수록 확실) · × = 죽은 돌로 본 돌</p>`;
+  }
+  // 분석 기준 수(12-05 관전 1단계): 대국은 분석과 따로 흘러가므로 결과마다 「현재 n수 · 분석 m수」 를 늘 보이고, 옛 판이면 흐리게
+  function basisHtml(an, n, reading) {
+    const now = an === n;
+    return `<p class="pr-basis${now ? "" : " old"}">현재 <b>${n}수</b> · 분석 기준 <b>${an}수</b> <small>${now ? "— 지금 판" : `— ${n - an}수 전 판이에요${reading ? " · 새 판 읽는 중" : ""}`}</small></p>`;
   }
 
   // ── AI 조언 탭: 지금 판의 추천 수 몇 개 + 승률 · 집 차이. 대국은 그대로 흘러가고, 조언은 옆에서 따로 읽는다.
@@ -651,8 +659,8 @@
       if (advice.error) html += `<p class="no">조언 실패: ${esc(advice.error)}</p>`;
       else if (advice.moves) {
         const vmax = Math.max(1, ...advice.moves.map(m => m.visits || 0)), hasV = advice.moves.some(m => m.visits);
-        html += `<p><b>${now ? "" : advice.n + "수째 판 · "}${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}` +
-          (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand">` +
+        html += basisHtml(advice.n, n, reading) + `<p><b>${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}` +
+          (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand${now ? "" : " old"}">` +
           advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0"${k === pvShow ? ' class="on"' : ""}><b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
             (m.visits != null ? ` <small>탐색 ${m.visits}회</small>` : "") +
             (m.prior != null ? ` <small>첫 느낌 ${pct(m.prior)}</small>` : "") +
@@ -1060,6 +1068,8 @@
   function closeScene() { vari = quiz = null; go(g.moves.length); }
   function showReview() { if (tab !== "play") { tab = "play"; renderTabs(); } setTimeout(() => { const b = ui.review; if (b && !b.hidden) b.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30); }
 
+  // 복기 진행: 읽는 판은 첫 판(0수) + 수마다 하나라 total = 수 + 1 — 화면에는 「n/모두 m수」 로(헤더 수와 같은 기준)
+  const rvCount = got => `${Math.max(0, Math.min(got, reviewData.total) - 1)}/${reviewData.total - 1}수`;
   // ── 대국 끝 카드: 복기로 바로(대국 → 복기 → 다시 풀기)
   function renderEnd() {
     const box = ui.endCard; if (!box) return;
@@ -1069,7 +1079,7 @@
     const res = g.over ? g.over.text : (g.meta && g.meta.result) || "끝난 판";
     if (reviewData && reviewData.busy) {
       const got = Object.keys(reviewData.turns).length;
-      box.innerHTML = `<p><b>복기 중</b> — ${esc(reviewData.src)} 가 수마다 다시 읽어요 ${got}/${reviewData.total}</p><progress max="${reviewData.total}" value="${got}"></progress>`;
+      box.innerHTML = `<p><b>복기 중</b> — ${esc(reviewData.src)} 가 수마다 다시 읽어요 ${rvCount(got)}</p><progress max="${reviewData.total}" value="${got}"></progress>`;
       return;
     }
     const who = aiReady() ? "KataGo" : "브라우저 AI";
@@ -1088,13 +1098,13 @@
     else if (!top0 && box.nextElementSibling) box.parentNode.appendChild(box);
     const T = reviewData.turns, n = g.moves.length, got = Object.keys(T).length;
     if (reviewData.busy || reviewData.error) {
-      box.innerHTML = `<h4>복기 — ${reviewData.src || "KataGo"}</h4><p class="sub">${reviewData.error ? "복기 실패: " + esc(reviewData.error) : `읽는 중 ${got}/${reviewData.total}…`}</p>`;
+      box.innerHTML = `<h4>복기 — ${reviewData.src || "KataGo"}</h4><p class="sub">${reviewData.error ? "복기 실패: " + esc(reviewData.error) : `읽는 중 ${rvCount(got)}…`}</p>`;
       return;
     }
     const W = 320, H = 110, x = t => 6 + (W - 12) * t / Math.max(1, n), y = w => 6 + (H - 12) * (1 - w);
     let pts = "";
     for (let t = 0; t <= n; t++) if (T[t]) pts += `${x(t).toFixed(1)},${y(T[t].winrate).toFixed(1)} `;
-    const all = lossList(), top = bigLosses().slice(0, 5), cnt = [0, 0, 0, 0]; all.forEach(l => cnt[l.grade]++);
+    const all = lossList(), top = bigLosses().slice(0, 5), cnt = [0, 0, 0, 0], np = g.moves.filter(m => m.i < 0).length; all.forEach(l => cnt[l.grade]++);
     const cur = view === null ? n : view, only = vsAI() ? me : rvOnly, solved = new Set(rvAll().filter(p => p.solved && p.rid === recId).map(p => p.t));
     let mode = "";
     if (quiz) {
@@ -1115,7 +1125,7 @@
       `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8"/>` +
       top.map(l => `<circle cx="${x(l.t + 1)}" cy="${y(T[l.t + 1].winrate)}" r="4" fill="#b8322a"/>`).join("") +
       `<line x1="${x(cur)}" x2="${x(cur)}" y1="4" y2="${H - 4}" stroke="#b8322a" stroke-width="1.2"/></svg>` +
-      `<p class="pr-rv-sum">${only ? "내 수" : "두 쪽 수"} ${all.length}개 — <span class="pr-grade g3">큰 실수 ${cnt[3]}</span> <span class="pr-grade g2">실수 ${cnt[2]}</span> <span class="pr-grade g1">아쉬움 ${cnt[1]}</span></p>` +
+      `<p class="pr-rv-sum">${only ? "내 착수" : "두 쪽 착수"} ${all.length}개 <small>(모두 ${n}수${np ? ` 가운데 쉼 ${np} 뺌` : ""}${only ? " · 상대 수 뺌" : n - np > all.length ? ` · 못 읽은 수 ${n - np - all.length}` : ""})</small> — <span class="pr-grade g3">큰 실수 ${cnt[3]}</span> <span class="pr-grade g2">실수 ${cnt[2]}</span> <span class="pr-grade g1">아쉬움 ${cnt[1]}</span></p>` +
       mode +
       (top.length ? `<ol class="pr-rvl">` + top.map(l => `<li class="${(quiz || vari) && (quiz || vari).t === l.t ? "on" : ""}">` +
         `<div class="pr-rv-h"><b>${l.t + 1}수 ${CNAME(l.c)} ${LB(g.moves[l.t].i)}</b> <span class="pr-grade g${l.grade}">${GNAME[l.grade]}</span>${solved.has(l.t) ? ' <span class="pr-solved">✓ 풀었음</span>' : ""} <small>${lossText(l)}</small></div>` +
@@ -1449,7 +1459,8 @@
     if (!g) return;
     drawBoard(); renderPlayers(); renderConfirm(); renderScore(); renderJudge(); renderTabs();
     const live = view === null, n = g.moves.length;
-    ui.info.textContent = `${g.N}줄 · ${g.handicap >= 2 ? g.handicap + "점 접바둑" : "호선"} · 덤 ${g.komi} · ${live ? n : view + "/" + n}수` + (g.over ? " · " + g.over.text : "");
+    const np = g.moves.filter(m => m.i < 0).length; // 수 세기(12-05 관전 1단계): 「n수」 는 쉼까지 센 모든 차례 — 복기 · 기보 목록도 같은 기준
+    ui.info.textContent = `${g.N}줄 · ${g.handicap >= 2 ? g.handicap + "점 접바둑" : "호선"} · 덤 ${g.komi} · ${live ? n : view + "/" + n}수${np ? `(쉼 ${np} 포함)` : ""}` + (g.over ? " · " + g.over.text : "");
     const A = ui.acts;
     // AI 가 생각하는 동안(busy · AI 차례)에도 단추를 잠갔다 풀지 않음 — 수마다 흐려졌다 돌아와 깜빡였음(12-02). 눌렀을 때 처리 함수가 막음
     const can = live && !g.over && !scoring;
@@ -1499,6 +1510,7 @@
             <div class="pr-gamesbox" data-pane="games" role="tabpanel" hidden></div>
             <div data-pane="play" role="tabpanel">
             <div class="pr-end" hidden></div>
+            <div class="pr-lesson-slot" data-sb-slot></div>
             <div class="row pr-confirm" hidden><button class="btn pr-place" type="button" data-act="place">여기 착점</button><button class="btn" type="button" data-act="unghost">취소</button>
               <span class="pr-nudge" role="group" aria-label="고른 자리를 한 칸씩 옮기기"><button class="btn" type="button" data-nudge="-1,0" aria-label="왼쪽으로 한 칸">◀</button><button class="btn" type="button" data-nudge="0,-1" aria-label="위로 한 칸">▲</button><button class="btn" type="button" data-nudge="0,1" aria-label="아래로 한 칸">▼</button><button class="btn" type="button" data-nudge="1,0" aria-label="오른쪽으로 한 칸">▶</button></span></div>
             <div class="pr-scorebox" hidden></div>
