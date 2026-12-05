@@ -50,19 +50,30 @@ MODES = {"pro": dict(MODE_BASE, maxVisits=400, humanSLChosenMovePiklLambda=0.08,
 NOWIN = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
-def find_files():
-    exe = None
-    # katago_gpu_bench.py 가 고른 백엔드 폴더(bin-cuda · bin-trt)가 있으면 먼저(없으면 원래 OpenCL 판 bin/)
+BAD_EXE = set()   # 켜자마자 꺼진 실행 파일(DLL 없음 · 드라이버가 CUDA 판을 못 받침 등) — 이 다리가 켜져 있는 동안 건너뜀
+
+
+def exe_list():
+    """쓸 수 있는 katago 실행 파일, 쓸 차례대로.
+    katago_gpu_bench.py 가 고른 백엔드 폴더(backend.txt: bin-trt · bin-cuda) → 나머지 bin-cuda · bin-trt → 원래 OpenCL 판 bin/."""
+    dirs = []
     pick = os.path.join(ENGINE, "backend.txt")
-    first = []
     if os.path.isfile(pick):
         d = open(pick, encoding="utf-8").read().strip()
-        first = [os.path.join(ENGINE, d, "katago.exe"), os.path.join(ENGINE, d, "katago")]
-    for p in first + [os.path.join(ENGINE, "bin", "katago.exe"), os.path.join(ENGINE, "katago.exe"),
-              os.path.join(ENGINE, "bin", "katago"), os.path.join(ENGINE, "katago")]:
-        if os.path.isfile(p):
-            exe = p
-            break
+        if d and ".." not in d:
+            dirs.append(d)
+    dirs += ["bin-cuda", "bin-trt", "bin", ""]
+    out = []
+    for d in dirs:
+        for n in ("katago.exe", "katago"):
+            p = os.path.join(ENGINE, d, n) if d else os.path.join(ENGINE, n)
+            if os.path.isfile(p) and p not in out:
+                out.append(p)
+    return out
+
+
+def find_files():
+    exe = next((p for p in exe_list() if p not in BAD_EXE), None)
     names = os.listdir(ENGINE) if os.path.isdir(ENGINE) else []
     human = next((os.path.join(ENGINE, n) for n in sorted(names) if "human" in n and n.endswith(".bin.gz")), None)
     normal = next((os.path.join(ENGINE, n) for n in sorted(names) if n.startswith("kata1-") and n.endswith(".bin.gz")), None)
@@ -120,14 +131,31 @@ class Gtp:
             miss = [n for n, v in (("katago 실행 파일", exe), ("보통 모델 kata1-*.bin.gz", normal), ("사람 흉내 모델 *human*.bin.gz", human)) if not v]
             self.state, self.message = "error", "엔진 폴더(" + ENGINE + ")에 없는 것: " + ", ".join(miss)
             return
-        self.state, self.message = "starting", "KataGo 를 켜는 중(처음에는 그래픽 조율로 몇 분 걸릴 수 있어요)…"
+        if self.state != "starting":
+            self.state, self.message = "starting", "KataGo 를 켜는 중(처음에는 그래픽 조율로 몇 분 걸릴 수 있어요)…"
+        sys.stderr.write("[katago] 실행 파일 " + exe + "\n")
+        self.exe = exe
         cmd = [exe, "gtp", "-model", normal, "-human-model", human, "-config", PLAY_CFG]
-        self.proc = subprocess.Popen(cmd, cwd=ENGINE, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                     text=True, encoding="utf-8", errors="replace", bufsize=1, creationflags=NOWIN)
-        threading.Thread(target=self._watch_err, daemon=True).start()
+        try:
+            self.proc = subprocess.Popen(cmd, cwd=ENGINE, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                         text=True, encoding="utf-8", errors="replace", bufsize=1, creationflags=NOWIN)
+        except OSError as e:
+            self.proc = None
+            return self._next(str(e))
+        threading.Thread(target=self._watch_err, args=(self.proc,), daemon=True).start()
 
-    def _watch_err(self):
-        for line in self.proc.stderr:
+    def _next(self, why):
+        """준비되기 전에 꺼진 판은 빼고 다음 판(TensorRT → CUDA → OpenCL)으로 다시 켠다."""
+        BAD_EXE.add(self.exe)
+        if find_files()[0]:
+            name = os.path.basename(os.path.dirname(self.exe)) or "katago"
+            sys.stderr.write("[katago] %s 판이 켜지지 않아(%s) 다음 판으로\n" % (name, why))
+            self.state, self.message = "starting", "%s 판이 켜지지 않아 다른 판으로 켜는 중…" % name
+            return self.start()
+        self.state, self.message = "error", "KataGo 가 켜지지 않았어요(%s). 다리 창의 [katago] 줄을 보세요." % why
+
+    def _watch_err(self, proc):
+        for line in proc.stderr:
             line = line.rstrip()
             if not line:
                 continue
@@ -140,6 +168,11 @@ class Gtp:
                     pass
             elif self.state == "starting" and ("tun" in line.lower() or "Tuning" in line):
                 self.message = "그래픽 조율 중(처음 한 번만): " + line[-80:]
+        if proc is not self.proc:
+            return
+        if self.state == "starting":
+            proc.wait()
+            return self._next("끝 코드 %s" % proc.returncode)
         if self.state != "error":
             self.state, self.message = "error", "KataGo 가 꺼졌습니다. 다리 창의 [katago] 줄을 보세요."
 
@@ -219,14 +252,28 @@ class Reviewer:
     def ensure(self):
         if self.proc and self.proc.poll() is None:
             return
-        exe, normal, _ = find_files()
-        if not (exe and normal):
-            raise RuntimeError("복기용 엔진 · 보통 모델이 없어요")
-        normal = strong_model() or normal
-        sys.stderr.write("[review] 모델 " + os.path.basename(normal) + "\n")
-        self.proc = subprocess.Popen([exe, "analysis", "-model", normal, "-config", REVIEW_CFG], cwd=ENGINE,
-                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                     text=True, encoding="utf-8", errors="replace", bufsize=1, creationflags=NOWIN)
+        while True:
+            exe, normal, _ = find_files()
+            if not (exe and normal):
+                raise RuntimeError("복기용 엔진 · 보통 모델이 없어요")
+            normal = strong_model() or normal
+            sys.stderr.write("[review] 실행 파일 %s · 모델 %s\n" % (exe, os.path.basename(normal)))
+            try:
+                self.proc = subprocess.Popen([exe, "analysis", "-model", normal, "-config", REVIEW_CFG], cwd=ENGINE,
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                             text=True, encoding="utf-8", errors="replace", bufsize=1, creationflags=NOWIN)
+            except OSError as e:
+                sys.stderr.write("[review] 켜지 못함(%s) — 다음 판으로\n" % e)
+                BAD_EXE.add(exe)
+                continue
+            # DLL 없음 · 드라이버 문제는 몇 초 안에 꺼진다 → 그 판은 빼고 다음 판(TensorRT → CUDA → OpenCL)
+            t0 = time.time()
+            while self.proc.poll() is None and time.time() - t0 < 4:
+                time.sleep(0.1)
+            if self.proc.poll() is None:
+                break
+            sys.stderr.write("[review] %s 판이 켜지자마자 꺼짐(끝 코드 %s) — 다음 판으로\n" % (os.path.basename(os.path.dirname(exe)), self.proc.returncode))
+            BAD_EXE.add(exe)
         threading.Thread(target=self._read, daemon=True).start()
         threading.Thread(target=lambda: [sys.stderr.write("[review] " + l) for l in self.proc.stderr], daemon=True).start()
 
