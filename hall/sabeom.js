@@ -167,8 +167,9 @@
   // AI 대 AI 관전(12-05): 「내 돌 · 상대 돌」 대신 흑 · 백 비교 요약(관전에서 「나」는 없음)
   function avaSummary(d) {
     const o = d.over || {}, s = o.score || null, nm = c => (d.names && d.names[c]) || (c === 1 ? "흑" : "백");
-    const side = c => { const lost = (d.caps ? d.caps[3 - c] : 0) + (s ? (c === 1 ? s.deadB : s.deadW) : 0), got = (d.caps ? d.caps[c] : 0) + (s ? (c === 1 ? s.deadW : s.deadB) : 0);
-      return { tag: (c === 1 ? "흑 · " : "백 · ") + nm(c), text: `${o.winner === c ? "이김" : o.winner ? "짐" : "비김"} · 따낸 돌 ${got} · 잡힌 돌 ${lost}${s ? ` · 집 ${c === 1 ? s.terrB : s.terrW}` : ""}` }; };
+    // 따낸 돌은 선수 카드와 같은 수(두는 동안 따낸 것), 계가 때 사석은 따로 「+ 사석 n」(12-06 QA P2-2 — 합쳐 적어 카드 6 · 요약 10 으로 달라 보이던 것)
+    const side = c => { const cap = d.caps ? d.caps[c] : 0, capL = d.caps ? d.caps[3 - c] : 0, dead = s ? (c === 1 ? s.deadW : s.deadB) : 0, deadL = s ? (c === 1 ? s.deadB : s.deadW) : 0;
+      return { tag: (c === 1 ? "흑 · " : "백 · ") + nm(c), text: `${o.winner === c ? "이김" : o.winner ? "짐" : "비김"} · 따낸 돌 ${cap}${dead ? ` + 사석 ${dead}` : ""} · 잡힌 돌 ${capL}${deadL ? ` + 사석 ${deadL}` : ""}${s ? ` · 집 ${c === 1 ? s.terrB : s.terrW}` : ""}` }; };
     return [side(1), side(2), { tag: "결과", text: `${o.text || ""} · ${d.moves || 0}수${o.how === "resign" ? " (불계)" : ""} — [복기 시작]으로 흑 · 백 실수 비교` }];
   }
   function showLessons(d) {

@@ -753,6 +753,11 @@ html .sb-lesson { background: linear-gradient(var(--tint, var(--fill)), var(--ti
 .pr-fail { border-radius: var(--r-md); border: 1px solid #c9853f; background: rgba(216,120,26,.08); padding: 10px 12px; margin: 6px 0; font-size: 14px; }
 .pr-fail p { margin: 2px 0 6px; }
 .pr-fail .row { flex-wrap: wrap; gap: 6px; }
+/* SGF 붙여넣기(12-06 QA B-1) · 끝난 판 계가 산식 */
+.pr-paste { margin: 6px 0; font-size: 14px; }
+.pr-paste textarea { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; font: 13px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+.pr-endsum { margin: 2px 0 6px; }
+.pr-prep-t { opacity: .8; }
 .pr-fail details { margin-top: 6px; }
 .pr-fail code { white-space: pre-wrap; word-break: break-all; font-size: 12px; }
 .pr-judge { box-shadow: inset 3px 0 0 var(--cho); }
@@ -879,6 +884,7 @@ button, a, label, select, summary, .btn, .chip, .room, .mi,
    대국 화면의 이런 글은 모두 한 줄로 두고, 넘치면 … (전체 글은 마우스를 올리면 보임 — say() 가 title 에 넣음). */
 .pr-game :is(.pr-pl b, .pr-pl > small, .pr-info, .msg, .om-status) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; min-width: 0; }
 .pr-game .msg { display: block; line-height: 1.7; min-height: 1.7em; }
+.pr-game.over .msg { white-space: normal; overflow: visible; text-overflow: clip; }   /* 끝난 판은 안내를 다 보임(기권 까닭 — 12-06 QA P3-6) */
 .pr-game .om-status { display: block; min-height: 0; }
 
 /* 문제 칸(사활 · 끝내기 · 박보 · 맛보기)이 글 길이로 움직이지 않게 (2026-12-03, 12-02 사용자 「게임 화면은 움직이면 안 돼 · 글이 길면 …」)
