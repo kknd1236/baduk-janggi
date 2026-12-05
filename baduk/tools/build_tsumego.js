@@ -10,6 +10,8 @@
 "use strict";
 const path = require("path"), fs = require("fs");
 const LD = require(path.join(__dirname, "../../hall/lifedeath.js"));
+// 고전 패처럼 무거운 문제는 빠른 풀이기(ld_fast.js — 뜻은 같음). 문제에 fast:1 또는 LD_FAST=1 (2026-12-05)
+const SolverFor = p => (p.fast || process.env.LD_FAST === "1") ? require("./ld_fast.js").Solver : LD.Solver;
 
 const args = process.argv.slice(2);
 const report = args.includes("--report");
@@ -23,11 +25,11 @@ const name = i => i == null ? "쉼" : xy(i).join(",");
 /* 정답 기준: 보통 문제는 「상대에게 팻감을 다 줘도」 이겨야 한다(무조건).
    패 문제(p.ko)는 「내게 팻감을 다 주면」 이기는 수가 정답이고, 패가 판에 생기면(누가 따든) 끝. */
 function build(p) {
-  const P = LD.parse(p), opp = 3 - USER, D = +process.env.LD_MAXD || 40;
-  const S = LD.Solver(P, D, { koFree: p.ko ? USER : opp });
-  const strict = p.ko ? LD.Solver(P, D, { koFree: opp }) : S;
+  const P = LD.parse(p), opp = 3 - USER, D = +process.env.LD_MAXD || 40, Sv = SolverFor(p);
+  const S = Sv(P, D, { koFree: p.ko ? USER : opp });
+  const strict = p.ko ? Sv(P, D, { koFree: opp }) : S;
   // 보통 문제의 틀린 수가 「패」로 끝나는지(흑에게 팻감을 다 주면 이기나) — 틀린 글을 「두 눈 · 살았다」 대신 「패가 났다」로 (2026-11-28 검증)
-  const koS = p.ko ? null : LD.Solver(P, D, { koFree: USER });
+  const koS = p.ko ? null : Sv(P, D, { koFree: USER });
   const userWins = (b, ko) => S.userWinsAfter(b, USER, ko);
   let nodes = 0;
   function node(b, ko, depth) {
@@ -124,8 +126,8 @@ if (!report) {
 }
 // 첫 수마다: 무조건 이기는 수 · 패로 이기는 수
 function classify(p) {
-  const P = LD.parse(p), D = +process.env.LD_MAXD || 40, opp = 3 - USER;
-  const strict = LD.Solver(P, D, { koFree: opp }), koS = LD.Solver(P, D, { koFree: USER });
+  const P = LD.parse(p), D = +process.env.LD_MAXD || 40, opp = 3 - USER, Sv = SolverFor(p);
+  const strict = Sv(P, D, { koFree: opp }), koS = Sv(P, D, { koFree: USER });
   const res = { strict: [], ko: [], wrong: 0 };
   for (const i of P.region) {
     const r = LD.play(P.board, i, USER, -1); if (!r) continue;
@@ -135,4 +137,4 @@ function classify(p) {
   }
   return res;
 }
-module.exports = { build, mainLine, classify };
+module.exports = { build, mainLine, classify, SolverFor };

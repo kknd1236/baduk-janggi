@@ -217,7 +217,7 @@
 
   // ── 무효 단추: 누르기 전에 한 번 알림
   const VOID = O ? [["[data-act=undo]", "무르기"], ["[data-act=hint]", "힌트"], ["[data-help=threat]", "상대 위협 표시"], ["[data-help=status]", "형세 한 줄"]]
-    : B ? [["[data-act=undo]", "무르기"], ["[data-act=judge]", "형세판단"], ["[data-adv-run]", "AI 조언"], ["[data-act=review]", "AI 해설"]]
+    : B ? [["[data-act=undo]", "무르기"], ["[data-act=judge]", "형세판단"], ["[data-adv-run]", "AI 조언"], ["[data-adv-auto]", "AI 조언"], ["[data-act=review]", "AI 해설"]]
     : [["[data-a=undo]", "무르기"], ["[data-a=judge]", "형세판단"], ["[data-a=hint]", "수 추천"], ["[data-a=review]", "엔진 해설"]];
   const block = e => { e.preventDefault(); e.stopImmediatePropagation(); };
   play.addEventListener("click", e => {
@@ -231,6 +231,7 @@
       else if (stake < 100 || !W.canBet(stake)) warn = "걸 돈을 골라(엽전을 눌러 쌓기). 내기 칸을 끄면 그냥 둠.";
       if (warn) { block(e); paint(true); return; }
       intent = { stake, pick };
+      if (B && setupCond().opp !== "ava" && ROOM.advOff && ROOM.advOff()) window.alert("내기 판이라 「수마다 AI 조언」을 껐어요."); // 켜 둔 채 두면 공짜 훈수
       setTimeout(() => { intent = null; }, 0);
       return;
     }
@@ -250,6 +251,7 @@
     const v = VOID.find(([sel]) => e.target.closest(sel));
     if (!v || e.target.closest(v[0]).disabled) return;
     if (v[1] === "형세판단" && B && ROOM._state().judge) return;
+    if (B && e.target.closest("[data-adv-auto]") && ROOM._state().advAuto) return; // 「수마다 조언」 끄기는 괜찮음
     if (!window.confirm(`「${v[1]}」을(를) 쓰면 이 내기는 무효(건 돈 ${fmt(r.stake)} 돌려받음 · 치부책엔 비김). 쓸까?`)) return block(e);
     refund(v[1]);
   }, true);

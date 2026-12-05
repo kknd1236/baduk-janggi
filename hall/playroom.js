@@ -27,6 +27,9 @@
   S.speed = SPD(S.speed);
   let g = null, me = 1, view = null, ghost = -1, cursor = -1, busy = false, scoring = null, marks = [], fresh = -1, gameId = 0;
   let reviewData = null, judge = null, advice = null, recId = 0, tab = "play";
+  // 형세판단 · AI 조언은 본 대국과 따로 돈다(12-05): 두는 쪽의 busy 를 건드리지 않고, 그 수의 판을 떠서(gameAt) 읽는다.
+  //   judgeOn = 형세판단 켜짐(수가 바뀌면 저절로 다시 읽음), S.advAuto = 조언을 수마다 저절로, advAsk = 이번 판 조언 한 번 부탁, anaRun = 읽는 중인 일
+  let judgeOn = false, advAsk = false, anaRun = null;
   // 판 모양 · 색 — 처음 한 번 고르고(bj.boardStyle.baduk), 다음부터는 그대로. 설정에서 바꿈.
   const LOOKS = {
     kaya: { t: "비자(기본)", a: "#e6c483", b: "#cf9f57", line: "#3b2a14", lab: "#5a4022", edge: "#9c6b2e" },
@@ -69,11 +72,11 @@
   }
   const aiReady = () => engine.state === "ready";
   const post = (path, body, ms) => getJSON(bridge + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, ms || 60000);
-  function payload(extra) {
-    const N = g.N;
+  function payload(extra, x) {
+    x = x || g; const N = x.N;
     return Object.assign({
-      size: N, komi: g.komi, setupB: g.setup.b.map(i => GB.toGTP(i, N)), setupW: g.setup.w.map(i => GB.toGTP(i, N)),
-      moves: g.moves.map(m => [m.c === 1 ? "B" : "W", GB.toGTP(m.i, N)])
+      size: N, komi: x.komi, setupB: x.setup.b.map(i => GB.toGTP(i, N)), setupW: x.setup.w.map(i => GB.toGTP(i, N)),
+      moves: x.moves.map(m => [m.c === 1 ? "B" : "W", GB.toGTP(m.i, N)])
     }, extra || {});
   }
 
@@ -246,7 +249,7 @@
         el("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, rx: 1.5, fill: o > 0 ? "#1a1a1a" : "#f7f3ea", stroke: o > 0 ? "#f7f3ea" : "#1a1a1a", "stroke-width": .7, opacity: .45 + .5 * Math.min(1, Math.abs(o)) }, svg);
       }
     }
-    if (advice && advice.n === g.moves.length && view === null && !scoring) advice.moves.forEach((m, k) => {
+    if (advice && advice.moves && advice.n === g.moves.length && view === null && !scoring) advice.moves.forEach((m, k) => {
       if (m.i < 0) return;
       const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL;
       el("circle", { cx, cy, r: 11, fill: k ? "rgba(31,95,74,.6)" : "rgba(31,95,74,.92)", stroke: "#fff", "stroke-width": 1.2 }, svg);
@@ -272,9 +275,9 @@
   }
 
   // k 수까지 둔 판(지난 수 보기 · 복기)
-  function gameAt(k) {
-    const x = new GB.Game({ size: g.N, handicap: g.handicap, komi: g.komi, setup: g.setup, toPlay: g.moves.length ? g.moves[0].c : g.toPlay });
-    g.moves.slice(0, k).forEach(m => { x.toPlay = m.c; if (m.i < 0) x.pass(); else if (x.play(m.i).err) x.play(m.i, true); });
+  function gameAt(k, from) {
+    const f = from || g, x = new GB.Game({ size: f.N, handicap: f.handicap, komi: f.komi, setup: f.setup, toPlay: f.moves.length ? f.moves[0].c : f.toPlay });
+    f.moves.slice(0, k).forEach(m => { x.toPlay = m.c; if (m.i < 0) x.pass(); else if (x.play(m.i).err) x.play(m.i, true); });
     return x;
   }
 
@@ -347,7 +350,6 @@
     afterMove();
   }
   function afterMove() {
-    judge = null;
     persist(); renderAll();
     if (isAiTurn()) {
       if (ava()) { const id = gameId; setTimeout(() => { if (id === gameId && isAiTurn() && !busy && view === null) aiMove(); }, SPD(S.speed)); }
@@ -363,8 +365,9 @@
     if (A.eng === "web") return webMove();
     if (!aiReady()) { aiFail = true; say("AI 준비 안 됨 — 다리를 켜고 [AI 다시 두기]", "no"); renderAll(); return; }
     const id = gameId, c = g.toPlay;
-    busy = true; stopClock(); renderAll(); say(`${callName(c)}(${CNAME(c)}) 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
-    try {
+    busy = true;
+    try { // 그리기에서 오류가 나도 busy 가 걸린 채 대국이 멈추지 않게 try 안에서(12-05)
+      stopClock(); renderAll(); say(`${callName(c)}(${CNAME(c)}) 생각 중…` + (A.rank === "pro" || A.rank === "max" ? " (수 읽기 — 몇 초)" : ""));
       const r = await post("/genmove", payload({ color: c === 1 ? "B" : "W", rank: A.rank }), 120000);
       if (id !== gameId || !g || g.over) return;
       busy = false;
@@ -396,23 +399,25 @@
   }
 
   // ── 브라우저 AI: play_net.js 를 웹 워커로 돌려 정책(첫 느낌)으로 둔다. 읽기 없음.
-  let worker = null, workerReady = null, reqNo = 0, webBackend = "";
-  const pending = new Map();
-  function getWorker() {
-    if (workerReady) return workerReady;
-    workerReady = new Promise((res, rej) => {
-      worker = new Worker(new URL("play_net.js?v=16", location.href)); // v: 바꾸면 옛 사본을 안 씀
-      worker.onmessage = e => {
+  // 워커 둘(12-05): play = 대국 AI 의 수, ana = 형세판단 · 조언 · 해설. 조언이 몇 판을 읽는 동안에도 대국 AI 는 기다리지 않는다.
+  let reqNo = 0, webBackend = "";
+  const pending = new Map(), WK = { play: { w: null, ready: null }, ana: { w: null, ready: null } };
+  function getWorker(kind) {
+    const k = WK[kind || "ana"];
+    if (k.ready) return k.ready;
+    k.ready = new Promise((res, rej) => {
+      const w = k.w = new Worker(new URL("play_net.js?v=16", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      w.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
         const p = pending.get(d.id); if (!p) return; pending.delete(d.id);
         d.error ? p.rej(new Error(d.error)) : p.res(d);
       };
-      worker.onerror = e => rej(new Error(e.message || "워커 오류"));
-      worker.postMessage({ cmd: "init", base: new URL(".", location.href).href, cpu: qs.has("cpu") }); // ?cpu = 웹GPU 끄고 비교
+      w.onerror = e => rej(new Error(e.message || "워커 오류"));
+      w.postMessage({ cmd: "init", base: new URL(".", location.href).href, cpu: qs.has("cpu") }); // ?cpu = 웹GPU 끄고 비교
     });
-    workerReady.catch(() => { workerReady = null; });
-    return workerReady;
+    k.ready.catch(() => { k.ready = null; k.w = null; });
+    return k.ready;
   }
   function webPolicy() {
     const sn = g.snaps, pos = {
@@ -421,7 +426,7 @@
       prev: [sn[sn.length - 1], sn[sn.length - 2]].filter(Boolean).map(s => ({ board: Array.from(s.board), ko: s.ko }))
     };
     const id = ++reqNo;
-    return new Promise((res, rej) => { pending.set(id, { res, rej }); worker.postMessage({ cmd: "policy", id, pos }); });
+    return new Promise((res, rej) => { pending.set(id, { res, rej }); WK.play.w.postMessage({ cmd: "policy", id, pos }); });
   }
   // 고르기: 둘 수 있는 자리만 소프트맥스 → play_net.js 의 PlayNet.pick(세기 S.rank: 5k … 2d, LEVELS 참고).
   function pickMove(logits, passLogit) {
@@ -432,10 +437,11 @@
   }
   async function webMove() {
     const id = gameId, c = g.toPlay;
-    busy = true; stopClock(); renderAll();
+    busy = true;
     try {
-      if (!worker) say("신경망 읽는 중…(처음 한 번, 약 6MB)");
-      await getWorker();
+      stopClock(); renderAll();
+      if (!WK.play.w) say("신경망 읽는 중…(처음 한 번, 약 6MB)");
+      await getWorker("play");
       if (id !== gameId) return;
       say(`${callName(c)}(${CNAME(c)}) 생각 중…`);
       const r = await webPolicy();
@@ -461,15 +467,16 @@
   }
   function webEval(poss) {
     const id = ++reqNo;
-    return new Promise((res, rej) => { pending.set(id, { res: d => res(d.res), rej }); worker.postMessage({ cmd: "eval", id, poss }); });
+    return new Promise((res, rej) => { pending.set(id, { res: d => res(d.res), rej }); WK.ana.w.postMessage({ cmd: "eval", id, poss }); });
   }
-  // → { n, src, winB(흑 승률), leadB(흑이 앞선 집), own(+1 흑 땅 … -1 백 땅), moves: [{ i, winB, leadB, pv, prior }] }
-  async function analyzeNow(withMoves) {
-    const n = g.moves.length, N = g.N, c = g.toPlay;
+  // x = 읽을 판(gameAt 으로 뜬 사본 — 읽는 동안 본 대국이 몇 수 나아가도 섞이지 않음)
+  // → { n, c(둘 차례), src, winB(흑 승률), leadB(흑이 앞선 집), own(+1 흑 땅 … -1 백 땅), moves: [{ i, winB, leadB, pv, prior }] }
+  async function analyzeAt(x, withMoves) {
+    const n = x.moves.length, N = x.N, c = x.toPlay;
     if (aiReady() && !oldBridge) {
       try {
-        const r = await post("/analyze", payload({ visits: withMoves ? 400 : 150, maxTime: withMoves ? 10 : 5 }), 70000);
-        return { n, src: "KataGo", winB: r.winrate, leadB: r.scoreLead, own: Float32Array.from(r.ownership || new Array(N * N).fill(0)),
+        const r = await post("/analyze", payload({ visits: withMoves ? 400 : 150, maxTime: withMoves ? 10 : 5 }, x), 70000);
+        return { n, c, src: "KataGo", winB: r.winrate, leadB: r.scoreLead, own: Float32Array.from(r.ownership || new Array(N * N).fill(0)),
           moves: (r.moves || []).slice(0, 5).map(m => ({ i: GB.fromGTP(m.move, N), winB: m.winrate, leadB: m.scoreLead, pv: (m.pv || []).map(v => GB.fromGTP(v, N)) })) };
       } catch (e) {
         if (!/없는 길|404/.test(e.message || "") || !webOK()) throw e;
@@ -477,88 +484,117 @@
       }
     }
     if (!webOK()) throw new Error("KataGo 도 브라우저 AI 도 쓸 수 없어요(웹 서버로 열어 주세요)");
-    if (!worker) say("신경망 읽는 중…(처음 한 번, 약 6MB)");
-    await getWorker();
-    const [r] = await webEval([posOf(g)]), sg = c === 1 ? 1 : -1, own = new Float32Array(N * N);
+    await getWorker("ana");
+    const [r] = await webEval([posOf(x)]), sg = c === 1 ? 1 : -1, own = new Float32Array(N * N);
     for (let k = 0; k < N * N; k++) own[k] = sg * r.own[k];
-    const out = { n, src: "브라우저 AI", winB: c === 1 ? r.win : r.loss, leadB: sg * r.lead, own, moves: [] };
+    const out = { n, c, src: "브라우저 AI", winB: c === 1 ? r.win : r.loss, leadB: sg * r.lead, own, moves: [] };
     if (withMoves) { // 첫 느낌 상위 4수를 실제로 두어 본 판을 다시 평가
       const cand = [];
-      for (let i = 0; i < N * N; i++) if (g.legal(i)) cand.push([i, r.policy[i]]);
+      for (let i = 0; i < N * N; i++) if (x.legal(i)) cand.push([i, r.policy[i]]);
       cand.sort((a, b) => b[1] - a[1]);
       const mx = cand.length ? cand[0][1] : 0, z = cand.reduce((a, q) => a + Math.exp(q[1] - mx), Math.exp(r.pass - mx));
-      const top = cand.slice(0, 4), kids = top.map(([i]) => { const x = gameAt(n); x.play(i); return posOf(x); });
+      const top = cand.slice(0, 4), kids = top.map(([i]) => { const y = gameAt(n, x); y.play(i); return posOf(y); });
       const rs = await webEval(kids);
       out.moves = top.map(([i, l], k) => ({ i, prior: Math.exp(l - mx) / z, winB: c === 1 ? rs[k].loss : rs[k].win, leadB: -sg * rs[k].lead, pv: [i] }));
       out.moves.sort((a, b) => c === 1 ? b.winB - a.winB : a.winB - b.winB);
     }
     return out;
   }
+  // 형세판단 결과 → 판 위 임시 계가(사석 · 땅)
+  function judgeOf(a, x) {
+    const N = x.N, dead = new Set();
+    for (let i = 0; i < N * N; i++) { const c = x.board[i]; if (c && a.own[i] * (c === 1 ? 1 : -1) < -.4) dead.add(i); }
+    let tb = x.caps[1], tw = x.caps[2];
+    for (let i = 0; i < N * N; i++) {
+      const c = x.board[i], o = a.own[i];
+      if (dead.has(i)) { if (c === 2) tb += 2; else tw += 2; } // 사석: 집 1 + 따낸 돌 1
+      else if (!c) { if (o > .5) tb++; else if (o < -.5) tw++; }
+    }
+    return Object.assign(a, { dead, tb, tw: tw + x.komi });
+  }
 
-  // ── 형세판단: 누르면 판 위에 영역 · 죽은 돌, 몇 집 유리 · 승률. 다시 누르면 끔.
-  async function toggleJudge() {
-    if (judge) { judge = null; renderAll(); say("형세판단 끔"); return; }
-    if (!g || scoring || view !== null) return;
-    if (busy) { say("AI 가 둔 뒤 다시 누르기"); return; }
-    const id = gameId, n = g.moves.length, N = g.N;
-    judge = { n, busy: true }; renderAll();
-    say(`형세판단 중… (${aiReady() ? "KataGo" : "브라우저 AI"})`);
+  // ── 읽기 줄: 형세판단(켜져 있으면) · 조언(부탁했거나 「수마다」면)을 한 번에 하나씩, 늘 지금 판을 읽는다.
+  //   두는 쪽(busy · aiMove)과 따로 — 기다리게 하지도, 멈추게 하지도 않음. 읽는 사이 판이 바뀌면 끝난 뒤 새 판을 다시 읽는다(중간 수는 건너뜀).
+  function anaKick() {
+    if (anaRun || !g || g.over || scoring || view !== null) return;
+    const n = g.moves.length;
+    const kind = judgeOn && !(judge && judge.n === n) ? "judge" : (advAsk || S.advAuto) && !(advice && advice.n === n) ? "advice" : null;
+    if (kind) runAna(kind);
+  }
+  async function runAna(kind) {
+    const id = gameId, x = gameAt(g.moves.length), n = x.moves.length, me2 = anaRun = { kind, n };
+    const first = kind === "judge" && !judge; // 처음 켤 때만 안내 줄에 알림(수마다 다시 읽을 때는 형세 칸만 바뀜)
+    if (first) say(`형세판단 중… (${aiReady() ? "KataGo" : "브라우저 AI"})`);
+    else renderAdvice();
     try {
-      const a = await analyzeNow(false);
-      if (id !== gameId || g.moves.length !== n || !judge) return;
-      const dead = new Set();
-      for (let i = 0; i < N * N; i++) { const c = g.board[i]; if (c && a.own[i] * (c === 1 ? 1 : -1) < -.4) dead.add(i); }
-      let tb = g.caps[1], tw = g.caps[2];
-      for (let i = 0; i < N * N; i++) {
-        const c = g.board[i], o = a.own[i];
-        if (dead.has(i)) { if (c === 2) tb += 2; else tw += 2; } // 사석: 집 1 + 따낸 돌 1
-        else if (!c) { if (o > .5) tb++; else if (o < -.5) tw++; }
-      }
-      judge = Object.assign(a, { n, dead, tb, tw: tw + g.komi });
-      renderAll();
-      say(`형세판단(${a.src}) — ${leadText(a.leadB)} · 흑 승률 ${pct(a.winB)}`, "ok");
+      const a = await analyzeAt(x, kind === "advice");
+      if (id !== gameId) return;
+      if (kind === "judge") {
+        if (!judgeOn) return;
+        judge = judgeOf(a, x);
+        if (first && !ava()) say(`형세판단(${a.src}) — ${leadText(a.leadB)} · 흑 승률 ${pct(a.winB)}`, "ok");
+      } else { advice = Object.assign(a, { n }); if (g.moves.length === n) advAsk = false; }
     } catch (e) {
       if (id !== gameId) return;
-      judge = null; renderAll(); say("형세판단 실패: " + (e.message || e), "no");
+      if (kind === "judge") { judgeOn = false; judge = null; say("형세판단 실패: " + (e.message || e), "no"); }
+      else { advice = { n, c: x.toPlay, error: e.message || String(e) }; advAsk = false; }
+    } finally {
+      if (anaRun === me2) anaRun = null;
     }
+    if (id !== gameId) return;
+    try { if (kind === "judge" || g.moves.length === n) drawBoard(); renderJudge(); if (tab === "advice") renderAdvice(); } catch (e) { console.error(e); }
+    anaKick();
+  }
+
+  // ── 형세판단: 누르면 켜짐 — 판 위에 영역 · 죽은 돌, 몇 집 유리 · 승률(수가 바뀌면 저절로 다시). 다시 누르면 끔.
+  function toggleJudge() {
+    if (judgeOn) { judgeOn = false; judge = null; renderAll(); say("형세판단 끔"); return; }
+    if (!g || scoring || view !== null) return;
+    judgeOn = true; judge = null; renderAll();
   }
   function renderJudge() {
-    const box = ui.judgeBox, j = judge && g && judge.n === g.moves.length && view === null ? judge : null;
-    ui.acts.judge.textContent = judge ? "형세판단 끄기" : "형세판단";
-    if (!j || j.busy) { box.hidden = true; return; }
+    const box = ui.judgeBox, live = g && view === null && !scoring;
+    ui.acts.judge.textContent = judgeOn ? "형세판단 끄기" : "형세판단";
+    if (!judgeOn || !live) { box.hidden = true; return; }
+    const j = judge;
     box.hidden = false;
-    box.innerHTML = `<p><b>${leadText(j.leadB)}</b> · 흑 승률 ${pct(j.winB)} <small>(${j.src} 짐작)</small></p>` +
+    if (!j) { box.innerHTML = `<p class="sub">형세 읽는 중…</p>`; return; }
+    const now = j.n === g.moves.length;
+    box.innerHTML = `<p><b>${leadText(j.leadB)}</b> · 흑 승률 ${pct(j.winB)} <small>(${j.src} 짐작${now ? "" : ` · ${j.n}수째 판 — 새 판 읽는 중`})</small></p>` +
       `<p class="sub">판 위 임시 계가: 흑 ${j.tb} · 백 ${j.tw}(덤 ${g.komi} 포함) — 네모 = 그쪽 땅(클수록 확실), × = 죽은 돌로 본 돌. 아직 끝나지 않은 곳은 짐작이에요.</p>`;
   }
 
-  // ── AI 조언 탭: 지금 판의 추천 수 몇 개 + 승률 · 집 차이
-  async function runAdvice() {
+  // ── AI 조언 탭: 지금 판의 추천 수 몇 개 + 승률 · 집 차이. 대국은 그대로 흘러가고, 조언은 옆에서 따로 읽는다.
+  function runAdvice() {
     if (!g || scoring || view !== null) { say("끝 수에서만 조언"); return; }
-    const id = gameId, n = g.moves.length;
-    advice = { n, busy: true }; renderAdvice();
-    try {
-      const a = await analyzeNow(true);
-      if (id !== gameId || g.moves.length !== n) return;
-      advice = Object.assign(a, { n });
-    } catch (e) { if (id !== gameId) return; advice = { n, error: e.message || String(e) }; }
-    renderAdvice(); drawBoard();
+    if (g.over) { say("대국이 끝났어요 — [AI 해설]로 보세요"); return; }
+    advAsk = true; anaKick(); renderAdvice();
   }
   function renderAdvice() {
     const box = ui.advice; if (!box) return;
-    const c = g ? g.toPlay : 1, my = w => c === 1 ? w : 1 - w, lab = i => i < 0 ? "쉼" : GB.label(i, g.N);
-    let html = `<p class="sub">지금 판에서 AI 가 보는 좋은 수와 승률 · 집 차이. KataGo 가 켜져 있으면 KataGo(깊이 읽음), 없으면 브라우저 AI(첫 느낌 상위 수를 두어 본 판 평가)로 봅니다.</p>` +
-      `<div class="row"><button class="btn pr-place" type="button" data-adv-run>지금 판 조언 받기</button> <small>${aiReady() ? "KataGo" : webOK() ? "브라우저 AI" : "쓸 수 있는 AI 없음"}</small></div>`;
-    if (advice && g && advice.n === g.moves.length) {
-      if (advice.busy) html += `<p>읽는 중…</p>`;
-      else if (advice.error) html += `<p class="no">조언 실패: ${esc(advice.error)}</p>`;
-      else html += `<p><b>${CNAME(c)} 차례</b> — 지금 ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}</p><ol class="pr-adv">` +
+    const n = g ? g.moves.length : 0, lab = i => i < 0 ? "쉼" : GB.label(i, g.N);
+    const reading = anaRun && anaRun.kind === "advice", waiting = !reading && (advAsk || S.advAuto) && !(advice && advice.n === n) && g && !g.over;
+    let html = `<p class="sub">지금 판에서 AI 가 보는 좋은 수와 승률 · 집 차이. KataGo 가 켜져 있으면 KataGo(깊이 읽음), 없으면 브라우저 AI(첫 느낌 상위 수를 두어 본 판 평가)로 봅니다. 대국은 멈추지 않고 그대로 이어져요.</p>` +
+      `<div class="row"><button class="btn pr-place" type="button" data-adv-run>지금 판 조언 받기</button>` +
+      `<label class="chip"><input type="checkbox" data-adv-auto${S.advAuto ? " checked" : ""}> 수마다 저절로</label> <small>${aiReady() ? "KataGo" : webOK() ? "브라우저 AI" : "쓸 수 있는 AI 없음"}</small></div>`;
+    if (reading || waiting) html += `<p>읽는 중…${reading && anaRun.n !== n ? ` <small>(${anaRun.n}수째 판)</small>` : ""}</p>`;
+    if (advice && g) {
+      const c = advice.c || g.toPlay, my = w => c === 1 ? w : 1 - w, now = advice.n === n;
+      if (advice.error) html += `<p class="no">조언 실패: ${esc(advice.error)}</p>`;
+      else if (advice.moves) html += `<p><b>${now ? "" : advice.n + "수째 판 · "}${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}</p><ol class="pr-adv">` +
         advice.moves.map(m => `<li><b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
           (m.prior != null ? ` <small>첫 느낌 ${pct(m.prior)}</small>` : "") +
           (m.pv && m.pv.length > 1 ? ` <small>수순 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
-        `</ol><p class="sub">판 위 초록 숫자 = 추천 차례(1 이 가장 좋음). 수를 두면 사라져요.</p>`;
-    } else if (advice) html += `<p class="sub">판이 바뀌었어요 — 다시 받아 보세요.</p>`;
+        `</ol><p class="sub">${now ? "판 위 초록 숫자 = 추천 차례(1 이 가장 좋음). 수를 두면 사라져요." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
+    }
     box.innerHTML = html;
     box.querySelector("[data-adv-run]").addEventListener("click", runAdvice);
+    box.querySelector("[data-adv-auto]").addEventListener("change", e => {
+      S.advAuto = e.target.checked; store.set("bj.play.settings", S);
+      say(S.advAuto ? "조언을 수마다 저절로 받아요(대국은 그대로 이어짐)" : "수마다 조언 끔");
+      if (!S.advAuto) { advAsk = false; if (advice && g && advice.n !== g.moves.length) advice = null; drawBoard(); }
+      anaKick(); renderAdvice();
+    });
   }
 
   // ── 내 기보: 둔 판 목록(이 브라우저, 최근 60판) — 끝나거나 나갈 때 저절로 남김
@@ -587,7 +623,7 @@
   function openRec(rec) {
     try {
       const ng = GB.fromSGF(rec.sgf);
-      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; judge = null; advice = null; view = null;
+      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; judge = null; advice = null; view = null; judgeOn = advAsk = false; anaRun = null;
       g = ng; recId = rec.id; me = rec.me || 1;
       if (!rec.done && (rec.opp === "ai" || rec.opp === "web")) { S.opp = rec.opp; S.rank = rec.rank || S.rank; } else S.opp = "human";
       reviewData = rec.review ? { busy: false, turns: rec.review.turns, total: g.moves.length + 1, src: rec.review.src } : null;
@@ -652,7 +688,7 @@
   function cancelScore() { scoring = null; g.passes = 0; say("대국 이어 둠"); renderAll(); if (isAiTurn()) aiMove(); else startClock(); }
 
   function endGame() {
-    stopClock(); busy = false; ghost = -1; judge = null;
+    stopClock(); busy = false; ghost = -1; judge = null; judgeOn = advAsk = false; anaRun = null;
     const o = g.over;
     sfx("game-end");
     const endTalk = () => speak("대국을 종료합니다. " + o.text.replace(/ — /, ". ").replace(/(\d+)\.5집/, "$1집 반") + ". " + (vsAI() ? (o.winner === me ? "잘 두셨습니다. " : "수고하셨습니다. ") : "두 분 수고하셨습니다. ") + "복기해 볼까요?", true);
@@ -678,7 +714,7 @@
     if (g.over) g.over = null;
     g.undo();
     if (vsAI()) while (g.moves.length && g.toPlay !== me) g.undo();
-    ghost = -1; marks = []; judge = null; advice = null; say("한 수 무름"); persist(); renderAll();
+    gameId++; anaRun = null; ghost = -1; marks = []; judge = null; advice = null; say("한 수 무름"); persist(); renderAll();
     if (isAiTurn()) aiMove(); else startClock();
   }
   function resign() {
@@ -692,7 +728,7 @@
   function newGame() {
     if (g && !g.over && g.moves.length) saveRec(); // 두던 판은 내 기보에
     if (!LOOK) { LOOK = look(); setLook(LOOK); }
-    gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; recId = Date.now(); pendingCur = null;
+    gameId++; stopClock(); busy = false; scoring = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null; recId = Date.now(); pendingCur = null;
     const hc = S.handicap >= 2 && S.size >= 9 ? S.handicap : 0;
     g = new GB.Game({ size: S.size, handicap: hc });
     paused = false;
@@ -732,7 +768,7 @@
     try {
       const ng = GB.fromSGF(text);
       if (g && !g.over && g.moves.length) saveRec();
-      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null;
+      gameId++; stopClock(); busy = false; scoring = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null;
       g = ng; S.opp = "human"; me = 1; resetClock(); view = null; recId = 0; tab = "play";
       saveRec({ done: true, name: name ? "가져온 기보 " + name.replace(/\.sgf$/i, "") : "가져온 기보" });
       showSetup(false); persist(); renderAll();
@@ -1113,9 +1149,10 @@
     A.pause.hidden = !ava() || !!g.over; A.pause.textContent = paused ? "▶ 이어 보기" : "⏸ 멈춤";
     A.pass.hidden = A.undo.hidden = A.resign.hidden = ava(); if (ava()) A.score.hidden = true;
     A.review.hidden = !((aiReady() || webOK()) && n >= 2 && (g.over || S.opp === "human"));
-    A.judge.disabled = !live || !!scoring || !(aiReady() || webOK());
+    A.judge.disabled = !judgeOn && (!live || !!scoring || !(aiReady() || webOK()));
     ui.scoreActs.hidden = !scoring;
     renderReview();
+    anaKick(); // 형세판단 · 조언이 켜져 있으면 지금 판을 따로 읽기 시작(대국과 별개)
   }
 
   function renderTabs() {
@@ -1249,7 +1286,9 @@
       probe(); setInterval(() => { if (engine.state !== "ready") probe(); }, 15000);
     },
     // 시험용
-    _state: () => ({ g, S, me, view, scoring, busy, engine, bridge, judge, advice, reviewData, recId, tab }),
+    _state: () => ({ g, S, me, view, scoring, busy, engine, bridge, judge: judgeOn ? judge || { n: -1 } : null, advice, advAuto: !!S.advAuto, anaRun, reviewData, recId, tab }),
+    // 내기 판(naegi.js)이 시작될 때: 수마다 조언을 끔(켜 둔 채 내기를 두면 공짜 훈수)
+    advOff() { if (!S.advAuto) return false; S.advAuto = false; store.set("bj.play.settings", S); advAsk = false; if (tab === "advice") renderAdvice(); return true; },
     _load: loadSGFText
   };
 })();

@@ -124,7 +124,7 @@ function shapes(q) {
 function judge(p) {
   const P = LD.parse(p);
   const D = 40, opp = 2;
-  const strict = LD.Solver(P, D, { koFree: opp }), koS = LD.Solver(P, D, { koFree: 1 });
+  const Sv = B.SolverFor(p), strict = Sv(P, D, { koFree: opp }), koS = Sv(P, D, { koFree: 1 });
   // 백이 먼저 두면(흑이 손 빼면) 흑이 지나 — 무조건 기준으로 흑이 이기면 문제가 아님
   if (strict.userWinsAfter(P.board, 1, -1)) return null;
   const c = B.classify(p);
