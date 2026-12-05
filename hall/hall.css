@@ -831,6 +831,8 @@ html:has(.pr-game:not([hidden])) .jp-rec { max-height: none; min-height: 3em; }
 @media (orientation: landscape) and (max-height: 560px) {
   html:has(.pr-game:not([hidden])) .pr-top { display: none; }
   html:has(.pr-game:not([hidden])) .pr-head { margin-bottom: 4px; }
+  /* 위 띠 대신 왼쪽 위에 떠 있는 나가기 단추(nav.js .bjnav-fab, 약 90px)에 제목이 가리지 않게(12-05) */
+  html:has(.pr-game:not([hidden])) :is(.pr-head, .play-room > h3:first-child) { padding-left: calc(84px + env(safe-area-inset-left, 0px)); min-height: 36px; box-sizing: border-box; }   /* 장기는 제목이 .play-room 바로 아래 */
   html:has(.pr-game:not([hidden])) .pr-head h3 { font-size: 16px; }
   html:has(.pr-game:not([hidden])) .pr-head .btn { min-height: 30px; padding: 0 10px; font-size: 13px; }
   html:has(.pr-game:not([hidden])) .pr-players { grid-template-columns: 1fr 1fr; gap: 6px; }
