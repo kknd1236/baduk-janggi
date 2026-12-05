@@ -36,6 +36,8 @@
   S.speed = SPD(S.speed);
   let G = null;           // { hist: [{ st, m, note, cap, check }], me, opp, level, sets, end, gameId, engine }
   let sel = -1, view = null, busy = false, hint = null, gameSeq = 0;
+  // 수 추천 · 형세판단은 본 대국과 따로(12-05): 두는 쪽의 busy 를 쓰지 않아 AI 가 수를 못 내고 멈추는 일이 없게
+  let hintBusy = false, judgeBusy = false;
   let root, board, ui = {};
 
   // ── Fairy-Stockfish 다리(있으면): docs/janggi/tools/fsf_bridge.py, 127.0.0.1:8779
@@ -154,7 +156,7 @@
     G.hist = [{ st: AI.newState(o.sets.cho, o.sets.han), m: null, note: "", cap: null }];
     for (const m of o.moves || []) { if (!push(m, true)) break; }
     if (o.end) G.end = o.end;
-    sel = -1; view = null; hint = null; busy = false;
+    sel = -1; view = null; hint = null; busy = false; hintBusy = judgeBusy = false; judgeShow("");
     ui.lastDrawn = G.hist.length; // 이어 두기 · 불러오기는 움직임 없이
     showSetup(false); render(); save();
     if (!(o.moves || []).length) window.dispatchEvent(new CustomEvent("bj:gamestart", { detail: { game: "janggi" } }));
@@ -256,30 +258,31 @@
     G.end = { winner: AI.other(loser), why: SIDE[loser] + " 기권" }; finish(); save(); render();
   }
   function askHint() {
-    if (!G || G.end || busy || isAiTurn() || view !== null) return;
-    busy = true; render(); say("할아버지가 판 보는 중…");
+    if (!G || G.end || busy || isAiTurn() || view !== null || hintBusy) return;
+    hintBusy = true; say("할아버지가 판 보는 중…");
     const id = G.gameId, n = G.hist.length;
     askAI(cur().st, 3).then(r => {
-      busy = false;
-      if (G.gameId !== id || G.hist.length !== n) return;
+      if (!G || G.gameId !== id || G.hist.length !== n) return; // 그 사이 수를 두었으면 버림
       hint = r.move; sel = r.move > 0 ? (r.move / 100) | 0 : -1;
       say(r.move === -1 ? "「이번엔 한 수 쉬어 보렴.」" : `「${AI.notation(cur().st.B, r.move, cur().st.side)} 어떠냐?」 — 노란 테두리를 보세요.`, "ok");
       render();
-    });
+    }).catch(e => { if (G && G.gameId === id) say("수 추천 못 함: " + (e.message || e), "no"); })
+      .finally(() => { hintBusy = false; });
   }
 
   // ── 형세판단: Fairy-Stockfish 다리가 있으면 그 점수, 없으면 할아버지 AI(3단계)로 읽은 점수 — 초 % 와 유리한 쪽
+  // 결과는 안내 줄이 아니라 따로 둔 형세 줄(ui.judgeLine)에 — AI 대 AI 에서 다음 수의 안내에 곧바로 지워지지 않게
+  function judgeShow(t) { if (!ui.judgeLine) return; ui.judgeLine.innerHTML = t; ui.judgeLine.hidden = !t; }
   function judge() {
-    if (!G) return;
-    if (busy) { say("AI 가 둔 뒤 다시 누르기"); return; }
-    const st = shown().st, id = G.gameId, n = G.hist.length;
-    busy = true; render(); say("판 읽는 중…");
+    if (!G || judgeBusy) return;
+    const st = shown().st, id = G.gameId, n = view === null ? G.hist.length - 1 : view;
+    judgeBusy = true; judgeShow("판 읽는 중…");
     const fin = (pct, src, extra) => {
-      busy = false; if (!G || G.gameId !== id || G.hist.length !== n) { render(); return; }
+      judgeBusy = false; if (!G || G.gameId !== id) { judgeShow(""); return; }
       const P = AI.points(st.B), d = Math.abs(pct - 50), lead = pct >= 50 ? "초" : "한";
       const word = d < 5 ? "비슷해요" : d < 15 ? `${j(lead, "이", "가")} 조금 유리해요` : d < 30 ? `${j(lead, "이", "가")} 유리해요` : `${j(lead, "이", "가")} 크게 유리해요`;
-      say(`<b>형세: ${word}</b> — 초 ${Math.round(pct)}% · 한 ${Math.round(100 - pct)}% (${src}${extra ? " · " + extra : ""}). 남은 말 점수 초 ${P.cho} · 한 ${P.han}(덤 포함).`, "ok");
-      speak(word); render();
+      judgeShow(`<b>형세(${n}수째 판): ${word}</b> — 초 ${Math.round(pct)}% · 한 ${Math.round(100 - pct)}% (${src}${extra ? " · " + extra : ""}). 남은 말 점수 초 ${P.cho} · 한 ${P.han}(덤 포함).`);
+      speak(word);
     };
     if (fsf.state === "ready") {
       getJSON(BRIDGE + "/analyse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fen: AI.toFen(st), movetime: 800 }) }, 8000).then(a => {
@@ -290,7 +293,7 @@
     } else thinkJudge();
     function thinkJudge() {
       askAI(st, 3).then(r => { const p = AI.toPct(r.score || 0), pct = st.side === "cho" ? p : 100 - p; fin(pct, "할아버지 AI 3단계", r.move != null && r.move !== -1 ? `권하는 수 ${AI.notation(st.B, r.move, st.side)}` : ""); })
-        .catch(() => { busy = false; say("형세 못 읽음", "no"); render(); });
+        .catch(() => { judgeBusy = false; judgeShow("형세 못 읽음"); });
     }
   }
 
@@ -455,14 +458,14 @@
     ui.review.disabled = G.hist.length < 3;
     ui.retry.hidden = !(isAiTurn() && !busy && !(AVA() && G.paused));
     ui.back.hidden = live;
-    // AI 대 AI: 사람용 단추(수 추천 · 쉬기 · 무르기 · 기권)는 숨기고 멈춤 · 이어 두기를 보임. 형세판단 · 엔진 해설은 멈췄거나 끝났을 때
+    // AI 대 AI: 사람용 단추(수 추천 · 쉬기 · 무르기 · 기권)는 숨기고 멈춤 · 이어 두기를 보임. 엔진 해설은 멈췄거나 끝났을 때, 형세판단은 언제나
     const ava = AVA();
     [ui.hint, ui.pass, ui.undo, ui.resign].forEach(b => { b.hidden = ava; });
     ui.pause.hidden = !ava || !!G.end;
     if (ava) {
       ui.pause.textContent = G.paused ? "▶ 이어 두기" : "⏸ 멈춤";
       ui.pause.disabled = G.paused && busy;
-      if (!G.end && !G.paused) { ui.judge.disabled = true; ui.review.disabled = true; }
+      if (!G.end && !G.paused) ui.review.disabled = true; // 형세판단은 두는 중에도(대국과 따로 읽음)
       ui.speedBox.hidden = !!G.end;
       ui.speedBox.querySelectorAll("button").forEach(b => { const on = +b.dataset.ms === G.speed; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     } else ui.speedBox.hidden = true;
@@ -709,6 +712,7 @@
           <div class="pr-side">
             <div class="pr-players"></div>
             <p class="msg jp-msg" aria-live="polite"></p>
+            <p class="sub jp-judge" aria-live="polite" hidden></p>
             <div class="row">
               <button class="btn" type="button" data-a="hint">수 추천</button>
               <button class="btn" type="button" data-a="pass">한 수 쉬기</button>
@@ -738,7 +742,7 @@
       </div>`;
     const q = s => root.querySelector(s);
     ui.engine = q(".pr-engine"); ui.setup = q(".pr-setup"); ui.game = q(".pr-game"); ui.info = q(".pr-info");
-    ui.players = q(".pr-players"); ui.msg = q(".jp-msg"); ui.rec = q(".jp-rec");
+    ui.players = q(".pr-players"); ui.msg = q(".jp-msg"); ui.judgeLine = q(".jp-judge"); ui.rec = q(".jp-rec");
     ["hint", "pass", "undo", "resign", "retry", "back", "save", "copy", "new", "judge", "review", "exit", "mine", "pause"].forEach(k => { ui[k] = q(`[data-a=${k}]`); });
     ui.speedBox = q(".jp-speed");
     ui.pause.addEventListener("click", togglePause);

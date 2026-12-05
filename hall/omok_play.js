@@ -286,7 +286,8 @@
     if (hint && hint.n === g.moves.length) { hint = null; drawBoard(); say("힌트 끔"); return; }
     const id = gameId, n = g.moves.length;
     say("힌트를 찾는 중…");
-    const r = await ask(reqNow(6, { time: 900 }));
+    let r; // 힌트는 대국과 따로 — 못 찾아도 대국(busy)에는 손대지 않음(12-05)
+    try { r = await ask(reqNow(6, { time: 900 })); } catch (e) { if (id === gameId) say("힌트 못 찾음: " + (e.message || e), "no"); return; }
     if (id !== gameId || g.moves.length !== n || r.i < 0) return;
     hint = { n, i: r.i };
     drawBoard(); say(`힌트: ★ ${label(r.i)} — ${AI.WHY[r.why] || "좋아 보이는 자리예요."}`, "ok");
