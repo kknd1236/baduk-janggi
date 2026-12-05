@@ -518,7 +518,10 @@
   function anaKick() {
     if (anaRun || !g || g.over || scoring || view !== null) return;
     const n = g.moves.length;
-    const kind = judgeOn && !(judge && judge.n === n) ? "judge" : (advAsk || S.advAuto) && !(advice && advice.n === n) ? "advice" : null;
+    const needJ = judgeOn && !(judge && judge.n === n), needA = (advAsk || S.advAuto) && !(advice && advice.n === n);
+    // 둘 다 밀렸으면 「지금 판 조언 받기」를 누른 것 먼저, 아니면 더 오래된 쪽부터(번갈아) — 형세판단만 늘 먼저 읽어
+    //   빨리 두면 「수마다」 조언이 몇십 수 동안 안 바뀌던 것(KataGo 다리, 12-05 확인)
+    const kind = needJ && needA ? (advAsk || (advice ? advice.n : -1) < (judge ? judge.n : -1) ? "advice" : "judge") : needJ ? "judge" : needA ? "advice" : null;
     if (kind) runAna(kind);
   }
   async function runAna(kind) {
@@ -573,7 +576,7 @@
   function renderAdvice() {
     const box = ui.advice; if (!box) return;
     const n = g ? g.moves.length : 0, lab = i => i < 0 ? "쉼" : GB.label(i, g.N);
-    const reading = anaRun && anaRun.kind === "advice", waiting = !reading && (advAsk || S.advAuto) && !(advice && advice.n === n) && g && !g.over;
+    const reading = anaRun && anaRun.kind === "advice", waiting = !reading && (advAsk || S.advAuto) && !(advice && advice.n === n) && g && !g.over && !scoring && view === null; // 계가 · 지난 수 보기 중엔 안 읽음
     let html = `<p class="sub">지금 판에서 AI 가 보는 좋은 수와 승률 · 집 차이. KataGo 가 켜져 있으면 KataGo(깊이 읽음), 없으면 브라우저 AI(첫 느낌 상위 수를 두어 본 판 평가)로 봅니다. 대국은 멈추지 않고 그대로 이어져요.</p>` +
       `<div class="row"><button class="btn pr-place" type="button" data-adv-run>지금 판 조언 받기</button>` +
       `<label class="chip"><input type="checkbox" data-adv-auto${S.advAuto ? " checked" : ""}> 수마다 저절로</label> <small>${aiReady() ? "KataGo" : webOK() ? "브라우저 AI" : "쓸 수 있는 AI 없음"}</small></div>`;
