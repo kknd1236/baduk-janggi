@@ -905,8 +905,26 @@ html[data-room] body > :is(.wrap, .vd-wrap, .sl-wrap, .vs-wrap, #mv, .nori-wrap,
   html[data-room] body > :is(.wrap, .vd-wrap, .sl-wrap, .vs-wrap, #mv, .nori-wrap, .hk-wrap) { border-radius: 0; margin-top: 0; margin-bottom: 0; min-height: 100vh; }
 }
 /* 영상실은 한 화면에 다 들어가는 틀 — 위아래 여백만큼 줄이고 폭도 좁혀 둘레로 방이 보이게 */
-html[data-room="videos"] body > .vd-wrap { max-width: 1140px; height: calc(100dvh - 28px); min-height: 0; margin: 14px auto; }
-@media (max-width: 720px) { html[data-room="videos"] body > .vd-wrap { height: auto; margin: 0; } }
+html[data-room="videos"] body > .vd-wrap { max-width: 1140px; height: calc(100dvh - 28px); min-height: 0; margin: 14px auto !important; }   /* 위 판 규칙이 #mv 때문에 id 급이라 !important — 없으면 위 21.6px · 아래 6px 로 치우침(12-05) */
+@media (max-width: 720px) {
+  html[data-room="videos"] body > .vd-wrap { height: 100dvh; min-height: 0 !important; margin: 0 !important; }
+  html[data-room="videos"] .vd-wrap .tv-tabs { flex: none; }   /* 옆으로 미는 갈래 단추 줄이 편성표에 눌려 13px 로 줄던 것(12-05) */
+}   /* 휴대폰도 한 화면(편성표만 안에서 스크롤) — height:auto 면 몸이 overflow:hidden 이라 아래가 안 보였음(12-05) */
+/* 가로 휴대폰(높이 560 이하): 텔레비전을 남은 높이에 맞춘 너비로, 편성 단추는 한 줄로 옆으로 밀기 — 편성표 목록 자리를 지킨다(12-05) */
+@media (orientation: landscape) and (max-height: 560px) {
+  html[data-room="videos"] body > .vd-wrap { height: 100dvh; margin: 0 auto !important; padding-top: 6px; padding-bottom: 6px; }
+  html[data-room="videos"] .vd-top { margin: 0 0 6px; min-height: 32px; }
+  html[data-room="videos"] .vd-top small, html[data-room="videos"] .vd-foot, html[data-room="videos"] .tv-about, html[data-room="videos"] .tv-knobs { display: none; }
+  html[data-room="videos"] .vd-wrap .tvroom { display: grid; grid-template-columns: minmax(0, calc((100dvh - 150px) * 16 / 9 + 26px)) minmax(220px, 1fr); gap: 12px; }
+  html[data-room="videos"] .vd-wrap .tv-set { padding: 8px; border-radius: 10px; }
+  html[data-room="videos"] .vd-wrap .tv-screen { border-width: 5px; }
+  html[data-room="videos"] .vd-wrap .tv-now { padding-right: 0; min-height: 0; margin-top: 6px; }
+  html[data-room="videos"] .vd-wrap .tv-guide { min-height: 0; max-height: none; }
+  html[data-room="videos"] .vd-wrap .tv-tabs { flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  html[data-room="videos"] .vd-wrap .tv-tabs::-webkit-scrollbar { display: none; }
+  html[data-room="videos"] .vd-wrap .tv-tab { flex: none; }
+  html[data-room="videos"] .vd-wrap .tv-side { flex: none; flex-basis: auto; align-self: center; margin: 0 2px 0 6px; font-size: 12px; letter-spacing: .05em; }
+}
 /* 게임 판 화면도 방 그림 위에(2026-12-05): 대국실(바둑 · 장기 · 오목) · 오목 묘수풀이 · 놀이판(블랙잭 · 바카라 · 포커 · 고스톱 · 맞고 · 섯다).
    고르는 화면(대국 전)은 위 판(한지 틀 + 여백) 그대로. 판을 펴 둔 한 화면 고정(100dvh) 중에는 바깥 여백이 넘치게 하므로
    틀을 투명 · 여백 없이 — 판(.play-room 카드 · 펠트 · 담요) 둘레로 방 그림이 보인다. 위 규칙이 #mv 때문에 id 급이라 !important.
