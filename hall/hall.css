@@ -356,6 +356,7 @@ html.arrive .scene svg { animation: arriveZoom .9s cubic-bezier(.2,.7,.3,1); tra
   animation: stamp 1.9s cubic-bezier(.2,1.4,.4,1) forwards;
 }
 .seal-stamp.still { animation: fadeStamp 1.9s forwards; transform: rotate(-8deg); }
+.seal-stamp.corner { left: auto; top: 6px; right: 6px; width: 64px; height: 64px; margin: 0; font-size: 40px; } /* 종국 낙관은 모서리에(12-06 QA) */
 @keyframes stamp {
   0% { transform: scale(2.6) rotate(-24deg); opacity: 0; }
   18% { transform: scale(1) rotate(-8deg); opacity: 1; }

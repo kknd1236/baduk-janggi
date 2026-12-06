@@ -10,12 +10,12 @@
   const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   window.addEventListener("bj:stamp", e => {
-    const { box, text } = e.detail || {};
+    const { box, text, corner } = e.detail || {}; // corner: 판 오른쪽 위 모서리에 작게(종국 — 판 한가운데를 가리지 않게)
     const host = box && (box.querySelector(".jboard") || box.querySelector(".board-wrap"));
     if (!host) return;
     host.style.position = "relative";
     const s = document.createElement("div");
-    s.className = "seal-stamp" + (reduce() ? " still" : "");
+    s.className = "seal-stamp" + (corner ? " corner" : "") + (reduce() ? " still" : "");
     s.textContent = text || "正";
     s.setAttribute("aria-hidden", "true");
     host.appendChild(s);

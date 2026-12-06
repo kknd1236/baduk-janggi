@@ -1119,8 +1119,8 @@
       const log = store.get("bj.play.log", []);
       log.unshift({ d: ymd(new Date()), rank: S.opp === "web" ? "web" + S.rank : S.rank, h: g.handicap, n: g.N, me, won, r: o.text, mv: g.moves.length });
       store.set("bj.play.log", log.slice(0, 40));
-      window.dispatchEvent(new CustomEvent(won ? "bj:stamp" : "bj:shake", { detail: { box: root, text: "勝" } }));
-    } else window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "終" } }));
+      window.dispatchEvent(new CustomEvent(won ? "bj:stamp" : "bj:shake", { detail: { box: root, text: "勝", corner: true } }));
+    } else window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "終", corner: true } })); // 판 모서리에(12-06 QA — 한가운데 낙관이 마지막 수 · 사석을 가림)
     store.del("bj.play.cur");
     saveRec();
     if (ava() && lgId) { // 연속 대국: 결과를 더하고 다음 판(색 바꿈)을 5초 뒤에
@@ -1433,9 +1433,10 @@
     const who = aiReady() ? "KataGo" : "브라우저 AI";
     const s = g.over && g.over.how === "score" && g.over.score; // 계가 산식(12-06 QA P2-2 · P2-4): 판 위 집 칸 · 사석 × 와 같은 수
     box.innerHTML = `<p><b>대국 끝 · ${esc(res)}</b></p>` + (s ? `<p class="sub pr-endsum">흑 집 ${s.terrB} + 따낸 돌 ${s.capB} + 사석 ${s.deadW} = <b>${s.black}</b> · 백 집 ${s.terrW} + 따낸 돌 ${s.capW} + 사석 ${s.deadB} + 덤 ${s.komi} = <b>${s.white}</b>${g.over.dead && view === null ? " <small>— 판 위 칸 = 집, × = 사석</small>" : ""}</p>` : "") + `<p class="sub">복기하면 손해가 컸던 수 · AI 추천 수 · 변화도를 짚고, 그 장면을 다시 풀어 봅니다.${reviewData && reviewData.error ? ` <span class="no">(지난 복기 실패: ${esc(reviewData.error)})</span>` : ""}</p>` +
-      `<div class="row"><button class="btn pr-start" type="button" data-end="review">복기 시작 <small>${who}</small></button><button class="btn" type="button" data-end="new">새 판</button></div>`;
+      `<div class="row"><button class="btn pr-start" type="button" data-end="review">복기 시작 <small>${who}</small></button><button class="btn" type="button" data-end="again">같은 설정으로 한 판 더</button></div>`;
     box.querySelector("[data-end=review]").addEventListener("click", startReview);
-    box.querySelector("[data-end=new]").addEventListener("click", () => showSetup(true));
+    box.querySelector("[data-end=again]").addEventListener("click", () => newGame()); // 「새 판」 이 결과 카드 · 툴바에 둘이던 것(12-05 관찰 §4-6): 여기는 바로 다시, 툴바는 설정 바꿔 새 판
+
   }
 
   // 복기 흑/백 따로(12-05 관전 4단계): 착수 · 등급별 수 · 평균 손실(집/수) · AI 최선수 일치율 · 평균 생각 시간 — 「어느 AI 가 더 잘 뒀나」
@@ -1766,14 +1767,20 @@
       if (!S.aiW || !opts.some(o => o[0] === S.aiW)) S.aiW = prefer(/:1d$/, "web:1d");
       ["aiB", "aiW"].forEach(k => {
         const row = h("div", "pr-opt"); row.appendChild(h("span", "pr-lab", k === "aiB" ? "흑 AI" : "백 AI"));
-        const sel = document.createElement("select"); sel.className = "pr-sel"; sel.setAttribute("aria-label", k === "aiB" ? "흑 AI" : "백 AI");
-        [["web:", "브라우저 AI (작은 신경망 · 이 기기)"], ["ai:", "KataGo (PC 다리)"]].forEach(([pre, lab]) => { // 엔진으로 묶음(12-05 관전 4단계 — 30여 개 평면 목록이던 것)
-          const og = document.createElement("optgroup"); og.label = lab;
-          opts.filter(([v]) => v.startsWith(pre)).forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = S[k] === v; og.appendChild(o); });
-          if (og.children.length) sel.appendChild(og);
+        // 엔진 → 급수 두 칸으로 고름(12-06 QA UI 현황 §2-1 — 엔진으로 묶어도 30여 개가 한 목록이라 찾기 어려웠음)
+        const side = k === "aiB" ? "흑" : "백", pre = String(S[k]).replace(/:.*$/, ":"), mk = (lab, list, cur) => {
+          const sel = document.createElement("select"); sel.className = "pr-sel"; sel.setAttribute("aria-label", side + " AI " + lab);
+          list.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.selected = cur === v; sel.appendChild(o); });
+          return sel;
+        };
+        const engs = [["web:", "브라우저 AI"], ["ai:", "KataGo"]].filter(([e]) => opts.some(([v]) => v.startsWith(e)));
+        const se = mk("엔진", engs, pre), sr = mk("급수", opts.filter(([v]) => v.startsWith(pre)).map(([v, t]) => [v, t.replace(/^(브라우저 AI|KataGo) /, "")]), S[k]);
+        se.addEventListener("change", () => { // 엔진을 바꾸면 같은 급수(없으면 1단 · 첫 칸)로
+          const e = se.value, r = String(S[k]).replace(/^.*:/, ""), list = opts.filter(([v]) => v.startsWith(e));
+          S[k] = (list.find(([v]) => v === e + r) || list.find(([v]) => v === e + "1d") || list[0])[0]; store.set("bj.play.settings", S); renderSetup();
         });
-        sel.addEventListener("change", () => { S[k] = sel.value; store.set("bj.play.settings", S); vsBox(); const pk = box.querySelector(".pr-pick"); if (pk) pk.innerHTML = pickText(); });
-        row.appendChild(sel); box.appendChild(row);
+        sr.addEventListener("change", () => { S[k] = sr.value; store.set("bj.play.settings", S); vsBox(); const pk = box.querySelector(".pr-pick"); if (pk) pk.innerHTML = pickText(); });
+        row.appendChild(se); row.appendChild(sr); box.appendChild(row);
       });
       const sw = h("button", "btn pr-swap", "⇄ 흑백 바꾸기"); sw.type = "button";
       sw.addEventListener("click", () => { [S.aiB, S.aiW] = [S.aiW, S.aiB]; store.set("bj.play.settings", S); renderSetup(); });
@@ -1957,7 +1964,7 @@
               <button class="btn" type="button" data-act="save">SGF 저장</button>
               <label class="btn">SGF 불러오기<input type="file" accept=".sgf,application/x-go-sgf,text/plain" hidden></label>
               <button class="btn" type="button" data-act="review" hidden>복기</button>
-              <button class="btn" type="button" data-act="new">새 판</button>
+              <button class="btn" type="button" data-act="new">설정 바꿔 새 판</button>
             </div>
             <details class="pr-paste"><summary>SGF 붙여넣기</summary>
               <textarea rows="4" spellcheck="false" aria-label="SGF 기보 글" placeholder="(;GM[1]SZ[19]KM[6.5];B[pd];W[dp]…)"></textarea>

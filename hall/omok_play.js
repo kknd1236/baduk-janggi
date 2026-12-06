@@ -306,7 +306,7 @@
       log.unshift({ d: ymd(new Date()), level: +S.level, rule: g.rule, me, won, draw: !o.winner, mv: g.moves.length });
       store.set(LOG, log.slice(0, 40));
       window.dispatchEvent(new CustomEvent(won ? "bj:stamp" : "bj:shake", { detail: { box: root, text: "勝" } }));
-    } else window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "終" } }));
+    } else window.dispatchEvent(new CustomEvent("bj:stamp", { detail: { box: root, text: "終", corner: true } }));
     store.del(CUR);
     saveRec();
     renderAll();
