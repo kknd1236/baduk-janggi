@@ -49,3 +49,15 @@ html .pr-pl.sf-on .sf-face > i.jp-mark { position: absolute; right: -4px; bottom
 .sf-x { font-family: var(--brush, inherit); font-size: 16px; color: var(--ink-soft); }
 .sf-side { position: absolute; right: -4px; bottom: -3px; min-width: 16px; height: 16px; padding: 0 2px; border-radius: 8px; font-style: normal; font-size: 10px; line-height: 16px; text-align: center;
   background: var(--ink); color: var(--paper); box-shadow: 0 0 0 1.5px var(--paper); box-sizing: border-box; }
+
+/* U5 틀 표식(12-07, 디자인 캔버스): 프로 = 왼쪽 아래 빨간 「프로」 낙관, 기계 = 아래 가운데 「기계」 꼬리표.
+   선수 칸(38px 안팎)에선 글자를 숨기고 빨간 점 · 하늘색 띠로만, 설정 카드(56px) · 관전 둘(44px)에선 글자까지 */
+.sf-fr-pro, .sf-fr-ai { position: relative; }
+.sf-pro, .sf-ai { position: absolute; font-style: normal; font-weight: 700; line-height: 1; pointer-events: none; box-sizing: border-box; }
+.sf-pro { left: -2px; bottom: -2px; width: 34%; height: 22%; min-width: 9px; min-height: 6px; border-radius: 2px; background: #d23a2e; color: #fff; box-shadow: 0 0 0 1.5px var(--card, #fff);
+  font-family: var(--serif, serif); font-size: 0; display: grid; place-items: center; }
+.sf-ai { left: 50%; bottom: -3px; transform: translateX(-50%); width: 46%; height: 18%; min-height: 5px; border-radius: 3px; background: #0d1119; border: 1px solid #7fd6ee; color: #9fe0f2;
+  font-size: 0; display: grid; place-items: center; }
+.sf-big .sf-pro, .sf-vs1 .sf-pro { width: 42%; height: 26%; font-size: 10px; }
+.sf-big .sf-ai, .sf-vs1 .sf-ai { width: 56%; height: 24%; font-size: 9.5px; }
+.sf-big { position: relative; }

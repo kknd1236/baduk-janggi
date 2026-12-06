@@ -146,15 +146,37 @@
     else o += `<path d="M16.6 27.4q3.4-1.4 6.8 0" fill="none" stroke="${OUT}" stroke-width="1.6" stroke-linecap="round"/><path d="M17.6 27.1h4.8" stroke="#fff" stroke-width=".7"/>`;
     return o;
   }
-  // 둥근 얼굴 그림. 바탕 원과 테두리를 그림 안에 그려 밝은 · 어두운 화면 모두 그대로 보임. st 를 주면 그 모양으로(미리보기)
+  // 얼굴 그림. 바탕과 테두리를 그림 안에 그려 밝은 · 어두운 화면 모두 그대로 보임. st 를 주면 그 모양으로(미리보기)
+  // 틀(U5, 12-07 디자인 캔버스): ch.fr — 없음/am = 아마추어 원(한지 테), pro = 둥근 사각(먹 테, 「프로」 낙관은 face() 가 붙임), ai = 육각(하늘색 테, 「기계」).
+  //   ch.b = 같은 사범끼리 둘 때 백 쪽 B — 좌우를 뒤집어 마주 보게 + 바탕을 차갑게.
+  //   PHOTO[look] = 사진 파일(있으면 그림 대신 사진)
+  // 대국실 사진은 한 곳(photos/room/ · 출처 · 조건은 그 폴더 LICENSE.md)에 모으고 이름도 여기 한 곳에서만 정함 —
+  //   나중에 사용자 실제 사진이나 다른 그림으로 바꿀 때는 같은 이름으로 파일만 덮어쓰거나 이 표만 고치면 됨(12-07)
+  const ROOM = {
+    dir: "photos/room/",
+    sabeom: { sol: "sabeom_sol.jpg", chadol: "sabeom_chadol.jpg", han: "sabeom_han.jpg", seo: "sabeom_seo.jpg", won: "sabeom_won.jpg", guksu: "sabeom_guksu.jpg", mugeuk: "sabeom_mugeuk.jpg" },
+    // U6 판(playroom.js LOOKS 의 u6a · u6b · u6c): 판 나무 사진 + 돌 사진(soft = C 저채도용, 대비 낮춤)
+    board: { u6a: { tex: "board_a.jpg", b: "stone_b.png", w: "stone_w.png" }, u6b: { tex: "board_b.jpg", b: "stone_b.png", w: "stone_w.png" }, u6c: { tex: "board_c.jpg", b: "stone_b_soft.png", w: "stone_w_soft.png" } }
+  };
+  const PHOTO = {};
+  Object.keys(ROOM.sabeom).forEach(k => { PHOTO[k] = ROOM.dir + ROOM.sabeom[k]; });
+  const SHAPE = {
+    am: { clip: `<circle cx="20" cy="20" r="19"/>`, rim: `<circle cx="20" cy="20" r="18.6" fill="none" stroke="#c9b590" stroke-width="1.8"/>`, rimB: "#8fa3b5" },
+    pro: { clip: `<rect x="1" y="1" width="38" height="38" rx="7.5"/>`, rim: `<rect x="1.2" y="1.2" width="37.6" height="37.6" rx="7.4" fill="none" stroke="#14161a" stroke-width="2.2"/>` },
+    ai: { clip: `<path d="M20 .8L37.2 10.6V29.4L20 39.2 2.8 29.4V10.6z"/>`, rim: `<path d="M20 1.6L36.4 11V29L20 38.4 3.6 29V11z" fill="none" stroke="#7fd6ee" stroke-width="1.8"/>` }
+  };
   let uid = 0;
   function svg(ch, st) {
-    const L = LOOK[ch.look] || LOOK.han, id = "sfc" + (++uid), s = st == null ? style : st;
-    const body = s === "retro" ? retroArt(L) : s === "fight" ? fightArt(L) : art(L);
-    const bg = `<circle cx="20" cy="20" r="19" fill="${L.bg}"/>` + (s === "fight" ? `<path d="M20 20L-2 6M20 20L42 4M20 20L44 30M20 20L-4 34M20 20L20 -4" stroke="rgba(255,255,255,.35)" stroke-width="4"/>` : "");
-    return `<svg class="sf-svg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><clipPath id="${id}"><circle cx="20" cy="20" r="19"/></clipPath></defs>` +
-      `<g clip-path="url(#${id})">${bg}${body}</g><circle cx="20" cy="20" r="19" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/></svg>`;
+    const L = LOOK[ch.look] || LOOK.han, id = "sfc" + (++uid), s = st == null ? style : st, fr = ch.fr || "", S = SHAPE[fr] || null;
+    const body = PHOTO[ch.look] ? `<image href="${PHOTO[ch.look]}" x="0" y="0" width="40" height="40" preserveAspectRatio="xMidYMid slice"/>` : s === "retro" ? retroArt(L) : s === "fight" ? fightArt(L) : art(L);
+    const bg = `<rect width="40" height="40" fill="${L.bg}"/>` + (s === "fight" ? `<path d="M20 20L-2 6M20 20L42 4M20 20L44 30M20 20L-4 34M20 20L20 -4" stroke="rgba(255,255,255,.35)" stroke-width="4"/>` : "");
+    const inner = ch.b ? `<g transform="translate(40 0) scale(-1 1)">${bg}${body}</g><rect width="40" height="40" fill="rgba(110,140,180,.22)"/>` : bg + body;
+    const rim = !S ? `<circle cx="20" cy="20" r="19" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>` : ch.b && S.rimB ? S.rim.replace(S.rim.match(/stroke="(#[0-9a-f]+)"/)[1], S.rimB) : S.rim;
+    return `<svg class="sf-svg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><clipPath id="${id}">${S ? S.clip : `<circle cx="20" cy="20" r="19"/>`}</clipPath></defs>` +
+      `<g clip-path="url(#${id})">${inner}</g>${rim}</svg>`;
   }
+  // 틀 표식: 프로 = 빨간 「프로」 낙관(왼쪽 아래), 기계 = 「기계」 꼬리표(아래 가운데). 작은 칸에선 글자 없이 빨간 점 · 하늘색 띠만(CSS)
+  const deco = ch => ch.fr === "pro" ? `<i class="sf-pro" aria-hidden="true">프로</i>` : ch.fr === "ai" ? `<i class="sf-ai" aria-hidden="true">기계</i>` : "";
   // 설정 창 한 줄(대국실 셋이 같이 씀): 얼굴 모양 칩(칩마다 작은 미리보기). after() 는 고른 뒤 화면 다시 그리기
   function settingRow(after) {
     const row = document.createElement("div"); row.className = "pr-opt sf-style";
@@ -177,6 +199,7 @@
   // ── 명부
   const mk = (look, name, title, rank, who) => ({ look, name, title, rank, who });
   // 바둑: 급수 띠마다 한 사람(브라우저 AI · KataGo 같은 사람, 엔진은 소개에)
+  const FR = { sol: "am", chadol: "am", han: "am", seo: "am", won: "am", guksu: "pro", mugeuk: "ai" }; // U5 틀(바둑만 — 오목 · 장기는 원래 둥근 얼굴)
   const BADUK = [
     [["9k", "8k", "7k"], mk("sol", "솔이", "바둑 새싹", "", "이제 막 배운 꼬마. 단수는 보지만 축 · 장문은 아직 잘 몰라요.")],
     [["6k", "5k", "4k"], mk("chadol", "차돌", "기원 단골", "", "날마다 기원에 오는 단골. 싸움을 좋아하고 끝내기는 서툴러요.")],
@@ -189,7 +212,7 @@
   const rankName = r => r === "pro" ? "프로" : r === "max" ? "최강" : String(r).replace("k", "급").replace("d", "단");
   function baduk(rank, eng) {
     const row = BADUK.find(b => b[0].includes(rank)) || BADUK[3];
-    return Object.assign({}, row[1], { rank: rankName(rank), eng: eng === "ai" ? "KataGo" : "브라우저 AI" });
+    return Object.assign({}, row[1], { rank: rankName(rank), eng: eng === "ai" ? "KataGo" : "브라우저 AI", fr: FR[row[1].look] || "" });
   }
   // 오목: omok_ai.js 의 AI.LEVELS(콩이 · 보리 · 다람 · 연화 · 묵 사범 · 현무)에 얼굴만
   const OMOK = ["kong", "bori", "daram", "yeon", "muk", "hyeon"];
@@ -208,15 +231,15 @@
   // ── 그려 넣기
   const tip = ch => [ch.name, ch.title, ch.eng, ch.rank].filter(Boolean).join(" · ");
   // 선수 칸 얼굴(badge: 돌 · 楚漢 표시를 오른쪽 아래에 작게)
-  const face = (ch, badge) => `<span class="sf-face" title="${esc(tip(ch))}">${svg(ch)}${badge || ""}</span>`;
+  const face = (ch, badge) => `<span class="sf-face${ch.fr ? " sf-fr-" + ch.fr : ""}" title="${esc(tip(ch))}">${svg(ch)}${deco(ch)}${badge || ""}</span>`;
   // 고르기 칩 안의 작은 얼굴
   const mini = ch => `<span class="sf-mini">${svg(ch)}</span>`;
   // 설정 창 소개 카드(높이 고정 — 소개 글은 두 줄까지, 넘치면 …)
-  const card = (ch, note) => `<div class="sf-card"><span class="sf-big">${svg(ch)}</span><span class="sf-txt"><b>${esc(ch.name)}</b> <small>${esc([ch.title, ch.eng, ch.rank].filter(Boolean).join(" · "))}</small>` +
+  const card = (ch, note) => `<div class="sf-card"><span class="sf-big${ch.fr ? " sf-fr-" + ch.fr : ""}">${svg(ch)}${deco(ch)}</span><span class="sf-txt"><b>${esc(ch.name)}</b> <small>${esc([ch.title, ch.eng, ch.rank].filter(Boolean).join(" · "))}</small>` +
     `<span class="sf-who">${esc(ch.who)}${note ? " " + note : ""}</span></span></div>`;
   // AI 대 AI: 두 사람을 나란히
   const one = (ch, side) => `<span class="sf-vs1">${face(ch, side ? `<i class="sf-side">${esc(side)}</i>` : "")}<span class="sf-txt"><b>${esc(ch.name)}</b><small>${esc([ch.eng, ch.rank].filter(Boolean).join(" "))}</small></span></span>`;
   const vs = (a, b, sa, sb) => `<div class="sf-vs">${one(a, sa)}<span class="sf-x">대</span>${one(b, sb)}</div>`;
 
-  window.SabeomFace = { baduk, omok, janggi, svg, face, mini, card, vs, tip, LOOK, settingRow, setStyle, style: () => style, STYLES };
+  window.SabeomFace = { PHOTO, ROOM, baduk, omok, janggi, svg, face, mini, card, vs, tip, LOOK, settingRow, setStyle, style: () => style, STYLES };
 })();

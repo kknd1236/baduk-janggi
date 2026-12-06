@@ -41,8 +41,31 @@
     light: { t: "밝은 계수", a: "#f4e4ba", b: "#e3c78c", line: "#4a3518", lab: "#6b5028", edge: "#b98a45" },
     walnut: { t: "짙은 호두", a: "#be8b57", b: "#93623a", line: "#1e1309", lab: "#2b1b0b", edge: "#5a381b" },
     slate: { t: "돌빛 회색", a: "#dcd7ca", b: "#bcb5a4", line: "#262626", lab: "#363636", edge: "#857f70" },
-    moss: { t: "이끼 녹색", a: "#a8c196", b: "#84a371", line: "#1b2714", lab: "#24321b", edge: "#4d683d" }
+    moss: { t: "이끼 녹색", a: "#a8c196", b: "#84a371", line: "#1b2714", lab: "#24321b", edge: "#4d683d" },
+    // U6 시안 세 판(12-07, 디자인 캔버스 「같은 국면, 세 가지 판」) — u6 = 나무 결 종류. 이 판들은 좌표를 왼쪽 · 아래 두 변만,
+    //   조언 2 · 3순위를 흰 원 + 먹 테(빨강은 1순위 · 승자에만), 사석 × 를 돌 오른쪽 위 작은 배지로. lw/ew = 안쪽 · 바깥 줄 굵기, soft = 돌 대비 한 단계 낮춤
+    u6a: { t: "A 비자 원목", a: "#e4bd6d", b: "#cc9a45", line: "#3a240e", lab: "#4a3018", edge: "#8a5a24", u6: "grain", lw: 1.1, ew: 2.4 },
+    u6b: { t: "B 밝은 현대", a: "#f4e6c4", b: "#ead6ab", line: "#1f1c18", lab: "#38322a", edge: "#c3a173", u6: "plain", lw: .9, ew: 1.6 },
+    u6c: { t: "C 저채도", a: "#d8d1c4", b: "#c6beb0", line: "#4e483f", lab: "#625b50", edge: "#8f877a", u6: "mute", lw: 1, ew: 1.8, soft: 1 }
   };
+  // 나무 결(U6 A · C): 처음 한 번 캔버스로 세로 결 무늬를 그려 data URL 로(판을 다시 그릴 때마다 만들지 않음)
+  let grainImg = null;
+  function grainURL() {
+    if (grainImg != null) return grainImg;
+    try {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 256; const x = cv.getContext("2d"); let s = 11;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 110; i++) {
+        const px = rnd() * 256, k = 1 + (i % 3), ph = rnd() * 6.3, wob = .6 + rnd() * 2.6;
+        x.strokeStyle = `rgba(${96 + (i % 4) * 8},${54 + (i % 3) * 6},18,${(.03 + rnd() * .1).toFixed(3)})`; x.lineWidth = .5 + rnd() * 2.6; x.beginPath();
+        for (let y = 0; y <= 256; y += 8) { const xx = px + Math.sin(y / 256 * Math.PI * 2 * k + ph) * wob; if (y) x.lineTo(xx, y); else x.moveTo(xx, y); }
+        x.stroke();
+      }
+      grainImg = cv.toDataURL("image/png");
+    } catch (e) { grainImg = ""; }
+    return grainImg;
+  }
+  const isU6 = () => !!(LOOKS[look().color] || {}).u6;
   // 장기 대국실과 함께 쓰는 키: bj.boardStyle = { baduk: { style, color }, janggi: {…} } — 바둑은 자기 칸만 고친다. (옛 키 bj.play.look 은 한 번 옮김)
   const getLook = () => { const all = store.get("bj.boardStyle", {}) || {}; if (all.baduk) return all.baduk; const old = store.get("bj.play.look", null); if (old) { setLook(old); store.del("bj.play.look"); } return old; };
   function setLook(v) { const all = store.get("bj.boardStyle", {}) || {}; all.baduk = v; store.set("bj.boardStyle", all); }
@@ -271,27 +294,38 @@
     defs.innerHTML =
       `<linearGradient id="prKaya" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.a}"/><stop offset="1" stop-color="${C.b}"/></linearGradient>` +
       `<linearGradient id="prEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.edge}"/><stop offset="1" stop-color="#2a1a0a"/></linearGradient>` +
-      '<radialGradient id="prB" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>' +
-      '<radialGradient id="prW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#ece8df"/><stop offset="1" stop-color="#c9c3b6"/></radialGradient>' +
+      (C.soft ? '<radialGradient id="prB" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#6a6762"/><stop offset="1" stop-color="#2a2826"/></radialGradient>' +
+        '<radialGradient id="prW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f7f5f0"/><stop offset=".7" stop-color="#e6e2d9"/><stop offset="1" stop-color="#c8c2b6"/></radialGradient>'
+      : '<radialGradient id="prB" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>' +
+        '<radialGradient id="prW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#ece8df"/><stop offset="1" stop-color="#c9c3b6"/></radialGradient>') +
       '<pattern id="prGrain" width="44" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(7)"><path d="M0 4 Q11 2 22 4 T44 4" fill="none" stroke="rgba(120,80,30,.12)" stroke-width="1.2"/></pattern>';
     if (D3 && !V3) { // 약간 2.5D: 판 두께(아래 모서리)와 짙은 그림자
       el("rect", { x: 2, y: T * .6, width: W - 4, height: W + T * .4, rx: 7, fill: "rgba(0,0,0,.28)" }, svg);
       el("rect", { y: 6, width: W, height: W + T - 6, rx: 6, fill: "url(#prEdge)" }, svg);
     }
     el("rect", { width: W, height: W, rx: 6, fill: "url(#prKaya)" }, svg);
-    el("rect", { width: W, height: W, rx: 6, fill: "url(#prGrain)" }, svg);
+    const U6 = C.u6 || "", RP = U6 && window.SabeomFace && SabeomFace.ROOM ? SabeomFace.ROOM : null, PH = RP && RP.board[LK.color] ? RP.board[LK.color] : null; // U6 사진(판 나무 · 돌) — 이름 · 자리는 sabeom_face.js ROOM 한 곳
+    const STI = PH ? { 1: RP.dir + PH.b, 2: RP.dir + PH.w } : null, gu = !PH && U6 && U6 !== "plain" ? grainURL() : "";
+    if (PH) { // 판 나무 사진(둥근 모서리로 잘라 깖)
+      const cp = el("clipPath", { id: "prFace" }, defs); el("rect", { width: W, height: W, rx: 6 }, cp);
+      el("image", { href: RP.dir + PH.tex, x: 0, y: 0, width: W, height: W, preserveAspectRatio: "xMidYMid slice", "clip-path": "url(#prFace)" }, svg);
+    } else if (gu) { // U6 A · C: 세로 곧은 결(C 는 옅게)
+      const pt = el("pattern", { id: "prGrainU6", width: 256, height: 256, patternUnits: "userSpaceOnUse" }, defs);
+      el("image", { href: gu, width: 256, height: 256, preserveAspectRatio: "none" }, pt);
+      el("rect", { width: W, height: W, rx: 6, fill: "url(#prGrainU6)", opacity: U6 === "mute" ? .35 : 1 }, svg);
+    } else if (!U6) el("rect", { width: W, height: W, rx: 6, fill: "url(#prGrain)" }, svg);
     const end = PAD + CELL * (N - 1);
     for (let k = 0; k < N; k++) {
-      const p = PAD + k * CELL, edge = k === 0 || k === N - 1;
-      el("line", { x1: p, y1: PAD, x2: p, y2: end, stroke: C.line, "stroke-width": edge ? 2 : 1 }, svg);
-      el("line", { x1: PAD, y1: p, x2: end, y2: p, stroke: C.line, "stroke-width": edge ? 2 : 1 }, svg);
-      const lab = { fill: C.lab, "font-size": 12, "text-anchor": "middle", "font-family": "Gowun Batang, serif" };
-      el("text", Object.assign({ x: p, y: 14 }, lab), svg).textContent = COLS[k];
+      const p = PAD + k * CELL, edge = k === 0 || k === N - 1, sw = U6 ? (edge ? C.ew : C.lw) : edge ? 2 : 1;
+      el("line", { x1: p, y1: PAD, x2: p, y2: end, stroke: C.line, "stroke-width": sw }, svg);
+      el("line", { x1: PAD, y1: p, x2: end, y2: p, stroke: C.line, "stroke-width": sw }, svg);
+      const lab = { fill: C.lab, "font-size": 12, "text-anchor": "middle", "font-family": U6 === "plain" ? "Noto Sans KR, sans-serif" : "Gowun Batang, serif" };
+      if (!U6) el("text", Object.assign({ x: p, y: 14 }, lab), svg).textContent = COLS[k]; // U6 판: 좌표는 왼쪽 · 아래 두 변만(판 둘레를 덜 붐비게)
       el("text", Object.assign({ x: p, y: W - 5 }, lab), svg).textContent = COLS[k];
       el("text", Object.assign({ x: 12, y: p + 4 }, lab), svg).textContent = N - k;
-      el("text", Object.assign({ x: W - 12, y: p + 4 }, lab), svg).textContent = N - k;
+      if (!U6) el("text", Object.assign({ x: W - 12, y: p + 4 }, lab), svg).textContent = N - k;
     }
-    GB.hoshi(N).forEach(i => el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: 3.4, fill: C.line }, svg));
+    GB.hoshi(N).forEach(i => el("circle", { cx: PAD + (i % N) * CELL, cy: PAD + ((i / N) | 0) * CELL, r: U6 === "plain" ? 3 : 3.4, fill: C.line }, svg));
 
     let shown = view === null ? g : gameAt(view), vnum = null;
     if (vari && view === vari.t) { // 복기 변화도: 그 장면에서 AI 수순을 k 수까지 실제로 두어 본 판 + 돌 위 차례 숫자
@@ -307,6 +341,11 @@
     const jdNow = jd && jd.n === g.moves.length ? jd : null; // 옛 판 형세(대국이 몇 수 나아감)는 새 결과가 올 때까지 흐리게 남김 — 매 수 깜빡이지 않게(12-05 관전 1단계)
     const R = CELL * .47, BM = window.BJMotion;
     const deadX = (cx, cy) => { const d = `M${cx - 6} ${cy - 6}L${cx + 6} ${cy + 6}M${cx + 6} ${cy - 6}L${cx - 6} ${cy + 6}`; el("path", { d, stroke: "rgba(255,255,255,.85)", "stroke-width": 4.4, "stroke-linecap": "round" }, svg); el("path", { d, stroke: "#b8322a", "stroke-width": 2.4, "stroke-linecap": "round" }, svg); }; // 사석 ×(흰 테두리 — 검은 칸 위에서도 보이게)
+    const deadMark = U6 ? (cx, cy) => { // U6 판: 돌 오른쪽 위 작은 × 배지(가운데 집 칸을 덮지 않음)
+      const bx = cx + R * .62, by = cy - R * .62, r = Math.max(4.6, R * .34), q = r * .5;
+      el("circle", { cx: bx, cy: by, r, fill: "#fffdf8", stroke: "#d23a2e", "stroke-width": 1.2 }, svg);
+      el("path", { d: `M${bx - q} ${by - q}L${bx + q} ${by + q}M${bx + q} ${by - q}L${bx - q} ${by + q}`, stroke: "#d23a2e", "stroke-width": 1.6, "stroke-linecap": "round" }, svg);
+    } : deadX;
     if (fresh >= 0 && BM) { BM.fast = ava() && +S.speed <= 400; mot = { r: BM.start(BM.STONE.land, BM.STONE.total), i: fresh, n: g.moves.length }; }
     const A = mot && BM.live(mot.r) && view === null && !scoring && shown.moves.length === mot.n && last === mot.i ? mot.r : null; // 무르기 · 지난 수 보기에는 붙지 않음
     for (let i = 0; i < N * N; i++) {
@@ -315,12 +354,13 @@
       const grp = el("g", { opacity: dead ? .45 : 1 }, svg);
       el("circle", V3 ? { cx: cx + 2.4, cy: cy + 4.6, r: R, fill: "rgba(0,0,0,.36)" } : D3 ? { cx: cx + 2.2, cy: cy + 3.6, r: R, fill: "rgba(0,0,0,.38)" } : { cx: cx + 1.2, cy: cy + 2, r: R, fill: "rgba(0,0,0,.25)" }, grp);
       if (D3) el("circle", { cx, cy: cy + (V3 ? 2.8 : 1.4), r: R, fill: c === 1 ? "#000" : "#a59d8e" }, grp); // 돌 두께
-      el("circle", { cx, cy, r: R, fill: c === 1 ? "url(#prB)" : "url(#prW)" }, grp);
-      if (D3) el("ellipse", { cx: cx - R * .3, cy: cy - R * .38, rx: R * .32, ry: R * .2, fill: c === 1 ? (V3 ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.28)") : (V3 ? "#fff" : "rgba(255,255,255,.75)") }, grp); // 흑은 무광, 백은 윤기
-      if (V3 && c === 2) el("path", { d: `M${cx - R * .6} ${cy + R * .25}q${R * .6} ${R * .35} ${R * 1.2} 0M${cx - R * .45} ${cy + R * .55}q${R * .45} ${R * .22} ${R * .9} 0`, fill: "none", stroke: "rgba(150,135,110,.35)", "stroke-width": .7 }, grp); // 조개 결
+      if (STI) el("image", { href: STI[c], x: cx - R, y: cy - R, width: R * 2, height: R * 2 }, grp); // U6: 돌 사진(무광 흑 · 조개 결 백)
+      else el("circle", { cx, cy, r: R, fill: c === 1 ? "url(#prB)" : "url(#prW)" }, grp);
+      if (D3 && !STI) el("ellipse", { cx: cx - R * .3, cy: cy - R * .38, rx: R * .32, ry: R * .2, fill: c === 1 ? (V3 ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.28)") : (V3 ? "#fff" : "rgba(255,255,255,.75)") }, grp); // 흑은 무광, 백은 윤기
+      if (V3 && c === 2 && !STI) el("path", { d: `M${cx - R * .6} ${cy + R * .25}q${R * .6} ${R * .35} ${R * 1.2} 0M${cx - R * .45} ${cy + R * .55}q${R * .45} ${R * .22} ${R * .9} 0`, fill: "none", stroke: "rgba(150,135,110,.35)", "stroke-width": .7 }, grp); // 조개 결
       if (A && i === last) BM.drop(grp, A);
       if (i === last && !scoring) { const mk = el("circle", { cx, cy, r: 5, fill: "none", stroke: c === 1 ? "#fff" : "#000", "stroke-width": 1.8 }, svg); if (A) BM.after(mk, A); }
-      if (dead && !(sc && deadSet && deadSet.has(i) && sc.owner[i])) deadX(cx, cy); // 집 칸이 덮을 자리는 칸 뒤에 그림(아래)
+      if (dead && !(sc && deadSet && deadSet.has(i) && sc.owner[i])) deadMark(cx, cy); // 집 칸이 덮을 자리는 칸 뒤에 그림(아래)
     }
     if (wr.gid === gameId && wr.swings.length && !vnum && !scoring) wr.swings.forEach(sw => { // 승부처 돌: 빨간 점선 고리
       if (sw.i < 0 || shown.moves.length < sw.n || b[sw.i] !== sw.c) return;
@@ -335,7 +375,7 @@
     if (sc) for (let i = 0; i < N * N; i++) if (sc.owner[i] && (!b[i] || deadSet.has(i))) {
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
       el("rect", { x: cx - 5, y: cy - 5, width: 10, height: 10, fill: sc.owner[i] === 1 ? "#1a1a1a" : "#f7f3ea", stroke: "#3b2a14", "stroke-width": .8 }, svg);
-      if (b[i] && deadSet.has(i)) deadX(cx, cy); // 사석 × 는 집 칸 위에(QA v0.4.15 — 칸이 × 를 덮어 범례 「× = 사석」 이 안 보였음)
+      if (b[i] && deadSet.has(i)) deadMark(cx, cy); // 사석 × 는 집 칸 위에(QA v0.4.15 — 칸이 × 를 덮어 범례 「× = 사석」 이 안 보였음)
     }
     const jov = jd && (jdNow ? svg : el("g", { opacity: .4, "pointer-events": "none" }, svg)), LY = layers(); // 옛 판이면 한 묶음으로 흐리게
     if (jd) for (let i = 0; i < N * N; i++) { // 형세판단: 영역(네모 크기 = 확신) · 죽은 돌 ×
@@ -360,10 +400,12 @@
       if (m.i < 0) return;
       const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL, tc = (advice.c || g.toPlay) === 1 ? "#111" : "#fff";
       // 1 · 2순위는 다르게(12-05 사용자 요청): 1 = 큰 빨간 원 + 별 꼭지(12-06 사용자 요청 U1: 금색 → 빨강), 2 = 중간 청색 원, 3 = 작은 초록 원. 초기 참고(탐색 적음)는 옅은 점선
-      const RK = [{ r: 13.5, f: "#d23a2e", fs: 15 }, { r: 12, f: "#3f6fb5", fs: 13.5 }, { r: 10, f: "rgba(31,95,74,.7)", fs: 12 }][Math.min(k, 2)];
-      el("circle", { cx, cy, r: RK.r, fill: RK.f, "fill-opacity": m.low ? .35 : .95, stroke: tc, "stroke-width": k ? 2 : 2.6, ...(m.low ? { "stroke-dasharray": "3 2" } : {}) }, svg);
-      if (!k && !m.low) el("path", { d: `M${cx} ${cy - RK.r - 6}l2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4.2 2.4 1-4.5-3.4-3.1 4.6-.5z`, fill: "#f6d873", stroke: "#7a5a10", "stroke-width": .8 }, svg); // 1순위 별
-      el("text", { x: cx, y: cy + RK.fs * .36, fill: "#fff", "font-size": RK.fs, "font-weight": 800, "text-anchor": "middle" }, svg).textContent = k + 1;
+      // U6 판: 2 · 3순위 = 흰 원 + 먹 테 + 먹 숫자(빨강은 1순위만), 별 꼭지 없음
+      const RK = U6 ? [{ r: 13.5, f: "#d23a2e", fs: 15 }, { r: 12, f: "#fffdf8", fs: 13.5, ink: 1 }, { r: 11, f: "#fffdf8", fs: 12.5, ink: 1 }][Math.min(k, 2)]
+        : [{ r: 13.5, f: "#d23a2e", fs: 15 }, { r: 12, f: "#3f6fb5", fs: 13.5 }, { r: 10, f: "rgba(31,95,74,.7)", fs: 12 }][Math.min(k, 2)];
+      el("circle", { cx, cy, r: RK.r, fill: RK.f, "fill-opacity": m.low ? .35 : .95, stroke: RK.ink ? "#2a2622" : tc, "stroke-width": RK.ink ? 1.6 : k ? 2 : 2.6, ...(m.low ? { "stroke-dasharray": "3 2" } : {}) }, svg);
+      if (!k && !m.low && !U6) el("path", { d: `M${cx} ${cy - RK.r - 6}l2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4.2 2.4 1-4.5-3.4-3.1 4.6-.5z`, fill: "#f6d873", stroke: "#7a5a10", "stroke-width": .8 }, svg); // 1순위 별
+      el("text", { x: cx, y: cy + RK.fs * .36, fill: RK.ink ? "#1f1b17" : "#fff", "font-size": RK.fs, "font-weight": 800, "text-anchor": "middle" }, svg).textContent = k + 1;
       if (m.winB != null) { // 원 아래 작은 글씨로 둘 차례 쪽 승률 %(12-06 사용자 요청 U2)
         const w = (advice.c || g.toPlay) === 1 ? m.winB : 1 - m.winB, t = Math.round(w * 100) + "%", y = cy + RK.r + 7.5;
         el("rect", { x: cx - 11.5, y: y - 6.8, width: 23, height: 9, rx: 2.5, fill: "rgba(255,255,255,.85)", stroke: "rgba(0,0,0,.25)", "stroke-width": .5 }, svg);
@@ -602,21 +644,27 @@
     const box = ui.wr; if (!box) return;
     const ok = g && wr.gid === gameId && wr.pts.size >= 2;
     box.hidden = !ok; if (!ok) return;
-    const n = Math.max(g.moves.length, 10), W = 320, H = 58, x = t => 6 + (W - 12) * t / n, y = w => 5 + (H - 10) * (1 - w);
+    const n = Math.max(g.moves.length, 10), W = 320, H = 72, x = t => 6 + (W - 12) * t / n, y = w => 5 + (H - 10) * (1 - w);
     const ks = wrKeys(), lastN = ks[ks.length - 1], last = wr.pts.get(lastN), cur = view === null ? g.moves.length : view;
     // 출처가 바뀐 곳(다리가 꺼져 브라우저 AI 로 바꾼 판 등)은 선을 끊어 그림 — 서로 다른 출처를 한 선으로 잇지 않음
     const runs = []; ks.forEach(k => { const p = wr.pts.get(k), r = runs[runs.length - 1]; if (r && r.src === p.src) r.ks.push(k); else runs.push({ src: p.src, ks: [k] }); });
     const pts = r => r.ks.map(k => `${x(k).toFixed(1)},${y(wr.pts.get(k).w).toFixed(1)}`).join(" ");
     const area = r => `${x(r.ks[0]).toFixed(1)},${y(.5)} ${pts(r)} ${x(r.ks[r.ks.length - 1]).toFixed(1)},${y(.5)}`;
     const mixed = runs.length > 1 ? ` · 출처 바뀜(${[...new Set(runs.map(r => r.src))].join("→")})` : "";
-    box.innerHTML = `<p class="pr-wr-h"><b>흑 승률 흐름</b> <small>지금 ${pct(last.w)} · ${lastN}수 · ${esc(last.src)}${mixed}${wr.swings.length ? ` · 승부처 ${wr.swings.length}` : ""} · 누르면 그 수로</small></p>` +
+    // U4(12-07): 위 = 「흑 승률」 + 큰 숫자, 아래 = 수 · 출처 · ○ 승부처 n [?](누르면 풀이)
+    const helpOn = box.dataset.help === "1";
+    box.innerHTML = `<p class="pr-wr-h"><b>흑 승률</b><span class="pr-wr-big">${pct(last.w)}</span></p>` +
       `<svg viewBox="0 0 ${W} ${H}" data-w="${W}" data-n="${n}" role="img" aria-label="수마다 흑 승률 그래프 — 누르면 그 수로">` +
       `<rect width="${W}" height="${H}" rx="4" fill="rgba(185,165,127,.15)"/><clipPath id="wrUp"><rect width="${W}" height="${y(.5)}"/></clipPath><clipPath id="wrDn"><rect y="${y(.5)}" width="${W}" height="${H}"/></clipPath>` +
       runs.map(r => `<polygon points="${area(r)}" fill="rgba(26,26,26,.32)" clip-path="url(#wrUp)"/><polygon points="${area(r)}" fill="rgba(247,243,234,.85)" stroke="rgba(0,0,0,.12)" clip-path="url(#wrDn)"/>`).join("") +
       `<line x1="6" x2="${W - 6}" y1="${y(.5)}" y2="${y(.5)}" stroke="#b9a57f" stroke-dasharray="3 3"/>` +
       runs.map(r => `<polyline points="${pts(r)}" fill="none" stroke="currentColor" stroke-width="1.6"${r.src !== last.src ? ' stroke-dasharray="2 2" opacity=".55"' : ""}/>`).join("") +
-      wr.swings.map(sw => wr.pts.has(sw.n) ? `<circle cx="${x(sw.n)}" cy="${y(wr.pts.get(sw.n).w)}" r="3.8" fill="#b8322a"><title>${sw.n}수 승부처 ${sw.d > 0 ? "+" : ""}${Math.round(sw.d * 100)}%p</title></circle>` : "").join("") +
-      `<line x1="${x(cur)}" x2="${x(cur)}" y1="3" y2="${H - 3}" stroke="#b8322a" stroke-width="1.1"/></svg>`;
+      wr.swings.map(sw => wr.pts.has(sw.n) ? `<circle cx="${x(sw.n)}" cy="${y(wr.pts.get(sw.n).w)}" r="3.6" fill="var(--card, #fffdf8)" stroke="currentColor" stroke-width="1.5"><title>${sw.n}수 승부처 ${sw.d > 0 ? "+" : ""}${Math.round(sw.d * 100)}%p</title></circle>` : "").join("") +
+      `<circle cx="${x(lastN)}" cy="${y(last.w)}" r="3.4" fill="currentColor"/>` +
+      `<text x="9" y="13" font-size="9.5" fill="currentColor" opacity=".6">흑 유리</text><text x="9" y="${H - 6}" font-size="9.5" fill="currentColor" opacity=".6">백 유리</text>` +
+      `<line x1="${x(cur)}" x2="${x(cur)}" y1="3" y2="${H - 3}" stroke="#b8322a" stroke-width="1.1"/></svg>` +
+      `<p class="pr-wr-f"><small>${lastN}수 · ${esc(last.src)}${mixed}</small><span>${wr.swings.length ? `○ 승부처 ${wr.swings.length}` : "승부처 없음"} <button class="pr-help" type="button" data-wrhelp aria-expanded="${helpOn}" aria-label="승부처 도움말">?</button></span></p>` +
+      (helpOn ? `<p class="pr-tip">승부처 — 승률이 크게 바뀐 수(○, 판 위엔 빨간 점선 고리). 그래프를 누르면 그 수로 가요.</p>` : "");
   }
   // 돌 던지기 카운터 — 계열의 마지막 값에서 거꾸로, 같은 출처 · 같은 쪽 3% 아래가 이어진 첫 수부터 센 수(값이 없는 수는 앞 값이 이어진 것으로)
   let avaEv = { gid: -1 };
@@ -969,14 +1017,14 @@
       else if (advice.moves) {
         const vmax = Math.max(1, ...advice.moves.map(m => m.visits || 0)), hasV = advice.moves.some(m => m.visits);
         html += basisHtml(advice.n, n, reading) + `<p><b>${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}` +
-          (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand${now ? "" : " old"}">` +
+          (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand${now ? "" : " old"}${isU6() ? " u6" : ""}">` +
           advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0" class="${[k === pvShow ? "on" : "", m.low ? "low" : "", k ? "" : "top"].join(" ").trim()}"><span class="pr-rk r${Math.min(k + 1, 3)}" aria-label="${k + 1}순위">${k + 1}</span> <b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
             (m.low ? ` <small class="pr-lowtag" title="탐색이 적어 아직 믿기 어려운 값">초기 참고</small>` : "") +
             (m.visits != null ? ` <small>탐색 ${m.visits}회</small>` : "") +
             (m.prior != null ? ` <small title="깊이 읽기 전에 신경망이 처음 매긴 확률 — 깊이 읽은 뒤 순위와 다를 수 있어요">첫 느낌 ${pct(m.prior)}</small>` : "") +
             (hasV ? `<span class="pr-vbar"><i style="width:${Math.round(100 * (m.visits || 0) / vmax)}%"></i></span>` : "") +
             (m.pv && m.pv.length > 1 ? ` <small>예상 변화 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
-          `</ol><p class="sub pr-rank-note">${hasV ? "순위 = 탐색 횟수 순(AI 가 가장 오래 읽은 수가 1위) · 「초기 참고」 = 탐색이 적어 승률을 아직 믿기 어려운 수 · " : "순위 = 첫 느낌 상위 4수를 한 수씩 두어 본 판의 승률 순(깊이 읽기 없음) · "}첫 느낌 = 읽기 전 신경망이 처음 매긴 확률이라 깊이 읽은 뒤 순위와 다를 수 있어요.</p><p class="sub">${now ? "판 위 번호 = 추천 차례 — 빨간 ★1 = 1순위 · 원 아래 작은 % = 그 수의 승률, 청색 2 = 2순위, 초록 3(옅은 점선은 초기 참고). 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
+          `</ol><p class="sub pr-rank-note">${hasV ? "순위 = 탐색 횟수 순(AI 가 가장 오래 읽은 수가 1위) · 「초기 참고」 = 탐색이 적어 승률을 아직 믿기 어려운 수 · " : "순위 = 첫 느낌 상위 4수를 한 수씩 두어 본 판의 승률 순(깊이 읽기 없음) · "}첫 느낌 = 읽기 전 신경망이 처음 매긴 확률이라 깊이 읽은 뒤 순위와 다를 수 있어요.</p><p class="sub">${now ? "판 위 번호 = 추천 차례 — " + (isU6() ? "빨간 1 = 1순위 · 원 아래 작은 % = 그 수의 승률, 흰 원 2 · 3 = 2 · 3순위(옅은 점선은 초기 참고)." : "빨간 ★1 = 1순위 · 원 아래 작은 % = 그 수의 승률, 청색 2 = 2순위, 초록 3(옅은 점선은 초기 참고).") + " 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
       }
     }
     if (advice && advice.moves) html += layerRow();
@@ -1432,7 +1480,12 @@
     }
     const who = aiReady() ? "KataGo" : "브라우저 AI";
     const s = g.over && g.over.how === "score" && g.over.score; // 계가 산식(12-06 QA P2-2 · P2-4): 판 위 집 칸 · 사석 × 와 같은 수
-    box.innerHTML = `<p><b>대국 끝 · ${esc(res)}</b></p>` + (s ? `<p class="sub pr-endsum">흑 집 ${s.terrB} + 따낸 돌 ${s.capB} + 사석 ${s.deadW} = <b>${s.black}</b> · 백 집 ${s.terrW} + 따낸 돌 ${s.capW} + 사석 ${s.deadB} + 덤 ${s.komi} = <b>${s.white}</b>${g.over.dead && view === null ? " <small>— 판 위 칸 = 집, × = 사석</small>" : ""}</p>` : "") + `<p class="sub">복기하면 손해가 컸던 수 · AI 추천 수 · 변화도를 짚고, 그 장면을 다시 풀어 봅니다.${reviewData && reviewData.error ? ` <span class="no">(지난 복기 실패: ${esc(reviewData.error)})</span>` : ""}</p>` +
+    // U4 종국(12-07): 계가 산식을 숫자 표 한 장으로 — 집 + 따낸 돌 + 사석 (+ 덤) = 합. 판 위 집 칸 · 사석 × 와 같은 수(12-06 QA P2-2 · P2-4)
+    const wTxt = g.over && g.over.winner ? `<span class="pr-endwin">${CNAME(g.over.winner)} 승</span>${s ? ` · ${Math.abs(s.diff)}집` : ""}` : esc(res);
+    box.innerHTML = `<p class="pr-endh"><b>${wTxt}</b>${g.over && g.over.winner ? ` <small>${esc(res)}</small>` : ""}</p>` + (s ? `<table class="pr-endsum"><thead><tr><th></th><th>집</th><th>따낸 돌</th><th>사석</th><th>덤</th><th>합</th></tr></thead><tbody>` +
+      `<tr><th><i class="pr-st b" aria-label="흑"></i></th><td>${s.terrB}</td><td>${s.capB}</td><td>${s.deadW}</td><td>—</td><td><b>${s.black}</b></td></tr>` +
+      `<tr><th><i class="pr-st w" aria-label="백"></i></th><td>${s.terrW}</td><td>${s.capW}</td><td>${s.deadB}</td><td>${s.komi}</td><td><b>${s.white}</b></td></tr></tbody></table>` +
+      (g.over.dead && view === null ? `<p class="sub pr-endnote">판 위 칸 = 집, × = 사석(판 위에 남았지만 죽은 것으로 치는 돌)</p>` : "") : "") + `<p class="sub">복기하면 손해가 컸던 수 · AI 추천 수 · 변화도를 짚고, 그 장면을 다시 풀어 봅니다.${reviewData && reviewData.error ? ` <span class="no">(지난 복기 실패: ${esc(reviewData.error)})</span>` : ""}</p>` +
       `<div class="row"><button class="btn pr-start" type="button" data-end="review">복기 시작 <small>${who}</small></button><button class="btn" type="button" data-end="again">같은 설정으로 한 판 더</button></div>`;
     box.querySelector("[data-end=review]").addEventListener("click", startReview);
     box.querySelector("[data-end=again]").addEventListener("click", () => newGame()); // 「새 판」 이 결과 카드 · 툴바에 둘이던 것(12-05 관찰 §4-6): 여기는 바로 다시, 툴바는 설정 바꿔 새 판
@@ -1834,7 +1887,7 @@
 
   function renderPlayers() {
     if (!g || !ui.players) return;
-    const b = byo();
+    const b = byo(), same = (() => { const x = charOf(1), y = charOf(2); return !!(x && y && x.look === y.look); })();
     ui.players.innerHTML = [1, 2].map(c => {
       const turn = !g.over && !scoring && g.toPlay === c && view === null;
       let clock = "";
@@ -1842,13 +1895,15 @@
         const running = clk.side === c, left = running ? clk.left : b.sec;
         clock = `<span class="pr-clock${running && left <= 10 ? " hurry" : ""}">${left}<small>초 · ${"●".repeat(Math.max(0, clk.per[c]))}${"○".repeat(Math.max(0, b.n - clk.per[c]))}</small></span>`;
       }
-      const ch = charOf(c), st = `<i class="pr-st ${c === 1 ? "b" : "w"}"></i>`;   // AI 사범은 얼굴 · 이름으로(sabeom_face.js, 12-02)
+      const ch0 = charOf(c), ch = ch0 && same && c === 2 ? Object.assign({}, ch0, { b: 1 }) : ch0, st = `<i class="pr-st ${c === 1 ? "b" : "w"}"></i>`; // 같은 사범끼리면 백 쪽은 B(좌우 뒤집기 · 차가운 바탕, U5)   // AI 사범은 얼굴 · 이름으로(sabeom_face.js, 12-02)
       // AI 대 AI: 제목 = 엔진 + 급수(누가 어느 엔진인지), 사범 이름은 아래 작은 글로(12-05 관전 2단계 — 두 칸이 모두 「서 사범」 이던 것)
-      const sub = ava() ? `${CNAME(c)}${ch ? " · " + esc(ch.name) : ""} · 따낸 돌 ${g.caps[c]}${think[c] != null ? ` · 지난 수 ${secText(think[c])}` : ""}` : `${ch ? esc(ch.rank) + " · " : ""}따낸 돌 ${g.caps[c]}`;
+      // U4(12-07): 이름 아래 = 「흑 · 급수」, 오른쪽 = 시계 · 결과 배지 위에 「따낸 돌 n」
+      const sub = ava() ? `${CNAME(c)}${ch ? " · " + esc(ch.name) : ""}${think[c] != null ? ` · 지난 수 ${secText(think[c])}` : ""}` : ch ? `${CNAME(c)} · ${esc(ch.rank)}` : nameOf(c) === CNAME(c) ? "사람" : CNAME(c);
       // 끝난 판: 이긴 쪽 카드에 「승」 배지 · 테두리, 진 쪽은 흐리게(12-06 사용자 요청 U3 — 누가 이겼는지 한눈에)
       const ov = g.over, res = ov && !scoring ? (ov.winner === c ? "won" : "lost") : ""; // 「win」 은 win.js 의 전체 화면 덮개 이름이라 피함
-      if (res) clock = `<span class="pr-res ${res}">${res === "won" ? "승" + (ov.how === "score" && ov.score ? `<small>${Math.abs(ov.score.diff)}집</small>` : ov.how === "resign" ? "<small>불계</small>" : ov.how === "time" ? "<small>시간</small>" : "") : "패"}</span>`;
-      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}${res ? " pr-" + res : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${sub}</small>${clock}</div>`;
+      if (res) clock = `<span class="pr-res ${res}">${res === "won" ? "승" + (ov.how === "score" && ov.score ? `<small> · ${Math.abs(ov.score.diff)}집</small>` : ov.how === "resign" ? "<small> · 불계</small>" : ov.how === "time" ? "<small> · 시간</small>" : "") : "패"}</span>`;
+      const rt = `<span class="pr-rt">${clock}<small class="pr-cap">따낸 돌 ${g.caps[c]}</small></span>`;
+      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}${res ? " pr-" + res : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${sub}<span class="pr-capn"> · 따낸 돌 ${g.caps[c]}</span></small>${rt}</div>`; // 작은 화면은 따낸 돌을 아랫줄로(이름 칸 폭 지킴)
     }).join("");
     ui.players.classList.toggle("ava", ava());
     if (ava()) ui.players.querySelectorAll(".pr-pl").forEach((p, k) => { p.title = `${aiName(k + 1)}${p.title ? " — " + p.title : ""}`; });
@@ -1863,6 +1918,7 @@
     drawBoard(); renderPlayers(); renderConfirm(); renderScore(); renderJudge(); renderTabs();
     ui.game.classList.toggle("over", !!g.over); // 끝난 판은 안내 줄을 줄바꿈(기권 까닭이 잘리던 것 — 12-06 QA P3-6). 두는 중엔 한 줄 그대로(흔들림 막기)
     const live = view === null, n = g.moves.length;
+    if (ui.mvno) ui.mvno.textContent = `${live ? n : view} / ${n}`; // U4: 판 아래 ◀ ▶ 사이 수 번호
     const np = g.moves.filter(m => m.i < 0).length; // 수 세기(12-05 관전 1단계): 「n수」 는 쉼까지 센 모든 차례 — 복기 · 기보 목록도 같은 기준
     ui.info.textContent = `${g.N}줄 · ${g.handicap >= 2 ? g.handicap + "점 접바둑" : "호선"} · 덤 ${g.komi} · ${live ? n : view + "/" + n}수${np ? `(쉼 ${np} 포함)` : ""}` + (g.over ? " · " + g.over.text : "");
     const A = ui.acts;
@@ -1922,6 +1978,7 @@
               <span class="pr-nav" role="group" aria-label="지난 수 보기">
                 <button class="btn" type="button" data-nav="first" aria-label="처음" title="처음 (Home)">⏮</button>
                 <button class="btn" type="button" data-nav="prev" aria-label="한 수 앞" title="한 수 앞 (←)">◀</button>
+                <span class="pr-mvno" aria-live="off"></span>
                 <button class="btn" type="button" data-nav="next" aria-label="한 수 뒤" title="한 수 뒤 (→)">▶</button>
                 <button class="btn" type="button" data-nav="last" aria-label="끝 수" title="끝 수 (End)">⏭</button>
               </span>
@@ -1986,8 +2043,10 @@
     });
     const act = k => q(`[data-act=${k}]`);
     ui.acts = { pass: act("pass"), undo: act("undo"), score: act("score"), resign: act("resign"), retry: act("retry"), review: act("review"), judge: act("judge"), pause: act("pause"), finish: act("finish") };
+    ui.mvno = q(".pr-mvno"); ui.game.classList.add("bk-u4");
     ui.speed = q(".pr-speed"); ui.eval = q(".pr-eval"); ui.wr = q(".pr-wr"); ui.league = q(".pr-league"); ui.live = q(".pr-livechip");
-    ui.wr.addEventListener("click", e => { // 그래프 누르면 그 수로
+    ui.wr.addEventListener("click", e => { // 그래프 누르면 그 수로 · [?] 승부처 풀이
+      if (e.target.closest("[data-wrhelp]")) { ui.wr.dataset.help = ui.wr.dataset.help === "1" ? "" : "1"; renderWr(); return; }
       const sv = e.target.closest("svg"); if (!sv || !g) return;
       const r = sv.getBoundingClientRect(), W = +sv.dataset.w, n = +sv.dataset.n, t = Math.round(((e.clientX - r.left) / r.width * W - 6) / (W - 12) * n);
       go(Math.max(0, Math.min(g.moves.length, t)));
