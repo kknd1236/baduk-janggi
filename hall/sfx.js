@@ -35,7 +35,8 @@
   const BASE = (document.currentScript && document.currentScript.src || "sfx.js").replace(/[^/]*(\?.*)?$/, "") + "sfx/";
   // 이름: [파일 이름 머리, 벌 수, 기본 세기, 높이 흔들기]
   const S = {
-    "stone": ["stone-go", 4, 1, 0], "stone-soft": ["stone-go", 4, .4, 0], // 사용자가 준 바둑알 녹음 원본 그대로(12-02, 높이 흔들기 없음 — sfx/LICENSE.md 「사용자 제공」)
+    // 12-06 사용자 요청 U7: 넷 가운데 3 · 4 는 둔하고 작아(세기 .07 대 .13, 3 은 16kHz) 밝은 1 · 2 와 섞이면 두 소리처럼 들림 → 1 · 2 만
+    "stone": ["stone-go", 2, 1, 0], "stone-soft": ["stone-go", 2, .4, 0], // 사용자가 준 바둑알 녹음 원본 그대로(12-02, 높이 흔들기 없음 — sfx/LICENSE.md 「사용자 제공」)
     "capture-one": ["capture-one", 2, .7, .06], "capture-many": ["capture-many", 3, .8, .05],
     "piece": ["piece-big", 3, 1, .04], "piece-small": ["piece-small", 4, .85, .05],
     "piece-capture": ["piece-capture", 2, 1, .04], "check": ["check", 1, 1, 0],

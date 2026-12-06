@@ -113,7 +113,8 @@
   // 브라우저 AI 로 바꿔 계속 — KataGo 로 두던 쪽을 같은 급수(없으면 가까운 급수)의 브라우저 AI 로
   //   (12-06 QA P3-9) 이 판에서만 바꿈: 관전은 avaSides, 사람 대 AI 는 S.opp 를 이 판 동안만 — 로비에서 고른 KataGo 는 그대로 두고 한 줄 알림(swapNote)
   //   (12-06 QA P3-7) 기보 이름(PB · PW)도 바뀐 쪽으로, EV 에 「n수부터 …」
-  let swapNote = null; // { gid, opp(사람 대 AI 에서 로비로 돌아갈 때 되돌릴 값), text }
+  //   (12-06 QA #11) [나가기]로 바둑방에 갔다 오면 메모리의 안내가 사라져 로비에 안 보이던 것 — bj.play.swapnote 에 남겨 두고 다시 올 때 읽음(새 판을 시작하면 지움)
+  let swapNote = null; // { gid, rec(그 판 recId), opp(사람 대 AI 에서 로비로 돌아갈 때 되돌릴 값), text }
   function toWeb() {
     const sw = v => String(v || "").replace(/^ai:/, "web:"), n = g ? g.moves.length : 0, was = [];
     if (ava()) {
@@ -121,7 +122,8 @@
       avaSides = cur.map(sw); cur.forEach((v, k) => { if (v !== avaSides[k]) was.push(k + 1); });
     } else if (S.opp === "ai") { S.opp = "web"; was.push(3 - me); }
     if (g && g.meta && was.length) was.forEach(c => { const nm = aiName(c); g.meta[c === 1 ? "black" : "white"] = nm; g.meta.event = (g.meta.event || "바둑왕 대국실") + ` · ${n + 1}수부터 ${CNAME(c)} ${nm}(KataGo 꺼짐으로 바꿈)`; });
-    if (was.length) swapNote = { gid: gameId, opp: ava() ? null : "ai", text: `지난 판 ${n + 1}수에서 KataGo 가 꺼져 ${was.map(c => CNAME(c) + "을 " + aiName(c)).join(" · ")}으로 바꿔 이었어요 — 여기 고른 AI 는 그대로예요.` };
+    if (was.length) swapNote = { gid: gameId, rec: recId, opp: ava() ? null : "ai", text: `지난 판 ${n + 1}수에서 KataGo 가 꺼져 ${was.map(c => CNAME(c) + "을 " + aiName(c)).join(" · ")}으로 바꿔 이었어요 — 여기 고른 AI 는 그대로예요.` };
+    if (swapNote) store.set("bj.play.swapnote", { rec: swapNote.rec, opp: swapNote.opp, text: swapNote.text });
     aiFail = false; failInfo = null; persist(); say("브라우저 AI 로 바꿔 이어 둡니다"); renderAll();
     if (isAiTurn() && !busy) aiMove();
   }
@@ -357,11 +359,16 @@
     else if (LY.cand && advice && advice.moves && advice.n === g.moves.length && view === null && !scoring) advice.moves.slice(0, 3).forEach((m, k) => { // 추천 수 위 3개 — 테두리 = 둘 차례 색(누구의 후보인지)
       if (m.i < 0) return;
       const cx = PAD + (m.i % N) * CELL, cy = PAD + ((m.i / N) | 0) * CELL, tc = (advice.c || g.toPlay) === 1 ? "#111" : "#fff";
-      // 1 · 2순위는 다르게(12-05 사용자 요청): 1 = 큰 금색 원 + 별 꼭지, 2 = 중간 청색 원, 3 = 작은 초록 원. 초기 참고(탐색 적음)는 옅은 점선
-      const RK = [{ r: 13.5, f: "#c8961e", fs: 15 }, { r: 12, f: "#3f6fb5", fs: 13.5 }, { r: 10, f: "rgba(31,95,74,.7)", fs: 12 }][Math.min(k, 2)];
+      // 1 · 2순위는 다르게(12-05 사용자 요청): 1 = 큰 빨간 원 + 별 꼭지(12-06 사용자 요청 U1: 금색 → 빨강), 2 = 중간 청색 원, 3 = 작은 초록 원. 초기 참고(탐색 적음)는 옅은 점선
+      const RK = [{ r: 13.5, f: "#d23a2e", fs: 15 }, { r: 12, f: "#3f6fb5", fs: 13.5 }, { r: 10, f: "rgba(31,95,74,.7)", fs: 12 }][Math.min(k, 2)];
       el("circle", { cx, cy, r: RK.r, fill: RK.f, "fill-opacity": m.low ? .35 : .95, stroke: tc, "stroke-width": k ? 2 : 2.6, ...(m.low ? { "stroke-dasharray": "3 2" } : {}) }, svg);
       if (!k && !m.low) el("path", { d: `M${cx} ${cy - RK.r - 6}l2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4.2 2.4 1-4.5-3.4-3.1 4.6-.5z`, fill: "#f6d873", stroke: "#7a5a10", "stroke-width": .8 }, svg); // 1순위 별
       el("text", { x: cx, y: cy + RK.fs * .36, fill: "#fff", "font-size": RK.fs, "font-weight": 800, "text-anchor": "middle" }, svg).textContent = k + 1;
+      if (m.winB != null) { // 원 아래 작은 글씨로 둘 차례 쪽 승률 %(12-06 사용자 요청 U2)
+        const w = (advice.c || g.toPlay) === 1 ? m.winB : 1 - m.winB, t = Math.round(w * 100) + "%", y = cy + RK.r + 7.5;
+        el("rect", { x: cx - 11.5, y: y - 6.8, width: 23, height: 9, rx: 2.5, fill: "rgba(255,255,255,.85)", stroke: "rgba(0,0,0,.25)", "stroke-width": .5 }, svg);
+        el("text", { x: cx, y: y, fill: "#222", "font-size": 7.5, "font-weight": 700, "text-anchor": "middle" }, svg).textContent = t;
+      }
     });
     if (vnum) vnum.forEach((k, i) => { if (!b[i]) return; // 변화도 차례 숫자(따내져 없어진 돌은 건너뜀)
       const cx = PAD + (i % N) * CELL, cy = PAD + ((i / N) | 0) * CELL;
@@ -720,7 +727,7 @@
     const k = WK[kind || "ana"];
     if (k.ready) return k.ready;
     k.ready = new Promise((res, rej) => {
-      const w = k.w = new Worker(new URL("play_net.js?v=17", location.href)); // v: 바꾸면 옛 사본을 안 씀
+      const w = k.w = new Worker(new URL("play_net.js?v=18", location.href)); // v: 바꾸면 옛 사본을 안 씀
       w.onmessage = e => {
         const d = e.data;
         if (d.cmd === "init") { webBackend = d.backend || "cpu"; return d.ok ? res() : rej(new Error(d.error)); }
@@ -963,13 +970,13 @@
         const vmax = Math.max(1, ...advice.moves.map(m => m.visits || 0)), hasV = advice.moves.some(m => m.visits);
         html += basisHtml(advice.n, n, reading) + `<p><b>${CNAME(c)} 차례</b> — ${CNAME(c)} 승률 ${pct(my(advice.winB))} · ${leadText(advice.leadB)}` +
           (advice.visits ? ` <small>· 읽은 횟수 ${advice.visits}${advice.partial ? " (읽는 중)" : ""}</small>` : "") + `</p><ol class="pr-adv pr-cand${now ? "" : " old"}">` +
-          advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0" class="${[k === pvShow ? "on" : "", m.low ? "low" : ""].join(" ").trim()}"><span class="pr-rk r${Math.min(k + 1, 3)}" aria-label="${k + 1}순위">${k + 1}</span> <b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
+          advice.moves.map((m, k) => `<li data-k="${k}" tabindex="0" class="${[k === pvShow ? "on" : "", m.low ? "low" : "", k ? "" : "top"].join(" ").trim()}"><span class="pr-rk r${Math.min(k + 1, 3)}" aria-label="${k + 1}순위">${k + 1}</span> <b>${lab(m.i)}</b> — ${CNAME(c)} 승률 ${pct(my(m.winB))} · ${leadText(m.leadB)}` +
             (m.low ? ` <small class="pr-lowtag" title="탐색이 적어 아직 믿기 어려운 값">초기 참고</small>` : "") +
             (m.visits != null ? ` <small>탐색 ${m.visits}회</small>` : "") +
             (m.prior != null ? ` <small title="깊이 읽기 전에 신경망이 처음 매긴 확률 — 깊이 읽은 뒤 순위와 다를 수 있어요">첫 느낌 ${pct(m.prior)}</small>` : "") +
             (hasV ? `<span class="pr-vbar"><i style="width:${Math.round(100 * (m.visits || 0) / vmax)}%"></i></span>` : "") +
             (m.pv && m.pv.length > 1 ? ` <small>예상 변화 ${m.pv.slice(0, 6).map(lab).join(" ")}</small>` : "") + `</li>`).join("") +
-          `</ol><p class="sub pr-rank-note">${hasV ? "순위 = 탐색 횟수 순(AI 가 가장 오래 읽은 수가 1위) · 「초기 참고」 = 탐색이 적어 승률을 아직 믿기 어려운 수 · " : "순위 = 첫 느낌 상위 4수를 한 수씩 두어 본 판의 승률 순(깊이 읽기 없음) · "}첫 느낌 = 읽기 전 신경망이 처음 매긴 확률이라 깊이 읽은 뒤 순위와 다를 수 있어요.</p><p class="sub">${now ? "판 위 번호 = 추천 차례 — 금색 ★1 = 1순위, 청색 2 = 2순위, 초록 3(옅은 점선은 초기 참고). 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
+          `</ol><p class="sub pr-rank-note">${hasV ? "순위 = 탐색 횟수 순(AI 가 가장 오래 읽은 수가 1위) · 「초기 참고」 = 탐색이 적어 승률을 아직 믿기 어려운 수 · " : "순위 = 첫 느낌 상위 4수를 한 수씩 두어 본 판의 승률 순(깊이 읽기 없음) · "}첫 느낌 = 읽기 전 신경망이 처음 매긴 확률이라 깊이 읽은 뒤 순위와 다를 수 있어요.</p><p class="sub">${now ? "판 위 번호 = 추천 차례 — 빨간 ★1 = 1순위 · 원 아래 작은 % = 그 수의 승률, 청색 2 = 2순위, 초록 3(옅은 점선은 초기 참고). 후보에 마우스를 올리거나 누르면 예상 변화가 판 위에 번호로 나와요. 막대 = 탐색 횟수(많을수록 AI 가 깊이 본 수)." : `그 뒤 ${n - advice.n}수가 더 놓였어요 — 판 위 표시는 지금 판을 다시 읽으면 나와요.`}</p>`;
       }
     }
     if (advice && advice.moves) html += layerRow();
@@ -1147,7 +1154,7 @@
     if (g && !g.over && g.moves.length) saveRec(); // 두던 판은 내 기보에
     clearTimeout(lgTimer);
     const lg = ava() && opts && opts.league ? opts.league : null; // 연속 대국의 다음 판이면 그 리그의 [흑, 백]
-    lgId = lg ? lg.id : null; avaSides = lg ? lgPair(lg, lg.games.length) : null; tlog = []; swapNote = null;
+    lgId = lg ? lg.id : null; avaSides = lg ? lgPair(lg, lg.games.length) : null; tlog = []; swapNote = null; store.del("bj.play.swapnote");
     if (!LOOK) { LOOK = look(); setLook(LOOK); }
     gameId++; stopClock(); busy = false; scoring = null; scoreWait = false; aiFail = false; failInfo = null; view = null; ghost = -1; marks = []; reviewData = null; judge = null; advice = null; judgeOn = advAsk = false; anaRun = null; vari = quiz = null; doneRec = false; rvOnly = 0; recId = Date.now(); pendingCur = null;
     const hc = S.handicap >= 2 && S.size >= 9 ? S.handicap : 0;
@@ -1181,6 +1188,7 @@
       g = GB.fromSGF(cur.sgf); Object.assign(S, cur.S || {}); me = cur.me || 1; recId = cur.recId || 0; resetClock();
       gameId++; avaSides = cur.sides || null; lgId = cur.lg && lgCur() && lgCur().id === cur.lg ? cur.lg : null; tlog = []; // 연속 대국 중이던 판이면 그 리그로 이어감
       wr = wrNew(); (cur.wr || []).forEach(([n, w, src, pri]) => { if (n <= g.moves.length) wr.pts.set(n, { w, src, pri: pri || 0 }); }); if (wr.pts.size) { wrSwings(-1, true); avaTally(); }
+      if (swapNote && swapNote.rec === recId) swapNote.gid = gameId; // 바꿔 이은 그 판을 이어 두면 이 판의 브라우저 AI 그대로
       say(`지난 대국 이어 둠(${g.moves.length}수)`); return true;
     } catch (e) { store.del("bj.play.cur"); return false; }
   }
@@ -1830,7 +1838,10 @@
       const ch = charOf(c), st = `<i class="pr-st ${c === 1 ? "b" : "w"}"></i>`;   // AI 사범은 얼굴 · 이름으로(sabeom_face.js, 12-02)
       // AI 대 AI: 제목 = 엔진 + 급수(누가 어느 엔진인지), 사범 이름은 아래 작은 글로(12-05 관전 2단계 — 두 칸이 모두 「서 사범」 이던 것)
       const sub = ava() ? `${CNAME(c)}${ch ? " · " + esc(ch.name) : ""} · 따낸 돌 ${g.caps[c]}${think[c] != null ? ` · 지난 수 ${secText(think[c])}` : ""}` : `${ch ? esc(ch.rank) + " · " : ""}따낸 돌 ${g.caps[c]}`;
-      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${sub}</small>${clock}</div>`;
+      // 끝난 판: 이긴 쪽 카드에 「승」 배지 · 테두리, 진 쪽은 흐리게(12-06 사용자 요청 U3 — 누가 이겼는지 한눈에)
+      const ov = g.over, res = ov && !scoring ? (ov.winner === c ? "won" : "lost") : ""; // 「win」 은 win.js 의 전체 화면 덮개 이름이라 피함
+      if (res) clock = `<span class="pr-res ${res}">${res === "won" ? "승" + (ov.how === "score" && ov.score ? `<small>${Math.abs(ov.score.diff)}집</small>` : ov.how === "resign" ? "<small>불계</small>" : ov.how === "time" ? "<small>시간</small>" : "") : "패"}</span>`;
+      return `<div class="pr-pl${ch ? " sf-on" : ""}${turn ? " turn" : ""}${res ? " pr-" + res : ""}"${ch ? ` title="${esc(SF.tip(ch))}"` : ""}>${ch ? SF.face(ch, st) : st}<b></b><small>${sub}</small>${clock}</div>`;
     }).join("");
     ui.players.classList.toggle("ava", ava());
     if (ava()) ui.players.querySelectorAll(".pr-pl").forEach((p, k) => { p.title = `${aiName(k + 1)}${p.title ? " — " + p.title : ""}`; });
@@ -2051,6 +2062,7 @@
     mount(r) {
       root = r; build(); renderEngine();
       pendingCur = store.get("bj.play.cur", null);
+      { const sn = store.get("bj.play.swapnote", null); if (sn && sn.text) swapNote = { gid: -1, rec: sn.rec, opp: sn.opp || null, text: sn.text }; }
       showSetup(true);
       window.addEventListener("pagehide", () => { if (g && !g.over && g.moves.length) { saveRec(); persist(); } });
       if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", () => { if (!ui.settings.hidden) renderSettings(); });
@@ -2071,19 +2083,27 @@
   };
 
   // 시험용 진입점(QA v0.4.15 요청 — qa-auto 가 CDP 로 대국실 iframe 안에서 부름). 화면 조작 없이 상태 읽기 · 판 시작 · SGF 넣고 빼기.
-  //   state()      판 · 설정 · 엔진 · 결과를 JSON 으로 옮길 수 있는 꼴로
+  //   state()      판 · 설정 · 엔진 · 결과를 JSON 으로 옮길 수 있는 꼴로(app = 지금 판 버전 문자열 또는 null — ver 3)
   //   startGame(o) 설정(S)에 o 를 덮어 쓰고 새 판(예: {size:9, opp:"aivai", aiB:"web:9k", aiW:"ai:1d", speed:"200"}) — 고른 값은 저장됨
   //   loadSgf(t)   SGF 글을 불러옴(붙여넣기 칸과 같음) → true/false
   //   sgf()        지금 판 SGF · snapshot() = state + sgf + 화면 안내 줄
   //   noDelay(on)  KataGo 의 수마다 뜸(delayMoveScale)을 끔/켬 — 저장됨(localStorage bj.qa.noDelay). 세기에는 영향 없음
   // 흑 · 백 AI 값 이름(web:… · ai:…)을 바꾸게 되면 QA 에 알릴 것.
   const pick = (o, ks) => ks.reduce((a, k) => (o && o[k] !== undefined && (a[k] = o[k]), a), {});
+  // 지금 도는 판의 버전(QA #20): 앱이면 app_bridge.js 가 넣는 BJ_APP_VERSION(이 창 → 바깥 틀), 웹이면 versions.js 맨 앞 칸(한 번 읽어 둠), 모르면 null
+  let webVer = null;
+  const appVer = () => {
+    for (const w of [window, window.parent, window.top]) { try { if (w && w.BJ_APP_VERSION) return String(w.BJ_APP_VERSION); } catch (e) {} }
+    return webVer;
+  };
+  if (!appVer()) fetch("versions.js", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(t => { const m = /\bv:"([\d.]+)"/.exec(t); if (m) webVer = m[1]; }).catch(() => {});
   window.__bjTest = {
-    ver: 2,   // 2(v0.4.17): KataGo 작은 판(9 · 13줄) 세기 보정 · noDelay
+    ver: 4,   // 4(v0.4.18): 13줄 5 · 4단 브라우저 AI 세기(LEVELS_N) 조정 / 2(v0.4.17): KataGo 작은 판(9 · 13줄) 세기 보정 · noDelay / 3: state().app = 지금 판 버전(앱 · 웹, 모르면 null)
     noDelay(on) { store.set("bj.qa.noDelay", on ? 1 : 0); return !!on; },
     state() {
       const ov = g && g.over;
       return {
+        app: appVer(),
         gameId, me, view, tab, busy: !!busy, scoring: !!scoring, paused: !!paused,
         settings: JSON.parse(JSON.stringify(S)),
         engine: pick(engine, ["state", "message", "version"]), bridge: !!bridge,

@@ -491,7 +491,8 @@
   //   9줄 9k 5-7 · 1d 5-7 · 5d 5-7(12판씩) → 덧씀 없음. 13줄 1d 5-7(12판) → 그대로, 5d .15 → 9-3 · .30 → 5-3 · .38 → 2-10, 3d .46 → 4-4(8판),
   //   4d 는 그 사이(재지 않음). 19줄처럼 13줄도 KataGo 3~5단 흉내끼리 차가 작아 브라우저 단 값을 좁힘.
   const LEVELS_N = {
-    13: { "5d": { slip: 0.3, k: 3, floor: 0.14 }, "4d": { slip: 0.37, k: 3, floor: 0.13 }, "3d": { slip: 0.46, k: 3, floor: 0.12 } }
+    // 13줄 5단(12-06 QA 재측정): .30 에서 QA 3-9 · 12-24, 개발 5-3 → 합 20-36(36%) 약함. .15 는 9-3(강함) → 사이 .24. 4단은 5 · 3단 사이로 .34
+    13: { "5d": { slip: 0.24, k: 3, floor: 0.14 }, "4d": { slip: 0.34, k: 3, floor: 0.13 }, "3d": { slip: 0.46, k: 3, floor: 0.12 } }
   };
   function pick(cand, moveNo, lv, rnd, ctx) {
     const L = Object.assign({}, LEVELS.full, typeof lv === "string" ? LEVELS[lv] : lv,
